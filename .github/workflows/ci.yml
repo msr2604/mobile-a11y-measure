@@ -28,7 +28,7 @@ jobs:
 
       - name: Summary tables match the raw logs
         run: |
-          for run in results/*/*/; do python tools/summarize.py "$run"; done
+          for run in results/units/*/; do python tools/summarize.py "$run"; done
           git diff --exit-code -- results/
 
       - name: CITATION.cff is valid

@@ -1,3 +1,4 @@
 .DS_Store
 results/*.trial*
 __pycache__/
+checks/fontscale/build/
