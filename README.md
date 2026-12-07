@@ -1,5 +1,7 @@
 # 📏 mobile-a11y-measure
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24919426.svg)](https://doi.org/10.5281/zenodo.24919426) [![CI](https://github.com/msr2604/mobile-a11y-measure/actions/workflows/ci.yml/badge.svg)](https://github.com/msr2604/mobile-a11y-measure/actions/workflows/ci.yml)
+
 **Repeatable measurements of Android and iOS screens, for applying WCAG 2.2 to mobile apps.**
 
 WCAG gives sizes in web units. A tap target must be 24 × 24 **CSS pixels**, and reflow is tested at **320 CSS pixels** wide. Mobile apps use their own units: **dp/sp** on Android and **points** on iOS. How do they compare?
@@ -95,19 +97,21 @@ Start the server first and keep it running while the scripts run. Details and ca
 
 If you use these measurements, screenshots or scripts, please cite them. For example, in a paper, an issue or a report:
 
-> Raut, M. (2026). *mobile-a11y-measure: repeatable Android and iOS measurements for applying WCAG 2.2 to mobile apps* (Version 0.1.0) [Software and data]. https://github.com/msr2604/mobile-a11y-measure
+> Raut, M. (2026). *mobile-a11y-measure: repeatable Android and iOS measurements for applying WCAG 2.2 to mobile apps* (Version 0.1.2) [Software and data]. Zenodo. https://doi.org/10.5281/zenodo.24919426
 
 ```bibtex
 @software{raut_mobile_a11y_measure,
   author  = {Raut, Mayuresh},
   title   = {mobile-a11y-measure: repeatable Android and iOS measurements for applying WCAG 2.2 to mobile apps},
   year    = {2026},
-  version = {0.1.0},
-  url     = {https://github.com/msr2604/mobile-a11y-measure}
+  version = {0.1.2},
+  publisher = {Zenodo},
+  doi     = {10.5281/zenodo.24919426},
+  url     = {https://doi.org/10.5281/zenodo.24919426}
 }
 ```
 
-GitHub's **"Cite this repository"** button (from [CITATION.cff](CITATION.cff)) gives the same citation in APA and BibTeX.
+The DOI above always points to the latest version. GitHub's **"Cite this repository"** button (from [CITATION.cff](CITATION.cff)) gives the same citation in APA and BibTeX.
 
 ## 📄 License
 

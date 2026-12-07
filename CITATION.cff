@@ -12,7 +12,8 @@ authors:
     family-names: Raut
     affiliation: Independent Researcher
     orcid: "https://orcid.org/0009-0009-4209-4029"
-version: 0.1.0
+version: 0.1.2
+doi: 10.5281/zenodo.24919426
 date-released: "2026-12-06"
 license:
   - MIT        # code (scripts, test page)
