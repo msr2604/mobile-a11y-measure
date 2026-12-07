@@ -1,0 +1,30 @@
+{
+  "title": "mobile-a11y-measure: repeatable Android and iOS measurements for applying WCAG 2.2 to mobile apps",
+  "upload_type": "software",
+  "description": "<p>Scripts and a test page that measure how Android and iOS units (dp, sp, iOS points) relate to web units (CSS px) under system settings such as Display size, font scale and Dynamic Type, using the Android emulator and the iOS Simulator. Raw logs, screenshots and a summary table are included for each run.</p><p>Code (scripts, test page, tools) is under the MIT License. Measurement results in <code>results/</code> and images in <code>docs/images/</code> are under CC BY 4.0.</p>",
+  "creators": [
+    {
+      "name": "Raut, Mayuresh",
+      "affiliation": "Independent Researcher",
+      "orcid": "0009-0009-4209-4029"
+    }
+  ],
+  "license": "mit",
+  "keywords": [
+    "accessibility",
+    "WCAG",
+    "mobile",
+    "Android",
+    "iOS",
+    "CSS pixels",
+    "font scaling",
+    "Dynamic Type"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/msr2604/mobile-a11y-measure",
+      "relation": "isSupplementTo",
+      "resource_type": "software"
+    }
+  ]
+}
