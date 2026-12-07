@@ -14,6 +14,8 @@ Shared helpers are in [`tools/`](../../tools/).
 
 ## Steps
 
+You need the Android SDK with an emulator that has Chrome, and/or Xcode with an iOS Simulator. Python 3 with no extra packages.
+
 1. Start the Android emulator and/or boot an iOS Simulator.
 2. Start the server. It writes reports to the run folder:
 
@@ -54,3 +56,4 @@ Both scripts put the settings back to default when they finish, even if they fai
   - `ios-native.jsonl` for that run was written afterwards from the simulator's device info and screenshot size.
 - **Since the first run,** the scripts wait for the page's report before taking the screenshot, and retry once. This newer version hasn't been rerun on devices yet.
 - **Not covered:** Chrome's own "Text scaling" setting, iOS Display Zoom (can't be set from `simctl`), other screen sizes, tablets.
+- **Scope:** emulator and simulator only. Logical units (CSS px, dp, pt), not physical millimetres. These are measurements, not conformance advice.
