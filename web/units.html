@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>units probe</title>
+<style>
+  body { font-family: sans-serif; margin: 8px; }
+  #box { width: 100px; height: 100px; background: #444; }
+  #t16 { font-size: 16px; }
+  #tbody { font: -apple-system-body; }
+  pre { font-size: 14px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<div id="box"></div>
+<p id="t16">Text at 16px</p>
+<p id="tbody">Text at -apple-system-body</p>
+<pre id="out">measuring…</pre>
+<script>
+// Measure only after layout has a real viewport (Chrome can run the script before it has one).
+function whenLaidOut(fn) {
+  if (window.innerWidth > 0) requestAnimationFrame(() => setTimeout(fn, 300));
+  else setTimeout(() => whenLaidOut(fn), 100);
+}
+window.addEventListener('load', () => whenLaidOut(function () {
+  const q = new URLSearchParams(location.search);
+  const px = (el) => parseFloat(getComputedStyle(el).fontSize);
+  const box = document.getElementById('box').getBoundingClientRect();
+  const t16 = document.getElementById('t16');
+  const r = {
+    label: q.get('label') || '',
+    userAgent: navigator.userAgent,
+    devicePixelRatio: window.devicePixelRatio,
+    innerWidth: window.innerWidth,
+    innerHeight: window.innerHeight,
+    screenWidth: screen.width,
+    screenHeight: screen.height,
+    visualViewportScale: window.visualViewport ? visualViewport.scale : null,
+    box100Width: box.width,
+    text16ComputedPx: px(t16),
+    text16RenderedHeight: t16.getBoundingClientRect().height,
+    appleSystemBodyPx: px(document.getElementById('tbody')),
+    time: new Date().toISOString()
+  };
+  document.getElementById('out').textContent =
+    Object.entries(r).map(([k, v]) => k + '=' + v).join('\n');
+  fetch('/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(r) })
+    .catch(() => {});
+}));
+</script>
+</body>
+</html>
