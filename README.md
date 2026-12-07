@@ -1,37 +1,98 @@
-# mobile-a11y-measure
+# 📏 mobile-a11y-measure
 
-Repeatable measurements of how Android and iOS units relate to web units, for applying WCAG 2.2 to mobile apps.
+**Repeatable measurements of Android and iOS screens, for applying WCAG 2.2 to mobile apps.**
 
-## Check 1: CSS px vs dp / pt
+WCAG gives sizes in web units. A tap target must be 24 × 24 **CSS pixels**, and reflow is tested at **320 CSS pixels** wide. Mobile apps use their own units: **dp/sp** on Android and **points** on iOS. How do they compare?
 
-A test page (`web/units.html`) reports `devicePixelRatio`, viewport width and font sizes to a local server. Scripts open it in the platform browser under different system settings, and record the native density and width next to it.
+This repo answers that kind of question with measurements, not guesses. Each check runs on the Android emulator and the iOS Simulator, saves raw data and screenshots, and builds a small table from them. Anyone can rerun it and compare.
 
-### Run
+## ✅ What we found so far
 
-```bash
-python3 scripts/serve.py 8791                 # terminal 1
-scripts/android-units.sh 8791                 # Android emulator running
-scripts/ios-units.sh <simulator name> 8791    # iOS Simulator
+| Question | Answer | Where |
+|---|---|---|
+| How big is a CSS pixel on Android? | **1 CSS px = 1 dp** in Chrome. `devicePixelRatio` equals the screen density (2.625 at 420 dpi, 3.375 at 540 dpi). | [units check](checks/units/) |
+| How big is a CSS pixel on iOS? | **1 CSS px = 1 point** in Safari (`devicePixelRatio` 3 on a @3x iPhone). | [units check](checks/units/) |
+| Can a phone show a 320 CSS px wide page (WCAG reflow)? | **Yes.** On Android, the largest *Display size* setting gives a viewport exactly **320 CSS px** wide. | [units check](checks/units/) |
+| Does Android *font size* change web text in Chrome? | **Not in this run.** At font scale 2.0, page text stayed 16 px. Chrome's own text-scaling setting wasn't checked. | [units check](checks/units/) |
+| Does iOS *Dynamic Type* change web text in Safari? | **Only for text that asks for it.** `16px` stays 16 px. Text set to the system body font follows Dynamic Type: 14 → 17 → 23 → 53 px. | [units check](checks/units/) |
+
+The full table is in [results/units/2026-12-06/units-summary.csv](results/units/2026-12-06/units-summary.csv).
+
+## 👀 See it
+
+The test page prints what the browser measures. The grey square is 100 CSS px wide.
+
+| Android, default | Android, largest Display size | iOS, Dynamic Type xxxL | iOS, Dynamic Type AX5 |
+|---|---|---|---|
+| <img src="docs/images/android-default.png" width="180" alt="Android Chrome: viewport 411 CSS px wide, devicePixelRatio 2.625"> | <img src="docs/images/android-displaymax.png" width="180" alt="Android Chrome at largest Display size: viewport 320 CSS px wide, devicePixelRatio 3.375"> | <img src="docs/images/ios-extra-extra-extra-large.png" width="180" alt="iOS Safari at Dynamic Type xxxL: system body text 23 px"> | <img src="docs/images/ios-accessibility-extra-extra-extra-large.png" width="180" alt="iOS Safari at Dynamic Type AX5: system body text 53 px"> |
+| 411 CSS px wide | **320 CSS px wide** | body text 23 px | body text 53 px |
+
+## ⚙️ How a check works
+
+```mermaid
+flowchart LR
+    S[Script<br/>adb / simctl] -->|1. change a setting| D[Emulator or<br/>Simulator]
+    S -->|2. open the test page| D
+    D -->|3. page sends what it measured| V[Local server<br/>tools/serve.py]
+    V --> R[(results/check/date<br/>raw logs + screenshots)]
+    S -->|4. save what the OS reports| R
+    R -->|5. tools/summarize.py| T[summary table .csv]
 ```
 
-Output: `results/web-reports.jsonl` (page side), `results/android-native.jsonl` (native side), screenshots, and `results/units-summary.csv`.
+For each setting:
 
-### Results (2026-12-06)
+1. The script changes one system setting, such as font scale.
+2. It opens the test page.
+3. The page measures itself and sends the numbers to the local server.
+4. The script saves the screenshot and the OS values (density, screen size).
+5. A summary script joins both sides into one table.
 
-| Platform | Setting | Native | CSS | Ratio |
-|---|---|---|---|---|
-| Android 37 emulator, Chrome 145 | default | density 2.625, 411.4 dp wide | DPR 2.625, 411 px wide | 1 CSS px = 1 dp |
-| same | Display size max (density 3.375) | 320 dp wide | DPR 3.375, 320 px wide | 1 CSS px = 1 dp |
-| iOS 27.2 simulator (iPhone 18 Pro), Safari | any Dynamic Type | 3x, 402 pt wide (1206 px) | DPR 3, 402 px wide | 1 CSS px = 1 pt |
+## 🗂️ What's in the repo
 
-- In both browsers `devicePixelRatio` equals the native scale factor, so 1 CSS px = 1 dp (Android) and 1 CSS px = 1 pt (iOS) on the same device.
-- Android's largest Display size gives exactly 320 dp = 320 CSS px wide on this 1080 px screen (WCAG 1.4.10 reflow width). Android caps Display size so the smallest width stays ≥ 320 dp, so this should hold on other phones. Not yet checked on other screen sizes.
-- Android font scale (1.3, 2.0) did not change page text in Chrome (16 px stayed 16 px, same rendered height). Chrome's own text-scaling setting was left at its default and not checked.
-- iOS Safari: `16px` text ignores Dynamic Type; `font: -apple-system-body` follows it (14 / 17 / 23 / 53 px at xS / L / xxxL / AX5).
+```text
+checks/units/     the units check: test page, Android + iOS scripts, method notes
+tools/            shared helpers: local server, summary builder
+results/units/    one folder per run: raw logs, screenshots, summary table
+docs/images/      small screenshots used in this README
+```
 
-### Limits
+Each check lives in its own folder under `checks/`, with its own README. New checks (font scaling in native apps, target sizes, contrast of default components) will be added the same way.
 
-- Emulator and simulator only. Physical size (mm) isn't measured: these are logical units.
-- One Android screen size and one iPhone model.
-- iOS Display Zoom can't be set from `simctl`, so it isn't covered.
-- The iOS script is timing-sensitive: Safari sometimes isn't ready after a restart, so a step can miss its report or screenshot. `web-reports.jsonl` is the raw log, retries included (the L value comes from a single re-run labelled `ios-large-solo`); `units-summary.csv` holds the checked values.
+## ▶️ Run it yourself
+
+You need: the Android SDK with an emulator (Chrome installed), and/or Xcode with an iOS Simulator. Python 3, no extra packages.
+
+```bash
+python3 tools/serve.py results/units/my-run/web-reports.jsonl
+```
+
+```bash
+checks/units/android.sh results/units/my-run
+```
+
+```bash
+checks/units/ios.sh "<simulator name>" results/units/my-run
+```
+
+```bash
+python3 tools/summarize.py results/units/my-run
+```
+
+Start the server first and keep it running while the scripts run. Details and caveats are in [checks/units/README.md](checks/units/README.md).
+
+## ⚠️ Limits
+
+- Emulator and simulator only, one screen size per platform so far.
+- Logical units only (CSS px, dp, pt). No physical millimetres.
+- These are measurements, not conformance advice.
+
+## 🔗 Related
+
+- W3C Mobile Accessibility Task Force draft: [Guidance on Applying WCAG 2.2 to Mobile Applications](https://w3c.github.io/matf/)
+- Discussion of these units: [w3c/matf#260](https://github.com/w3c/matf/issues/260)
+
+## 📄 License and citation
+
+- Code (scripts, test page): [MIT](LICENSE)
+- Measurement results in `results/` and images in `docs/images/`: [CC BY 4.0](LICENSE-DATA)
+- To cite this work, use [CITATION.cff](CITATION.cff) (GitHub's "Cite this repository" button).

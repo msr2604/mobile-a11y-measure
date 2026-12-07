@@ -1,0 +1,4 @@
+{"label":"ios-extra-small","deviceType":"iPhone-18-Pro","runtime":"iOS-27-2","widthPx":1206,"heightPx":2622,"dynamicType":"extra-small","note":"written after the run from simctl device info and screenshot size"}
+{"label":"ios-large","deviceType":"iPhone-18-Pro","runtime":"iOS-27-2","widthPx":1206,"heightPx":2622,"dynamicType":"large","note":"written after the run from simctl device info and screenshot size"}
+{"label":"ios-extra-extra-extra-large","deviceType":"iPhone-18-Pro","runtime":"iOS-27-2","widthPx":1206,"heightPx":2622,"dynamicType":"extra-extra-extra-large","note":"written after the run from simctl device info and screenshot size"}
+{"label":"ios-accessibility-extra-extra-extra-large","deviceType":"iPhone-18-Pro","runtime":"iOS-27-2","widthPx":1206,"heightPx":2622,"dynamicType":"accessibility-extra-extra-extra-large","note":"written after the run from simctl device info and screenshot size"}

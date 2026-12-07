@@ -1,0 +1,10 @@
+platform,setting,device,os,browser,screen_px_width,os_density,os_width_dp,css_device_pixel_ratio,css_screen_width,css_inner_width,css_px_per_dp,text_16px_computed,apple_system_body_px
+Android,"Display size default, font scale 1.0",sdk_gphone64_arm64 (emulator),API 37,Chrome 145.0.7632.218,1080,2.625,411.4,2.625,412,411,1.0,16,
+Android,"Display size default, font scale 1.3",sdk_gphone64_arm64 (emulator),API 37,Chrome 145.0.7632.218,1080,2.625,411.4,2.625,412,411,1.0,16,
+Android,"Display size default, font scale 2.0",sdk_gphone64_arm64 (emulator),API 37,Chrome 145.0.7632.218,1080,2.625,411.4,2.625,412,411,1.0,16,
+Android,"Display size largest, font scale 1.0",sdk_gphone64_arm64 (emulator),API 37,Chrome 145.0.7632.218,1080,3.375,320.0,3.375,320,320,1.0,16,
+Android,"Display size largest, font scale 2.0",sdk_gphone64_arm64 (emulator),API 37,Chrome 145.0.7632.218,1080,3.375,320.0,3.375,320,320,1.0,16,
+iOS,Dynamic Type xS,iPhone-18-Pro (simulator),iOS-27-2,Safari,1206,,,3,402,402,,16,14
+iOS,Dynamic Type L (default),iPhone-18-Pro (simulator),iOS-27-2,Safari,1206,,,3,402,402,,16,17
+iOS,Dynamic Type xxxL,iPhone-18-Pro (simulator),iOS-27-2,Safari,1206,,,3,402,402,,16,23
+iOS,Dynamic Type AX5 (largest),iPhone-18-Pro (simulator),iOS-27-2,Safari,1206,,,3,402,402,,16,53

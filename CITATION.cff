@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use these measurements or scripts, please cite them as below."
+title: "mobile-a11y-measure: repeatable Android and iOS measurements for applying WCAG 2.2 to mobile apps"
+abstract: >-
+  Scripts and a test page that measure how Android and iOS units (dp, sp, iOS points)
+  relate to web units (CSS px) under system settings such as Display size, font scale
+  and Dynamic Type, using the Android emulator and the iOS Simulator. Raw logs,
+  screenshots and a summary table are included for each run.
+type: software
+authors:
+  - given-names: Mayuresh
+    family-names: Raut
+    affiliation: Independent Researcher
+    orcid: "https://orcid.org/0009-0009-4209-4029"
+version: 0.1.0
+date-released: "2026-12-06"
+license:
+  - MIT        # code (scripts, test page)
+  - CC-BY-4.0  # measurement results in results/
+repository-code: "https://github.com/msr2604/mobile-a11y-measure"
+keywords:
+  - accessibility
+  - WCAG
+  - mobile
+  - Android
+  - iOS
+  - CSS pixels
+  - font scaling
+  - Dynamic Type
