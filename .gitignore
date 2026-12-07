@@ -2,3 +2,4 @@
 results/*.trial*
 __pycache__/
 checks/fontscale/build/
+checks/reflow/build/
