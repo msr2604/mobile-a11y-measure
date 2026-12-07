@@ -1,0 +1,60 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>System colors</title>
+<style>
+  body { font: -apple-system-body; margin: 12px; }
+  .sw { display: flex; gap: 8px; align-items: center; margin: 2px 0; }
+  .sw span:first-child { width: 28px; height: 18px; display: inline-block; }
+</style>
+</head>
+<body>
+<h1>System colors</h1>
+<div id="list"></div>
+<p><a href="#" id="link">Default link</a></p>
+<p><input id="field" placeholder="Placeholder"> <button id="btn">Button</button></p>
+<script>
+// WebKit exposes iOS system colors as CSS keywords; read what each one resolves to.
+const names = ['label', 'secondary-label', 'tertiary-label', 'quaternary-label',
+  'placeholder-text', 'link', 'blue', 'red', 'orange', 'yellow', 'green', 'mint',
+  'teal', 'cyan', 'indigo', 'purple', 'pink', 'brown', 'gray', 'background',
+  'secondary-background', 'grouped-background', 'secondary-grouped-background',
+  'separator', 'opaque-separator', 'control-accent'];
+const list = document.getElementById('list');
+const colors = {};
+for (const n of names) {
+  const row = document.createElement('div');
+  row.className = 'sw';
+  const chip = document.createElement('span');
+  chip.style.background = '-apple-system-' + n;
+  chip.style.color = '-apple-system-' + n;
+  row.append(chip, document.createTextNode(n));
+  list.append(row);
+  // Unsupported keywords leave the color at its inherited value; flag that.
+  colors[n] = chip.style.color ? getComputedStyle(chip).color : 'unsupported';
+}
+const q = Object.fromEntries(new URLSearchParams(location.search));
+const cs = (id, pseudo) => getComputedStyle(document.getElementById(id), pseudo || null);
+const r = {
+  label: q.label || '',
+  userAgent: navigator.userAgent,
+  dark: matchMedia('(prefers-color-scheme: dark)').matches,
+  moreContrast: matchMedia('(prefers-contrast: more)').matches,
+  colors,
+  pageBackground: getComputedStyle(document.documentElement).backgroundColor,
+  bodyText: getComputedStyle(document.body).color,
+  linkColor: cs('link').color,
+  placeholderColor: cs('field', '::placeholder').color,
+  fieldText: cs('field').color,
+  fieldBackground: cs('field').backgroundColor,
+  buttonText: cs('btn').color,
+  buttonBackground: cs('btn').backgroundColor,
+  time: new Date().toISOString(),
+};
+fetch('/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(r) });
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+# Contrast check (iOS system colors)
+
+`page.html` reads the iOS system colors through WebKit's `-apple-system-*` CSS
+keywords and sends them to `tools/serve.py`. Load it in Safari on an iOS Simulator.
+
+```bash
+python3 tools/serve.py results/contrast/<date>/ios-web-reports.jsonl 8791
+xcrun simctl ui <sim> appearance light|dark
+xcrun simctl ui <sim> increase_contrast enabled|disabled
+xcrun simctl openurl <sim> "http://localhost:8791/contrast/page.html?label=ios-light"
+```
+
+Translucent label colors (secondary, tertiary, placeholder) come back as `rgba()`.
+Blend them onto the background before computing WCAG contrast.
+
+## Result (iOS 27.2 Simulator, iPhone 18 Pro, 2026-12-07)
+
+- System colors match the Apple HIG values in all four modes (light, dark, and
+  both with Increase Contrast).
+- No CSS keyword: mint, cyan, link, control-accent.
+- WCAG contrast in light mode on white:
+
+| Color | Contrast |
+|---|---|
+| Blue | 3.52 |
+| Red | 3.57 |
+| Gray | 3.26 |
+| secondaryLabel | 3.44 |
+| placeholderText | 1.73 |
+
+- With Increase Contrast on, placeholder text is 4.46 on white, and blue drops to
+  3.85 on the grouped background (#EBEBF0).
