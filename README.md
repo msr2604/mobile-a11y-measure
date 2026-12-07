@@ -91,8 +91,25 @@ Start the server first and keep it running while the scripts run. Details and ca
 - W3C Mobile Accessibility Task Force draft: [Guidance on Applying WCAG 2.2 to Mobile Applications](https://w3c.github.io/matf/)
 - Discussion of these units: [w3c/matf#260](https://github.com/w3c/matf/issues/260)
 
-## 📄 License and citation
+## 📝 How to cite
 
-- Code (scripts, test page): [MIT](LICENSE)
-- Measurement results in `results/` and images in `docs/images/`: [CC BY 4.0](LICENSE-DATA)
-- To cite this work, use [CITATION.cff](CITATION.cff) (GitHub's "Cite this repository" button).
+If you use these measurements, screenshots or scripts, please cite them. For example, in a paper, an issue or a report:
+
+> Raut, M. (2026). *mobile-a11y-measure: repeatable Android and iOS measurements for applying WCAG 2.2 to mobile apps* (Version 0.1.0) [Software and data]. https://github.com/msr2604/mobile-a11y-measure
+
+```bibtex
+@software{raut_mobile_a11y_measure,
+  author  = {Raut, Mayuresh},
+  title   = {mobile-a11y-measure: repeatable Android and iOS measurements for applying WCAG 2.2 to mobile apps},
+  year    = {2026},
+  version = {0.1.0},
+  url     = {https://github.com/msr2604/mobile-a11y-measure}
+}
+```
+
+GitHub's **"Cite this repository"** button (from [CITATION.cff](CITATION.cff)) gives the same citation in APA and BibTeX.
+
+## 📄 License
+
+- **Code** (scripts, test page, tools): [MIT](LICENSE). Keep the copyright notice when you copy it.
+- **Results and images** (`results/`, `docs/images/`): [CC BY 4.0](LICENSE-DATA). You can reuse them anywhere, as long as you credit this repository.

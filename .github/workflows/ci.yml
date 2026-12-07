@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Scripts, summaries and citation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Shell scripts parse and pass shellcheck
+        run: |
+          for f in checks/*/*.sh; do bash -n "$f"; done
+          shellcheck checks/*/*.sh
+
+      - name: Python tools compile
+        run: python -m py_compile tools/*.py
+
+      - name: Summary tables match the raw logs
+        run: |
+          for run in results/*/*/; do python tools/summarize.py "$run"; done
+          git diff --exit-code -- results/
+
+      - name: CITATION.cff is valid
+        run: |
+          pip install --quiet cffconvert
+          cffconvert --validate
