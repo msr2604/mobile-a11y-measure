@@ -1,0 +1,108 @@
+{
+  "app": "measure.roles",
+  "talkback": "17.0.0.889642762",
+  "android": "17",
+  "steps": [
+    {
+      "step": 1,
+      "said": [
+        "not checked. Email updates. Check box",
+        "Double-tap to toggle"
+      ]
+    },
+    {
+      "step": 2,
+      "said": [
+        "not selected. Small. Radio button",
+        "Double-tap to toggle"
+      ]
+    },
+    {
+      "step": 3,
+      "said": [
+        "selected. Medium. Radio button",
+        "Double-tap to toggle"
+      ]
+    },
+    {
+      "step": 4,
+      "said": [
+        "not selected. Large. Radio button",
+        "Double-tap to toggle"
+      ]
+    },
+    {
+      "step": 5,
+      "said": [
+        "ON. Wi-Fi. Switch",
+        "Double-tap to toggle"
+      ]
+    },
+    {
+      "step": 6,
+      "said": [
+        "Bold. Switch",
+        "Double-tap to toggle"
+      ]
+    },
+    {
+      "step": 7,
+      "said": [
+        "Colour"
+      ]
+    },
+    {
+      "step": 8,
+      "said": [
+        "Drop down list. Red for Colour",
+        "Double-tap to change"
+      ]
+    },
+    {
+      "step": 9,
+      "said": [
+        "Read the privacy policy.",
+        "Double-tap to open link. Actions available, use Tap with 3 fingers to view"
+      ]
+    },
+    {
+      "step": 10,
+      "said": [
+        "Terms of use. Link",
+        "Double-tap to activate"
+      ]
+    },
+    {
+      "step": 11,
+      "said": [
+        "selected. Standard shipping. Button",
+        "Double-tap to activate"
+      ]
+    },
+    {
+      "step": 12,
+      "said": [
+        "Selected. Express shipping. Radio button",
+        "Double-tap to activate"
+      ]
+    },
+    {
+      "step": 13,
+      "said": [
+        "Pickup. Radio button",
+        "Double-tap to toggle"
+      ]
+    },
+    {
+      "step": 14,
+      "said": [
+        "End of list"
+      ]
+    }
+  ],
+  "launch": [
+    "Roles check",
+    "Continue. Button",
+    "Double-tap to activate"
+  ]
+}
