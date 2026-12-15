@@ -14,7 +14,7 @@ const { AndroidBackend, adbPath } = await import(path.join(talkover, 'src/androi
 
 const out = process.argv[2];
 const steps = Number(process.argv[3] ?? 22);
-const adb = (...a) => execFileSync(adbPath(), ['-s', 'emulator-5554', ...a], { encoding: 'utf8' }).trim();
+const adb = (...a) => execFileSync(adbPath(), ['-s', process.env.ANDROID_SERIAL || 'emulator-5554', ...a], { encoding: 'utf8' }).trim();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const backend = new AndroidBackend({ log: (m) => console.error('[talkover]', m) });

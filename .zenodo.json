@@ -1,7 +1,7 @@
 {
   "title": "mobile-a11y-measure: repeatable Android and iOS measurements for applying WCAG 2.2 to mobile apps",
   "upload_type": "software",
-  "description": "<p>Scripts and a test page that measure how Android and iOS units (dp, sp, iOS points) relate to web units (CSS px) under system settings such as Display size, font scale and Dynamic Type, using the Android emulator and the iOS Simulator. Raw logs, screenshots and a summary table are included for each run.</p><p>Code (scripts, test page, tools) is under the MIT License. Measurement results in <code>results/</code> and images in <code>docs/images/</code> are under CC BY 4.0.</p>",
+  "description": "<p>Scripts, small test apps and test pages that measure how Android and iOS behave against WCAG 2.2 numbers, using the Android emulator and the iOS Simulator: how dp and iOS points relate to CSS px; whether Android font scale and iOS Dynamic Type change web text; how big sp text gets at each Android font scale; the space an app gets at the largest Android Display size (reflow); WCAG contrast of iOS system colors; and what TalkBack says for standard and custom controls. Raw logs, screenshots and summaries are included for each run. All results are logical units from one emulator and one simulator, not physical sizes on real phones.</p><p>Code (scripts, test apps, test pages, tools) is under the MIT License. Measurement results in <code>results/</code> and images in <code>docs/images/</code> are under CC BY 4.0.</p>",
   "creators": [
     {
       "name": "Raut, Mayuresh",
@@ -18,7 +18,11 @@
     "iOS",
     "CSS pixels",
     "font scaling",
-    "Dynamic Type"
+    "Dynamic Type",
+    "reflow",
+    "color contrast",
+    "TalkBack",
+    "screen readers"
   ],
   "related_identifiers": [
     {

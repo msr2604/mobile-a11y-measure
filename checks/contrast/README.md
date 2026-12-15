@@ -15,8 +15,9 @@ Blend them onto the background before computing WCAG contrast.
 
 ## Result (iOS 27.2 Simulator, iPhone 18 Pro, 2026-12-07)
 
-- System colors match the Apple HIG values in all four modes (light, dark, and
-  both with Increase Contrast).
+- These are WebKit's `-apple-system-*` colors, read in Safari. They were compared by eye
+  with the Apple HIG color tables (no reference file is committed) and matched in all four
+  modes. Native `UIColor` values were not read.
 - No CSS keyword: mint, cyan, link, control-accent.
 - WCAG contrast in light mode on white:
 
@@ -28,5 +29,7 @@ Blend them onto the background before computing WCAG contrast.
 | secondaryLabel | 3.44 |
 | placeholderText | 1.73 |
 
+- Safari's real form `::placeholder` is a different color: rgb(169, 169, 169) in every mode,
+  2.35 on white (`placeholderColor` in the raw data).
 - With Increase Contrast on, placeholder text is 4.46 on white, and blue drops to
   3.85 on the grouped background (#EBEBF0).

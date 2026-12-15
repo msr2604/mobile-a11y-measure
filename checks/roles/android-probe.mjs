@@ -4,8 +4,9 @@
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
+if (!process.env.TALKOVER) throw new Error('set TALKOVER to the mweb-talkover checkout');
 const { AndroidBackend, adbPath } = await import(path.join(process.env.TALKOVER, 'src/android/backend.js'));
-const adb = (...a) => execFileSync(adbPath(), ['-s', 'emulator-5554', ...a], { encoding: 'utf8' }).trim();
+const adb = (...a) => execFileSync(adbPath(), ['-s', process.env.ANDROID_SERIAL || 'emulator-5554', ...a], { encoding: 'utf8' }).trim();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const b = new AndroidBackend({ log: (m) => console.error('[talkover]', m) });
 let heard = []; b.on('output', ({ data }) => heard.push(data));

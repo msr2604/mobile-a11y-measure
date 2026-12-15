@@ -8,15 +8,18 @@ WCAG gives sizes in **CSS pixels**: 24 × 24 for tap targets, 320 wide for reflo
 
 ## ✅ What we found so far
 
-| Question | Answer |
-|---|---|
-| How big is a CSS pixel on Android? | **1 CSS px = 1 dp** in Chrome |
-| How big is a CSS pixel on iOS? | **1 CSS px = 1 point** in Safari |
-| Can a phone show a 320 CSS px wide page (reflow)? | **Yes.** Android's largest *Display size* gives exactly **320 CSS px** |
-| Does Android *font size* change web text in Chrome? | **No**, not in this run (16 px stayed 16 px at font scale 2.0) |
-| Does iOS *Dynamic Type* change web text in Safari? | **Only for text using the system font**: 14 → 17 → 23 → 53 px. `16px` stays 16 px. |
+Every result below comes from **one Android emulator and one iOS Simulator, each setting run once**. "Measured" means a script read the value; "inferred" means it follows from measured values but wasn't read directly. Sizes are **logical units, not millimetres**: how big a dp or point is on a real screen varies by phone.
 
-Method, caveats and how to rerun: [checks/units/](checks/units/). Data: [units-summary.csv](results/units/2026-12-06/units-summary.csv).
+| Question | Answer | How we know | Check |
+|---|---|---|---|
+| How many CSS px is 1 dp in Android Chrome? | **1 CSS px = 1 dp** | Measured (Chrome 145, API 37 emulator) | [units](checks/units/) |
+| How many CSS px is 1 point in iOS Safari? | **1 CSS px = 1 point** | Inferred from `devicePixelRatio` 3 and the @3x screen (iOS 27.2 Simulator) | [units](checks/units/) |
+| Can an Android phone show a 320 CSS px wide view (reflow)? | **Yes.** The largest *Display size* gives exactly **320 dp**; landscape leaves 296 dp height after the status bar | Measured (API 37 emulator, one screen size) | [reflow](checks/reflow/) |
+| Does Android *Font size* change web text in Chrome? | **No**, not in this run (16 px stayed 16 px at font scale 2.0) | Measured, Chrome only (not WebView) | [units](checks/units/) |
+| Does iOS *Dynamic Type* change web text in Safari? | **Only text using the system font**: 14 → 17 → 23 → 53 px. `16px` stays 16 px | Measured (iOS 27.2 Simulator) | [units](checks/units/) |
+| How big does sp text get at each Android *Font size* step? | Non-linear above 1.0: at 2.0, 12 sp → 24 dp (2×) but 57 sp → 62 dp (1.09×) | Measured with `TextView.getTextSize()` (Views only) | [fontscale](checks/fontscale/) |
+| Do iOS default colors pass WCAG contrast on white? | **Often not.** Blue 3.52, red 3.57, gray 3.26, secondary label 3.44 (need 4.5 for text) | Measured through Safari's `-apple-system-*` colors, not native `UIColor` | [contrast](checks/contrast/) |
+| Does TalkBack say role and state for standard and custom controls? | Standard widgets: yes. Some common workarounds lose the role or the state (e.g. a `ToggleButton` with the same on/off text never says its state) | Measured from TalkBack 17.0 speech output | [roles](checks/roles/) |
 
 | Android, default | Android, largest Display size | iOS, Dynamic Type xxxL | iOS, Dynamic Type AX5 |
 |---|---|---|---|
@@ -27,18 +30,21 @@ Method, caveats and how to rerun: [checks/units/](checks/units/). Data: [units-s
 
 ```mermaid
 flowchart LR
-    S[Script<br/>adb / simctl] -->|1. change a setting| D[Emulator or<br/>Simulator]
-    S -->|2. open the test page| D
-    D -->|3. page sends what it measured| V[Local server<br/>tools/serve.py]
+    S[Script<br/>adb / simctl] -->|1. change a setting<br/>and check it applied| D[Emulator or<br/>Simulator]
+    S -->|2. open a test page<br/>or a small test app| D
+    D -->|3a. page sends what it measured| V[Local server<br/>tools/serve.py]
+    D -->|3b. app logs to logcat| S
+    D -->|3c. TalkBack speech, via talkover| S
     V --> R[(results/check/date<br/>raw logs + screenshots)]
     S -->|4. save what the OS reports| R
-    R -->|5. tools/summarize.py| T[summary table .csv]
 ```
+
+Web checks (units, contrast) use a test page; Android checks (fontscale, reflow, roles) use a tiny app built without Gradle. The roles check reads TalkBack's speech with [talkover](https://github.com/msr2604/mweb-talkover).
 
 Each check has its own folder in `checks/` with a README. Shared helpers are in `tools/`, and each run saves to `results/<check>/<date>/`.
 
 ## 📝 Cite and license
 
-> Raut, M. (2026). *mobile-a11y-measure: repeatable Android and iOS measurements for applying WCAG 2.2 to mobile apps* (Version 0.1.2) [Software and data]. Zenodo. https://doi.org/10.5281/zenodo.24919426
+> Raut, M. (2026). *mobile-a11y-measure: repeatable Android and iOS measurements for applying WCAG 2.2 to mobile apps* (Version 0.2.0) [Software and data]. Zenodo. https://doi.org/10.5281/zenodo.24919426
 
 For BibTeX, use GitHub's **"Cite this repository"** button. Code is [MIT](LICENSE); results and images are [CC BY 4.0](LICENSE-DATA), free to reuse with credit.

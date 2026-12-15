@@ -26,6 +26,24 @@ jobs:
       - name: Python tools compile
         run: python -m py_compile tools/*.py
 
+      - name: Node scripts parse
+        run: for f in checks/*/*.mjs; do node --check "$f"; done
+
+      - name: Result files are valid JSON
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          for p in pathlib.Path("results").rglob("*.json*"):
+              text = p.read_text()
+              if p.suffix == ".jsonl":
+                  for i, line in enumerate(text.splitlines(), 1):
+                      if line.strip():
+                          json.loads(line)
+              else:
+                  json.loads(text)
+          print("ok")
+          PY
+
       - name: Summary tables match the raw logs
         run: |
           for run in results/units/*/; do python tools/summarize.py "$run"; done

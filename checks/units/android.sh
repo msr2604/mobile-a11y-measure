@@ -15,13 +15,15 @@ ADB="${ADB:-$HOME/Library/Android/sdk/platform-tools/adb}"   # adb reads ANDROID
 REPORTS="$RUN/web-reports.jsonl"
 NATIVE="$RUN/android-native.jsonl"
 mkdir -p "$RUN"
+: > "$NATIVE"   # one row per setting per run; summarize.py reads this file
 
 dev() { "$ADB" shell "$@" | tr -d '\r'; }
 
-# Waits until the page has sent a report for this label (up to 30 s).
+# Waits until the page has sent a NEW report for this label (up to 30 s).
+# Only lines after $2 count, so reports from an earlier run in the same folder can't match.
 wait_for_report() {
   for _ in $(seq 1 30); do
-    grep -q "\"label\": \"$1\"" "$REPORTS" 2>/dev/null && return 0
+    tail -n +"$(( $2 + 1 ))" "$REPORTS" 2>/dev/null | grep -q "\"label\": \"$1\"" && return 0
     sleep 1
   done
   return 1
@@ -33,7 +35,8 @@ WPX=${SIZE%x*}; HPX=${SIZE#*x}
 DENS=$(dev wm density | awk -F': ' '/Physical density/{print $2}')  # e.g. 420
 # Largest Display size Android offers keeps the smallest screen width at 320 dp
 # (it is also capped at 1.5x the default density, which is never the limit on phones).
-MAXDENS=$(( WPX * 160 / 320 ))
+SHORT=$(( WPX < HPX ? WPX : HPX ))                                  # narrowest edge, also on tablets/landscape
+MAXDENS=$(( SHORT * 160 / 320 ))
 MAXDENS=$(( MAXDENS < DENS * 3 / 2 ? MAXDENS : DENS * 3 / 2 ))
 
 SDK=$(dev getprop ro.build.version.sdk)
@@ -50,13 +53,22 @@ measure() { # label density font_scale
   dev wm density "$dens" >/dev/null
   dev settings put system font_scale "$fs"
   sleep 3
+  # Check the settings really applied before measuring.
+  local got_fs got_dens
+  got_fs=$(dev settings get system font_scale)
+  got_dens=$(dev wm density | awk -F': ' '/Override density/{print $2}')
+  got_dens=${got_dens:-$DENS}
+  if [ "$got_dens" != "$dens" ] || ! awk -v a="$got_fs" -v b="$fs" 'BEGIN{exit !(a+0==b+0)}'; then
+    echo "FAILED: $label (wanted density $dens font_scale $fs, got $got_dens $got_fs)"; return 1
+  fi
+  local seen=0; [ -f "$REPORTS" ] && seen=$(wc -l < "$REPORTS")
   local url="http://10.0.2.2:$PORT/units/page.html?label=$label"
   dev am start -a android.intent.action.VIEW -d "$url" com.android.chrome >/dev/null
-  if ! wait_for_report "$label"; then
+  if ! wait_for_report "$label" "$seen"; then
     echo "no report for $label, retrying once"
     dev am force-stop com.android.chrome
     dev am start -a android.intent.action.VIEW -d "$url" com.android.chrome >/dev/null
-    wait_for_report "$label" || { echo "FAILED: $label"; return 1; }
+    wait_for_report "$label" "$seen" || { echo "FAILED: $label"; return 1; }
   fi
   "$ADB" exec-out screencap -p > "$RUN/android-$label.png"
   printf '{"label":"%s","model":"%s","sdk":%s,"chrome":"%s","widthPx":%s,"heightPx":%s,"physicalDensityDpi":%s,"densityDpi":%s,"fontScale":%s}\n' \

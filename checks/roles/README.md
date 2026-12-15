@@ -4,7 +4,7 @@ What TalkBack says for framework widgets and for common custom workarounds, one 
 
 - `android-app/`: one screen of widgets in a fixed order (no Gradle; `build.sh` uses plain SDK tools).
 - `android-walk.mjs`: turns TalkBack on, opens the app and swipes right through it, saving the speech. Uses the [talkover](https://github.com/msr2604/mweb-talkover) Android backend.
-- `android-probe.mjs`: follow-ups (heading, double-tap state changes).
+- `android-probe.mjs`: follow-ups (heading navigation, double-tap). The double-tap probes captured no speech in this run, so state changes were checked by hand: toggle with `adb shell input tap`, confirm with uiautomator, then walk again with `KEEP_STATE=1` (saved as `android-talkback-toggle-on.json`).
 
 ```bash
 checks/roles/build.sh
@@ -34,4 +34,6 @@ Needs a Google Play emulator image with TalkBack's log output level set to Verbo
 Notes:
 - `ToggleButton` shows its on/off text as its state. With the same text for both, the state is never spoken (checked in both states, confirmed with uiautomator).
 - Faking the class name as `RadioButton` gives the role but not the unselected state. The real `RadioButton` says "not selected".
+- The heading text "Roles check" is also the app name, so the first item can't be told apart from the window title by text alone.
+- TalkBack verbosity settings were left at their defaults and not recorded.
 - One emulator, one TalkBack version. Announcements can differ by device maker and TalkBack version.

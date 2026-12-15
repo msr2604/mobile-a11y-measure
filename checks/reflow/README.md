@@ -25,6 +25,6 @@ checks/reflow/android.sh results/reflow/<date> 540
 | Default | Landscape | 914.3 × 387.4 |
 | Largest (540 dpi) | Landscape | 711.1 × 296.0 |
 
-The only inset is the 24 dp status bar. Gesture navigation adds no bottom inset.
+The only system inset reported is the 24 dp status bar (`barsDp` bottom is 0 with gesture navigation). "Usable" means inside the system bars; an app's own toolbar, if it draws one, takes space from this.
 `ios-web-reports.jsonl` holds the iOS Safari baseline: a 402 × 714 CSS px viewport on an
 iPhone 18 Pro simulator at default Display Zoom.

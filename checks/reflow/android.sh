@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# At the largest Display size step, log the space the app gets in portrait and landscape.
+# At the default and largest Display size steps, log the space the app gets in portrait and landscape.
 # Usage: checks/reflow/android.sh <run-folder> <largest-density-dpi>
 set -euo pipefail
 RUN=${1:?run folder}; DENSITY=${2:?largest density, e.g. 540}
