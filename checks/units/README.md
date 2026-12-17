@@ -1,64 +1,38 @@
 # Units check: CSS px vs dp and points
 
-**Question:** on a phone, how big is one CSS pixel compared with Android's dp and iOS's points? What happens to web text and viewport width when the user changes Display size, font size or Dynamic Type?
+**Question:** how big is one CSS pixel compared with Android's dp and iOS's points? What happens to web text and viewport width when the user changes Display size, Font size or Dynamic Type?
 
-## Files
+<p align="center"><img src="../../docs/images/units.svg" width="560" alt="Android Chrome at default, font size 2.0 and largest Display size: 1 CSS px is 1 dp every time; only Display size shrinks the viewport to 320 px"></p>
 
 | File | What it does |
 |---|---|
-| `page.html` | Test page. Measures `devicePixelRatio`, viewport width, a 100 px box and font sizes, then sends them to the local server. |
-| `android.sh` | Opens the page in Chrome under 5 settings (font scale 1.0 / 1.3 / 2.0, Display size default / largest). Saves screenshots and the OS density and screen size. |
-| `ios.sh` | Opens the page in Safari at 4 Dynamic Type sizes (xS, L, xxxL, AX5). Saves screenshots, the device type and the screen size. |
+| `page.html` | Measures `devicePixelRatio`, viewport, a 100 px box and font sizes; posts them to `tools/serve.py` |
+| `android.sh` | Chrome at 5 settings (font scale 1.0 / 1.3 / 2.0 × Display size default / largest): screenshot + OS density and size |
+| `ios.sh` | Safari at 4 Dynamic Type sizes (xS, L, xxxL, AX5): screenshot + device type and size |
+| `summarize.py` | Joins page and OS logs into `units-summary.csv` |
 
-Shared helpers are in [`tools/`](../../tools/).
+```bash
+python3 tools/serve.py results/units/<date>/web-reports.jsonl 8791   # keep running
+checks/units/android.sh results/units/<date> 8791                    # and/or:
+checks/units/ios.sh "iPhone 18 Pro" results/units/<date> 8791
+python3 checks/units/summarize.py results/units/<date>
+```
 
-## Steps
+## Result ([`units-summary.csv`](../../results/units/2026-12-06/units-summary.csv))
 
-You need the Android SDK with an emulator that has Chrome, and/or Xcode with an iOS Simulator. Python 3 with no extra packages.
+| Setting | Viewport (CSS px) | 1 CSS px = | `16px` text | System-font body |
+|---|---|---|---|---|
+| Android default | 411 | 1.0 dp | 16 | n/a |
+| Android font scale 2.0 | 411 | 1.0 dp | **16** | n/a |
+| Android largest Display size | **320** | 1.0 dp | 16 | n/a |
+| iOS Dynamic Type xS / L / xxxL / AX5 | 402 | 1 pt (inferred) | 16 | 14 / 17 / 23 / **53** |
 
-1. Start the Android emulator and/or boot an iOS Simulator.
-2. Start the server. It writes reports to the run folder:
+| iOS xxxL | iOS AX5 |
+|---|---|
+| <img src="../../docs/images/ios-extra-extra-extra-large.png" width="160" alt="iOS Safari at Dynamic Type xxxL: system body text 23 px"> | <img src="../../docs/images/ios-accessibility-extra-extra-extra-large.png" width="160" alt="iOS Safari at Dynamic Type AX5: system body text 53 px"> |
 
-   ```bash
-   python3 tools/serve.py results/units/<run>/web-reports.jsonl 8791
-   ```
+- **Android:** `css_px_per_dp` = `devicePixelRatio` ÷ OS density. Largest Display size is set with `wm density` to the step Settings offers (smallest width 320 dp).
+- **iOS:** the Simulator can't report points without an app. `devicePixelRatio` 3 and 402 = 1206 px ÷ 3 on an @3x screen mean 1 CSS px = 1 pt.
+- How the 2026-12-06 data was made, and its quirks: [NOTES.md](../../results/units/2026-12-06/NOTES.md).
 
-3. Run one or both scripts:
-
-   ```bash
-   checks/units/android.sh results/units/<run> 8791
-   ```
-
-   ```bash
-   checks/units/ios.sh "<simulator name>" results/units/<run> 8791
-   ```
-
-4. Build the table:
-
-   ```bash
-   python3 tools/summarize.py results/units/<run>
-   ```
-
-Both scripts put the settings back to default when they finish, even if they fail. With more than one Android device connected, set `ANDROID_SERIAL` first.
-
-## How to read the numbers
-
-- **Android:** `css_px_per_dp` = `devicePixelRatio` ÷ OS density. `1.0` means 1 CSS px = 1 dp.
-- **Android "largest Display size":** the script sets the same density the Settings screen offers as its largest step. That step keeps the narrowest screen edge at 320 dp. It's applied with `adb shell wm density`, not by tapping through Settings.
-- **iOS:** the simulator can't report its point size without an app. The check shows `devicePixelRatio` 3 and a CSS width of 402 = 1206 screen px ÷ 3. Apple draws this iPhone at @3x, so 1 CSS px = 1 point. Confirming the scale from inside a native app is a planned next step.
-
-## Notes and known issues
-
-- **Duplicate reports.** The raw log `web-reports.jsonl` keeps everything, including retries. The summary uses the last report per setting that has a real viewport.
-- **First run (2026-12-06):**
-  - It used fixed waits. On iOS a few pages loaded late, so two screenshots (xS, L) were blank and were not kept.
-  - The L value comes from one manual re-run, labelled `ios-large-solo` in the log.
-  - `ios-native.jsonl` for that run was written afterwards from the simulator's device info and screenshot size.
-- **Since the first run,** the scripts:
-  - wait for a *new* report from the page before taking the screenshot, and retry once;
-  - check that the setting really applied (`settings get`, `wm density`, `simctl ui content_size`) before measuring;
-  - start a fresh native log each run, so reruns don't add duplicate rows.
-- **The committed 2026-12-06 data came from the older script** (its `android-native.jsonl` has extra `density` and `widthDp` fields). The newer version hasn't been rerun on devices yet.
-- **Stale reads:** the first iOS AX5 report shows body 17 px, sent before Dynamic Type applied; the summary uses the last report (53 px).
-- **Not covered:** Chrome's own "Text scaling" setting, iOS Display Zoom (can't be set from `simctl`), other screen sizes, tablets.
-- **Scope:** emulator and simulator only. Logical units (CSS px, dp, pt), not physical millimetres. These are measurements, not conformance advice.
+**Scope:** emulator and Simulator only; logical units, not millimetres. Not covered: Chrome's own Text scaling, iOS Display Zoom, other screen sizes, tablets.

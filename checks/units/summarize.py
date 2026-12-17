@@ -1,6 +1,6 @@
 """Build units-summary.csv for one run folder of the units check.
 
-Usage: python3 tools/summarize.py results/units/<run>
+Usage: python3 checks/units/summarize.py results/units/<run>
 
 Reads web-reports.jsonl (what the page measured) and android-native.jsonl /
 ios-native.jsonl (what the OS reports), and writes <run>/units-summary.csv with

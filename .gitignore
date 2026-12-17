@@ -1,7 +1,4 @@
 .DS_Store
 results/*.trial*
 __pycache__/
-checks/fontscale/build/
-checks/reflow/build/
-checks/roles/build/
-checks/roles/ios-app/dd/
+checks/*/build/

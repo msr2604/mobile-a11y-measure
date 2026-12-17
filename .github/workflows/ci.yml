@@ -10,24 +10,34 @@ permissions:
 
 jobs:
   check:
-    name: Scripts, summaries and citation
+    name: Scripts, data and docs (Python ${{ matrix.python }})
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.9", "3.13"]   # 3.9 = macOS /usr/bin/python3
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
+          python-version: ${{ matrix.python }}
 
       - name: Shell scripts parse and pass shellcheck
         run: |
-          for f in checks/*/*.sh; do bash -n "$f"; done
-          shellcheck checks/*/*.sh
+          for f in lib/*.sh checks/*/*.sh; do bash -n "$f"; done
+          shellcheck -x lib/*.sh checks/*/*.sh
 
-      - name: Python tools compile
-        run: python -m py_compile tools/*.py
+      - name: Shared helpers behave
+        run: |
+          . lib/common.sh
+          [ "$(json_row a x n 37 f 1.0 v 1.2.3)" = '{"a": "x", "n": 37, "f": 1.0, "v": "1.2.3"}' ]
+          [ "$(lines /nonexistent)" = 0 ]
+          . lib/android.sh
+          [ "$(max_density 1080 2400 420)" = 540 ]
 
-      - name: Node scripts parse
-        run: for f in checks/*/*.mjs; do node --check "$f"; done
+      - name: Python and Node parse
+        run: |
+          python -m py_compile tools/*.py checks/*/*.py
+          for f in lib/*.mjs checks/*/*.mjs; do node --check "$f"; done
 
       - name: Result files are valid JSON
         run: |
@@ -36,7 +46,7 @@ jobs:
           for p in pathlib.Path("results").rglob("*.json*"):
               text = p.read_text()
               if p.suffix == ".jsonl":
-                  for i, line in enumerate(text.splitlines(), 1):
+                  for line in text.splitlines():
                       if line.strip():
                           json.loads(line)
               else:
@@ -44,10 +54,15 @@ jobs:
           print("ok")
           PY
 
-      - name: Summary tables match the raw logs
+      - name: Summaries, contrast table and figures rebuild unchanged
         run: |
-          for run in results/units/*/; do python tools/summarize.py "$run"; done
-          git diff --exit-code -- results/
+          for run in results/units/*/; do python checks/units/summarize.py "$run"; done
+          python tools/contrast.py > results/contrast/2026-12-07/ios-contrast.md
+          python tools/figures.py
+          git diff --exit-code -- results/ docs/images/
+
+      - name: Links in Markdown resolve
+        run: python tools/check_links.py
 
       - name: CITATION.cff is valid
         run: |

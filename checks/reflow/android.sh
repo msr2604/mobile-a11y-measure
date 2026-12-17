@@ -1,41 +1,39 @@
 #!/usr/bin/env bash
-# At the default and largest Display size steps, log the space the app gets in portrait and landscape.
-# Usage: checks/reflow/android.sh <run-folder> <largest-density-dpi>
+# Reflow check: at the default and largest Display size, log the space the app gets
+# in portrait and landscape, with a screenshot of each.
+# Usage: checks/reflow/android.sh <run-folder>     (build first: checks/reflow/build.sh)
+# Writes <run-folder>/android-reflow.jsonl + PNGs. Density and rotation are put back at the end.
+# Emulator only: `adb emu rotate` turns it 90 degrees per call
+# (settings user_rotation / wm user-rotation did not rotate the API 37 emulator).
 set -euo pipefail
-RUN=${1:?run folder}; DENSITY=${2:?largest density, e.g. 540}
-APK="$(cd "$(dirname "$0")" && pwd)/build/reflow.apk"
-PKG=measure.reflow
+HERE="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=../../lib/android.sh
+. "$HERE/../../lib/android.sh"
+RUN="${1:?usage: android.sh <run-folder>}"
 OUT="$RUN/android-reflow.jsonl"
 mkdir -p "$RUN"; : > "$OUT"
-# Emulator only: `adb emu rotate` turns the device 90 degrees per call.
-# (settings user_rotation / wm user-rotation did not rotate the API 37 emulator.)
+
 TURNS=0
 turn() { adb emu rotate >/dev/null; TURNS=$(( (TURNS + 1) % 4 )); }
-reset() {
-  adb shell wm density reset >/dev/null 2>&1 || true
-  while [ "$TURNS" -ne 0 ]; do turn; done
-}
-trap reset EXIT
-adb wait-for-device
-until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do sleep 2; done
-adb install -r "$APK" >/dev/null
+upright() { while [ "$TURNS" -ne 0 ]; do turn; done; }
+trap 'dev wm density reset >/dev/null 2>&1 || true; upright' EXIT
+
+wait_boot
+SIZE=$(dev wm size | awk -F': ' '/Physical size/{print $2}')
+DENS=$(dev wm density | awk -F': ' '/Physical density/{print $2}')
+MAXDENS=$(max_density "${SIZE%x*}" "${SIZE#*x}" "$DENS")
+adb install -r "$HERE/build/reflow.apk" >/dev/null
+
 for label in default largest; do
-  if [ "$label" = largest ]; then adb shell wm density "$DENSITY"; else adb shell wm density reset; fi
+  if [ "$label" = largest ]; then dev wm density "$MAXDENS"; else dev wm density reset; fi
   for orient in portrait landscape; do
-    adb shell am force-stop "$PKG"
-    if [ "$orient" = landscape ]; then turn; else while [ "$TURNS" -ne 0 ]; do turn; done; fi
+    adb shell am force-stop measure.reflow
+    if [ "$orient" = landscape ]; then turn; else upright; fi
     sleep 3
-    adb logcat -c
-    adb shell am start -W -n "$PKG/.MainActivity" >/dev/null
-    line=""
-    for _ in $(seq 1 15); do
-      line=$(adb logcat -d -s RFCHECK:I | grep -o '{.*}' | tail -1 || true)
-      [ -n "$line" ] && break; sleep 1
-    done
-    [ -n "$line" ] || { echo "no report for $label $orient" >&2; exit 1; }
+    line=$(launch_and_read measure.reflow RFCHECK) || die "FAILED: no report for $label $orient"
     echo "{\"setting\":\"$label\",${line#\{}" >> "$OUT"; echo "$label $orient -> $line"
     sleep 2
     adb exec-out screencap -p > "$RUN/android-reflow-$label-$orient.png"
   done
 done
-adb shell am force-stop "$PKG"
+adb shell am force-stop measure.reflow

@@ -2,42 +2,45 @@
 # Roles check, iOS side: builds ios-app, walks it with VoiceOver on a Simulator and saves the speech.
 # Uses Apple's VoiceOver automation (Xcode 27+), which runs inside a UI test.
 #
-# Usage: checks/roles/ios-walk.sh <simulator UDID> <out.json>
-#   Or, to turn an existing xcodebuild log into JSON: PARSE_ONLY=<log> checks/roles/ios-walk.sh <UDID> <out.json>
+# Usage: checks/roles/ios-walk.sh <simulator name or UDID> <out.json>
+#   Re-parse a log saved by an earlier run (no build, no simulator needed):
+#   PARSE_ONLY=<log> checks/roles/ios-walk.sh - <out.json>
 set -euo pipefail
-UDID="${1:?usage: ios-walk.sh <simulator UDID> <out.json>}"
-OUT="${2:?usage: ios-walk.sh <simulator UDID> <out.json>}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
-LOG="${PARSE_ONLY:-$(mktemp)}"
-
-read -r TYPE RUNTIME < <(xcrun simctl list devices -j | python3 -I -c '
-import json, sys
-for rt, ds in json.load(sys.stdin)["devices"].items():
-    for d in ds:
-        if d["udid"] == sys.argv[1]:
-            print(d["deviceTypeIdentifier"].rsplit(".", 1)[-1], rt.rsplit(".", 1)[-1])
-' "$UDID")
+# shellcheck source=../../lib/ios.sh
+. "$HERE/../../lib/ios.sh"
+SIM="${1:?usage: ios-walk.sh <simulator> <out.json>}"
+OUT="${2:?usage: ios-walk.sh <simulator> <out.json>}"
 
 if [ -z "${PARSE_ONLY:-}" ]; then
+  read -r UDID TYPE RUNTIME < <(sim_lookup "$SIM")
+  LOG="$HERE/build/ios-walk.log"
+  mkdir -p "$HERE/build"
+  # The log carries its own metadata, so PARSE_ONLY later reports the run, not this machine.
+  printf 'VOMETA\t%s\t%s\t%s\n' "$TYPE" "$RUNTIME" "$(xcodebuild -version | tr '\n' ' ' | sed 's/ *$//')" > "$LOG"
   xcrun simctl bootstatus "$UDID" -b >/dev/null
   (cd "$HERE/ios-app" && xcodebuild test -project Roles.xcodeproj -scheme Roles \
-    -destination "id=$UDID" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO) > "$LOG" 2>&1 \
-    || { echo "xcodebuild failed, log: $LOG"; exit 1; }
+    -destination "id=$UDID" -derivedDataPath "$HERE/build/dd" CODE_SIGNING_ALLOWED=NO) >> "$LOG" 2>&1 \
+    || die "xcodebuild failed, log: $LOG"
+else
+  LOG="$PARSE_ONLY"
 fi
 
-XCODE=$(xcodebuild -version | tr '\n' ' ' | sed 's/ *$//')
 mkdir -p "$(dirname "$OUT")"
-grep $'^VOROLE\t' "$LOG" | python3 -I -c '
+grep -E $'^VO(META|ROLE)\t' "$LOG" | python3 -I -c '
 import json, sys
-device, runtime, xcode, out = sys.argv[1:5]
+out = sys.argv[1]
+meta = {"screenReader": "VoiceOver", "device": "unknown", "os": "unknown", "xcode": "unknown",
+        "method": "XCUIDevice.voiceOverService moveForward(), one call per step"}
 steps = []
 for line in sys.stdin:
-    _, step, speech = line.rstrip("\n").split("\t", 2)
-    steps.append({"step": step, "said": speech})
+    kind, *f = line.rstrip("\n").split("\t", 3)
+    if kind == "VOMETA":
+        meta.update(device=f[0] + " (simulator)", os=f[1], xcode=f[2])
+    else:
+        steps.append({"step": f[0], "said": f[1]})
 if not steps:
     sys.exit("no VOROLE lines in the log")
-meta = {"screenReader": "VoiceOver", "device": device + " (simulator)", "os": runtime, "xcode": xcode,
-        "method": "XCUIDevice.voiceOverService moveForward(), one call per step"}
 json.dump({"meta": meta, "steps": steps}, open(out, "w"), indent=2, ensure_ascii=False)
 print(len(steps), "steps ->", out)
-' "$TYPE" "$RUNTIME" "$XCODE" "$OUT"
+' "$OUT"

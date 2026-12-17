@@ -1,21 +1,20 @@
 # Font-scale check: how big does sp text really get?
 
-**Question:** at each Android *Font size* step, what size (in dp) does text set in sp actually render at?
+**Question:** at each Android *Font size* step, what size in dp does sp text get?
+
+<p align="center"><img src="../../docs/images/fontscale.svg" width="600" alt="Line chart: at font scale 2.0, 12 sp text grows to 200% but 57 sp text only to 109%"></p>
 
 | File | What it does |
 |---|---|
-| `android-app/` | One-screen app. Shows text at 12, 14, 16, 22, 28, 36 and 57 sp and logs the size Android gives each one in dp (`TextView.getTextSize()`, after font scaling; not a measured glyph height). |
-| `build.sh` | Builds the APK with plain SDK tools (no Gradle). Output: `build/fontscale.apk`. |
-| `android.sh` | Installs the app, opens it at each Settings step (0.85 to 2.0) and saves the log lines to `<run>/android-fontscale.jsonl`. Resets font scale when done. |
+| `android-app/` | One screen of text at 12–57 sp; logs `TextView.getTextSize()` in dp (after font scaling, not a measured glyph height) |
+| `build.sh` | Builds `build/fontscale.apk` (no Gradle) |
+| `android.sh` | Opens the app at each step 0.85 → 2.0, saves `<run>/android-fontscale.jsonl`, resets font scale |
 
 ```bash
 checks/fontscale/build.sh
+checks/fontscale/android.sh results/fontscale/<date>
 ```
 
-```bash
-checks/fontscale/android.sh results/fontscale/<run>
-```
+**Result:** since Android 14, scales above 1.0 are non-linear: big text grows less than small text. The values match the AOSP tables (`FontScaleConverterFactory`). Raw: [`results/fontscale/`](../../results/fontscale/).
 
-**Reading the numbers:** `dp` = `TextView.getTextSize()` ÷ display density. Since Android 14, font scales above 1.0 are non-linear, so large text grows less than small text.
-
-**Scope:** Android emulator, Views (`TextView`) only. The logged values match the AOSP lookup tables (`FontScaleConverterFactory`). Jetpack Compose has used the same tables since Compose UI 1.6.0 (release notes 1.6.0-alpha06); Compose was not run here. iOS Dynamic Type sizes are published by Apple and aren't measured here.
+**Scope:** Android emulator, Views (`TextView`) only. Jetpack Compose has used the same tables since Compose UI 1.6.0 but wasn't run here. iOS Dynamic Type sizes are published by Apple and aren't measured here.
