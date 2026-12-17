@@ -8,7 +8,7 @@ WCAG gives sizes in **CSS pixels**: 24 × 24 for tap targets, 320 wide for reflo
 
 ## ✅ What we found so far
 
-Every result below comes from **one Android emulator and one iOS Simulator, each setting run once**. "Measured" means a script read the value; "inferred" means it follows from measured values but wasn't read directly. Sizes are **logical units, not millimetres**: how big a dp or point is on a real screen varies by phone.
+Every result below comes from **one Android emulator and the iOS Simulator (one device per check), each setting run once**. "Measured" means a script read the value; "inferred" means it follows from measured values but wasn't read directly. Sizes are **logical units, not millimetres**: how big a dp or point is on a real screen varies by phone.
 
 | Question | Answer | How we know | Check |
 |---|---|---|---|
@@ -20,6 +20,7 @@ Every result below comes from **one Android emulator and one iOS Simulator, each
 | How big does sp text get at each Android *Font size* step? | Non-linear above 1.0: at 2.0, 12 sp → 24 dp (2×) but 57 sp → 62 dp (1.09×) | Measured with `TextView.getTextSize()` (Views only) | [fontscale](checks/fontscale/) |
 | Do iOS default colors pass WCAG contrast on white? | **Often not.** Blue 3.52, red 3.57, gray 3.26, secondary label 3.44 (need 4.5 for text) | Measured through Safari's `-apple-system-*` colors, not native `UIColor` | [contrast](checks/contrast/) |
 | Does TalkBack say role and state for standard and custom controls? | Standard widgets: yes. Some common workarounds lose the role or the state (e.g. a `ToggleButton` with the same on/off text never says its state) | Measured from TalkBack 17.0 speech output | [roles](checks/roles/) |
+| What does VoiceOver say for iOS custom controls? | A custom checkbox with the toggle-button trait is read as "Switch button" and says no state when unchecked; custom radios say no state when not selected | Measured with Apple's VoiceOver automation (iOS 27.2 Simulator, Xcode 27.3) | [roles](checks/roles/) |
 
 | Android, default | Android, largest Display size | iOS, Dynamic Type xxxL | iOS, Dynamic Type AX5 |
 |---|---|---|---|
@@ -39,7 +40,7 @@ flowchart LR
     S -->|4. save what the OS reports| R
 ```
 
-Web checks (units, contrast) use a test page; Android checks (fontscale, reflow, roles) use a tiny app built without Gradle. The roles check reads TalkBack's speech with [talkover](https://github.com/msr2604/mweb-talkover).
+Web checks (units, contrast) use a test page; Android checks (fontscale, reflow, roles) use a tiny app built without Gradle. The roles check reads TalkBack's speech with [talkover](https://github.com/msr2604/mweb-talkover), and VoiceOver's with a small Xcode UI test.
 
 Each check has its own folder in `checks/` with a README. Shared helpers are in `tools/`, and each run saves to `results/<check>/<date>/`.
 

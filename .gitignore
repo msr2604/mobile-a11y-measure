@@ -4,3 +4,4 @@ __pycache__/
 checks/fontscale/build/
 checks/reflow/build/
 checks/roles/build/
+checks/roles/ios-app/dd/
