@@ -4,7 +4,7 @@
 
 **Repeatable measurements of Android and iOS screens, for applying WCAG 2.2 to mobile apps.**
 
-WCAG gives sizes in **CSS pixels** (24 × 24 tap targets, 320 px reflow). Apps use **dp** and **points**. This repo measures how they line up on the Android emulator and iOS Simulator, and what screen readers really say. It's input for the W3C draft [Guidance on Applying WCAG 2.2 to Mobile Applications](https://w3c.github.io/matf/).
+WCAG gives sizes in **CSS pixels** (24 × 24 tap targets, 320 px reflow). Apps use **dp** and **points**. This repo measures how they line up on the Android emulator and iOS Simulator, and what screen readers really say. The goal: replace guesses about mobile accessibility with numbers anyone can rerun.
 
 <p align="center"><img src="docs/images/units.svg" width="560" alt="Android Chrome at default, font size 2.0 and largest Display size: 1 CSS px is 1 dp every time; only Display size shrinks the viewport to 320 px"></p>
 

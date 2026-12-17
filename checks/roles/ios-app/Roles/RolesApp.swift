@@ -3,7 +3,7 @@ import UIKit
 
 /// One screen of UIKit controls in a fixed order, for the VoiceOver roles check.
 /// Real controls first, then common custom workarounds. Mirrors the Android app where it can,
-/// plus the examples in the draft MATF note for 4.1.2 (checkbox, tabs, slider, password button).
+/// plus common iOS patterns for WCAG 4.1.2 (custom checkbox, tabs, slider, password button).
 @main struct RolesApp: App {
     var body: some Scene { WindowGroup { RolesScreen().ignoresSafeArea() } }
 }
