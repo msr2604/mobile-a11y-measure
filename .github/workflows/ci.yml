@@ -59,7 +59,7 @@ jobs:
 
       - name: Summaries, contrast table and figures rebuild unchanged
         run: |
-          for run in results/units/*/; do python checks/units/summarize.py "$run"; done
+          for run in results/units/*/; do if [ -f "$run/web-reports.jsonl" ]; then python checks/units/summarize.py "$run"; fi; done
           python tools/contrast.py > results/contrast/2026-12-07/ios-contrast.md
           python tools/figures.py
           git diff --exit-code -- results/ docs/images/

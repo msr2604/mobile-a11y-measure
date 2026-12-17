@@ -104,7 +104,7 @@ def fontscale_svg() -> str:
 # ---------- units ----------
 
 def units_svg() -> str:
-    rows = {r["setting"]: r for r in csv.DictReader(open(latest("units") / "units-summary.csv"))}
+    rows = {r["setting"]: r for r in csv.DictReader(open(ROOT / "results/units/2026-12-06/units-summary.csv"))}
     frames = [
         ("android-default.png", "Display size default, font scale 1.0", "Default"),
         ("android-font200.png", "Display size default, font scale 2.0", "Font size 2.0"),
