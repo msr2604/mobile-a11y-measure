@@ -20,3 +20,26 @@ for rt, ds in json.load(sys.stdin)["devices"].items():
   [ "$(printf '%s\n' "$found" | wc -l)" -eq 1 ] || die "'$1' matches more than one simulator; pass its UDID"
   echo "$found"
 }
+
+# Find a paired physical iPhone by name or UDID. Prints "UDID MODEL iOS-VERSION",
+# e.g. "00008140-… iPhone-16e iOS-27-2-1". Prints nothing if there's no match.
+phone_lookup() {
+  local tmp; tmp=$(mktemp)
+  xcrun devicectl list devices --json-output "$tmp" >/dev/null 2>&1 || true
+  python3 -I -c '
+import json, sys
+want, path = sys.argv[1:3]
+try:
+    devices = json.load(open(path))["result"]["devices"]
+except (OSError, ValueError, KeyError):
+    devices = []
+for d in devices:
+    hw, dp = d.get("hardwareProperties", {}), d.get("deviceProperties", {})
+    if hw.get("reality") != "physical":
+        continue
+    if want in (hw.get("udid"), dp.get("name")):
+        print(hw["udid"], hw.get("marketingName", "iPhone").replace(" ", "-"),
+              "iOS-" + dp.get("osVersionNumber", "unknown").replace(".", "-"))
+' "$1" "$tmp"
+  rm -f "$tmp"
+}

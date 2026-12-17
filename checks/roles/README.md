@@ -6,7 +6,7 @@
 
 ## Key results
 
-| Case | TalkBack (Android 17) | VoiceOver (iOS 27.2) |
+| Case | TalkBack (Android 17 emulator) | VoiceOver (iOS 27.2, Simulator + iPhone 16e) |
 |---|---|---|
 | Real checkbox / switch | "not checked. Email updates. Check box" | "Wi-Fi Switch button on" |
 | Custom radio, not selected | "Pickup. Radio button" ⚠️ no state | "Express shipping Button" ⚠️ no state |
@@ -28,6 +28,6 @@ Commands are at the top of each results page.
 
 ## Scope
 
-- One emulator and one Simulator, one screen-reader version each, default verbosity.
+- Android: one emulator. iOS: one Simulator and one real iPhone 16e (identical speech). Default verbosity.
 - VoiceOver automation can't double-tap, so iOS state changes weren't tested.
 - The test apps' own last item, "End of list", isn't the screen reader's end-of-list message.

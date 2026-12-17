@@ -22,7 +22,7 @@ WCAG gives sizes in **CSS pixels** (24 × 24 tap targets, 320 px reflow). Apps u
 | 🗣️ | Do screen readers say role and state? | Standard controls yes; common custom ones lose the state (both platforms) | [roles](checks/roles/) |
 
 > [!NOTE]
-> **Scope:** one emulator and one Simulator, each setting run once. Logical units, not millimetres. Measurements, not conformance advice.
+> **Scope:** one Android emulator and one iOS Simulator, each setting run once; VoiceOver also confirmed on a real iPhone 16e. Logical units, not millimetres. Measurements, not conformance advice.
 
 ## ⚙️ How it works
 

@@ -1,10 +1,13 @@
 # Roles: iOS VoiceOver (full results)
 
-2026-12-17, iOS 27.2 Simulator, iPhone 17, Xcode 27.3. Raw: [`results/roles/2026-12-17/`](../../results/roles/2026-12-17/).
+2026-12-17, Xcode 27.3, on an iPhone 17 Simulator (iOS 27.2) **and a real iPhone 16e (iOS 27.2.1)**: the speech was identical at every step. Raw: [`results/roles/2026-12-17/`](../../results/roles/2026-12-17/).
 
 ```bash
 checks/roles/ios-walk.sh "iPhone 17" results/roles/<date>/ios-voiceover.json
+TEAM=<team ID> BUNDLE_PREFIX=com.yourname. checks/roles/ios-walk.sh <iPhone UDID> results/roles/<date>/ios-voiceover-iphone.json
 ```
+
+A real iPhone needs Developer Mode and a signing team (a free Personal Team works with a unique `BUNDLE_PREFIX`).
 
 `ios-app/` is one UIKit screen plus a UI test that turns VoiceOver on and calls `XCUIDevice.shared.voiceOverService.moveForward()` per item (Xcode 27+). The app name comes first in the first utterance ("Roles Controls Heading").
 
@@ -34,4 +37,4 @@ Hints ("Double tap to toggle setting.", "Swipe up or down with one finger to adj
 - The segmented control gives position ("2 of 3") and "selected", but the role is "Button", not "Tab".
 - Unlike TalkBack, VoiceOver says "Link" for a link inside text.
 - Apple's automation can move and read, but not double-tap, so state changes were not tested. A real off `UISwitch` was not included.
-- One Simulator, one iOS version. VoiceOver on a real iPhone may differ.
+- One Simulator and one real iPhone, same iOS 27.2 family, default VoiceOver settings.
