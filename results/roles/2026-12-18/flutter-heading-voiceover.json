@@ -1,0 +1,50 @@
+{
+  "meta": {
+    "screenReader": "VoiceOver",
+    "app": "flutter-heading",
+    "toolkit": "Flutter 3.50.3",
+    "method": "XCUIDevice.voiceOverService moveForward(), one call per step",
+    "date": "2026-12-18",
+    "device": "iPhone-17 (Simulator)",
+    "os": "iOS-27-2",
+    "xcode": "Xcode 27.3 Build version 27C47"
+  },
+  "launch": [
+    "Rolesflutter App bar title"
+  ],
+  "top": [
+    "App bar title"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "said": [
+        "Plain text"
+      ]
+    },
+    {
+      "step": 2,
+      "said": [
+        "Header flag"
+      ]
+    },
+    {
+      "step": 3,
+      "said": [
+        "Heading level one Heading"
+      ]
+    },
+    {
+      "step": 4,
+      "said": [
+        "Header flag and level two Heading"
+      ]
+    },
+    {
+      "step": 5,
+      "said": [
+        "End of list"
+      ]
+    }
+  ]
+}

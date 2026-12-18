@@ -3,7 +3,7 @@
 # Uses Apple's VoiceOver automation (Xcode 27+), which runs inside the UI test in ios-app/.
 #
 # Usage: checks/roles/ios.sh <run-folder> <app>
-#   <app>: uikit | swiftui | flutter | flutter-linkurl | rn
+#   <app>: uikit | swiftui | flutter | flutter-linkurl | flutter-heading | rn
 #   IOS_DEVICE=<Simulator name or UDID> picks the Simulator (default: the booted one).
 #   Writes <run-folder>/<app>-voiceover.json. The app is removed at the end.
 # Real iPhone (uikit only): IOS_DEVICE=<iPhone name or UDID> TEAM=<Apple team ID>, plus a unique
@@ -13,7 +13,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 # shellcheck source=../../lib/ios.sh
 . "$HERE/../../lib/ios.sh"
-[ $# -eq 2 ] || usage "checks/roles/ios.sh <run-folder> uikit|swiftui|flutter|flutter-linkurl|rn"
+[ $# -eq 2 ] || usage "checks/roles/ios.sh <run-folder> uikit|swiftui|flutter|flutter-linkurl|flutter-heading|rn"
 RUN=$1 APP=$2
 OUT="$RUN/$APP-voiceover.json"
 
@@ -22,8 +22,9 @@ case "$APP" in
   swiftui)         BUILD="$HERE/swiftui-app/build.sh" ;;
   flutter)         BUILD="$HERE/flutter-app/build.sh" ;;
   flutter-linkurl) BUILD="$HERE/flutter-app/build.sh"; export LINK_URL=true ;;
+  flutter-heading) BUILD="$HERE/flutter-app/build.sh"; export FLUTTER_TARGET=lib/heading_probe.dart ;;
   rn)              BUILD="$HERE/rn-app/build.sh" ;;
-  *) usage "checks/roles/ios.sh <run-folder> uikit|swiftui|flutter|flutter-linkurl|rn" ;;
+  *) usage "checks/roles/ios.sh <run-folder> uikit|swiftui|flutter|flutter-linkurl|flutter-heading|rn" ;;
 esac
 
 WANT=$(ios_device)

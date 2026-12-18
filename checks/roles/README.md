@@ -29,8 +29,8 @@ What each control is made of, and everything that stands out: **[frameworks.md](
 ## Run it
 
 ```bash
-checks/roles/android.sh results/roles/$(date -u +%F) views     # or compose, flutter, flutter-linkurl, rn
-checks/roles/ios.sh     results/roles/$(date -u +%F) uikit     # or swiftui, flutter, flutter-linkurl, rn
+checks/roles/android.sh results/roles/$(date -u +%F) views     # or compose, flutter, rn (and flutter-linkurl, flutter-heading)
+checks/roles/ios.sh     results/roles/$(date -u +%F) uikit     # or swiftui, flutter, rn (and flutter-linkurl, flutter-heading)
 python3 checks/roles/summarize.py results/roles/$(date -u +%F) # makes talkback.md and voiceover.md
 ```
 

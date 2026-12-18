@@ -1,0 +1,56 @@
+{
+  "meta": {
+    "screenReader": "TalkBack",
+    "version": "17.0.0.889642762",
+    "device": "sdk_gphone64_arm64 (emulator)",
+    "os": "Android 17 (CE2A.260420.051.A2)",
+    "app": "flutter-heading",
+    "toolkit": "Flutter 3.50.3",
+    "tool": "mweb-talkover 3ee0bdd",
+    "method": "swipe right once per step; speech read from the TalkBack log",
+    "date": "2026-12-18"
+  },
+  "launch": [
+    "TalkBack on",
+    "OneBusAway",
+    "Navigate up. Button",
+    "Double-tap to activate",
+    "rolesflutter",
+    "App bar title"
+  ],
+  "top": [
+    "App bar title"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "said": [
+        "Plain text"
+      ]
+    },
+    {
+      "step": 2,
+      "said": [
+        "Header flag"
+      ]
+    },
+    {
+      "step": 3,
+      "said": [
+        "Heading level one. Heading"
+      ]
+    },
+    {
+      "step": 4,
+      "said": [
+        "Header flag and level two. Heading"
+      ]
+    },
+    {
+      "step": 5,
+      "said": [
+        "End of list"
+      ]
+    }
+  ]
+}

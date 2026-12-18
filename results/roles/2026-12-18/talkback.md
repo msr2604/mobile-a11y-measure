@@ -2,7 +2,7 @@ TalkBack 17.0.0.889642762, Android 17 (CE2A.260420.051.A2), sdk_gphone64_arm64 (
 
 | Control | Android Views | Jetpack Compose BOM 2026.09.00 | Flutter 3.50.3 | React Native 0.89.1 |
 |---|---|---|---|---|
-| Heading | “Roles check. Heading” | “Roles check. Heading” | “Roles check” | “Roles check. Heading” |
+| Heading | “Roles check. Heading” | “Roles check. Heading” | “Roles check. Heading” | “Roles check. Heading” |
 | Button | “Continue. Button” | “Continue. Button” | “Continue. Button” | “CONTINUE. Button” |
 | Checkbox, unchecked | “not checked. Email updates. Check box” | “Email updates. Check box” | “Email updates. Check box” | “Email updates. Check box” |
 | Radio, not selected | “not selected. Small. Radio button” | “Not selected. Small. Radio button. 1 of 3. In list. 3 items” | “Small. Radio button” | “Small. Radio button” |

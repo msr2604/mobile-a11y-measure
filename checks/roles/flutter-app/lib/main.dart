@@ -43,8 +43,9 @@ class Roles extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // 1. Heading
-                Semantics(header: true, child: const Text('Roles check', style: TextStyle(fontSize: 24))),
+                // 1. Heading (headingLevel is what screen readers announce; header: true alone no longer is,
+                //    see lib/heading_probe.dart)
+                Semantics(headingLevel: 1, child: const Text('Roles check', style: TextStyle(fontSize: 24))),
                 // 2. Plain button
                 ElevatedButton(onPressed: () {}, child: const Text('Continue')),
                 // 3. Checkbox, unchecked

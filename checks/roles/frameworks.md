@@ -23,7 +23,7 @@ Everything the screen readers said: **[TalkBack table](../../results/roles/2026-
 
 **On both**
 
-- 🪧 **Flutter's heading isn't announced as one.** `Semantics(header: true)` in a scrolling column is read as “Roles check”. The other toolkits say “Roles check. Heading” or “Roles check Heading”. Inside a `ListView` (the 2026-12-17 run) TalkBack did say "Heading".
+- 🪧 **Flutter headings need `headingLevel`.** A line marked with the older `Semantics(header: true)` is read as plain text: “Header flag”. So is the title of Flutter's own `AppBar`: “App bar title”. A line marked `headingLevel: 1` is read as “Heading level one. Heading” by TalkBack and “Heading level one Heading” by VoiceOver. Flutter replaced the flag on purpose; its `AppBar` still uses it, tracked as [flutter/flutter#198123](https://github.com/flutter/flutter/issues/198123). The probe screen is [`heading_probe.dart`](flutter-app/lib/heading_probe.dart), walked as the `flutter-heading` app.
 - 🔀 **The same code sounds different on each platform.** Flutter's link is a "Button" on Android and “Terms of use Link” on iOS. Its unselected radio is silent on Android and “Small Button Not selected” on iOS.
 
 ## The 16 controls, and how each app builds them
@@ -32,7 +32,7 @@ Same labels, same order, in a plain scrolling column. Each app uses the stock co
 
 | # | Control (label) | Android Views | Jetpack Compose | UIKit | SwiftUI | Flutter | React Native |
 |---|---|---|---|---|---|---|---|
-| 1 | Heading (Roles check) | `setAccessibilityHeading` | `semantics { heading() }` | `.header` trait | `.isHeader` trait | `Semantics(header:)` | role `header` |
+| 1 | Heading (Roles check) | `setAccessibilityHeading` | `semantics { heading() }` | `.header` trait | `.isHeader` trait | `Semantics(headingLevel:)` | role `header` |
 | 2 | Button (Continue) | `Button` | `Button` | `UIButton` | `Button` | `ElevatedButton` | `Button` |
 | 3 | Checkbox, unchecked (Email updates) | `CheckBox` | `toggleable(role = Checkbox)` row | custom: `.toggleButton` trait | `Toggle` + checkbox style | `CheckboxListTile` | custom: role `checkbox`, `checked: false` |
 | 4 | Radio group (Small, **Medium**, Large) | `RadioGroup` | `selectable(role = RadioButton)` rows | `UISegmentedControl` | segmented `Picker` | `RadioListTile` | custom: role `radio`, `checked` |

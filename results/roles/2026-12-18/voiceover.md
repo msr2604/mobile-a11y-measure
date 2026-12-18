@@ -2,7 +2,7 @@ VoiceOver, iOS 27.2, iPhone 17 (Simulator).
 
 | Control | UIKit | SwiftUI (27.3 SDK) | Flutter 3.50.3 | React Native 0.89.1 |
 |---|---|---|---|---|
-| Heading | “Roles check Heading” | “Roles check Heading” | “Roles check” | “Roles check Heading” |
+| Heading | “Roles check Heading” | “Roles check Heading” | “Roles check Heading” | “Roles check Heading” |
 | Button | “Continue Button” | “Continue Button” | “Continue Button” | “Continue Button” |
 | Checkbox, unchecked | “Email updates Switch button” | “Email updates Switch button off” | “Email updates Switch button off” | “Email updates checkbox, unchecked” |
 | Radio, not selected | “Small Button 1 of 3” | “Small Button 1 of 3” | “Small Button Not selected” | “Small radio button, unchecked” |
