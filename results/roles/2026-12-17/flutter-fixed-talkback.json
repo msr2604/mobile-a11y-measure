@@ -1,0 +1,150 @@
+{
+  "app": "measure.roles.rolesflutter",
+  "talkback": "17.0.0.889642762",
+  "android": "17",
+  "steps": [
+    {
+      "step": 1,
+      "said": [
+        "Continue. Button. 2 of 16",
+        "Double-tap to activate"
+      ]
+    },
+    {
+      "step": 2,
+      "said": [
+        "Email updates. Check box. 3 of 16",
+        "Double-tap to toggle"
+      ]
+    },
+    {
+      "step": 3,
+      "said": [
+        "Small. Radio button. 4 of 16",
+        "Double-tap to toggle"
+      ]
+    },
+    {
+      "step": 4,
+      "said": [
+        "checked. Medium. Radio button",
+        "Double-tap to toggle"
+      ]
+    },
+    {
+      "step": 5,
+      "said": [
+        "Large. Radio button",
+        "Double-tap to toggle"
+      ]
+    },
+    {
+      "step": 6,
+      "said": [
+        "checked. on. Wi-Fi. Switch. 5 of 16",
+        "Double-tap to toggle"
+      ]
+    },
+    {
+      "step": 7,
+      "said": [
+        "off. Bold. Switch. 6 of 16",
+        "Double-tap to toggle"
+      ]
+    },
+    {
+      "step": 8,
+      "said": [
+        "collapsed. Colour\nRed. Button. 7 of 16",
+        "Double-tap to activate"
+      ]
+    },
+    {
+      "step": 9,
+      "said": [
+        "Read the . 8 of 16"
+      ]
+    },
+    {
+      "step": 10,
+      "said": [
+        "privacy policy. Button",
+        "Double-tap to activate"
+      ]
+    },
+    {
+      "step": 11,
+      "said": [
+        "Period"
+      ]
+    },
+    {
+      "step": 12,
+      "said": [
+        "Terms of use. 9 of 16",
+        "Double-tap to activate"
+      ]
+    },
+    {
+      "step": 13,
+      "said": [
+        "selected. Standard shipping. Button. 10 of 16",
+        "Double-tap to activate"
+      ]
+    },
+    {
+      "step": 14,
+      "said": [
+        "checked. Express shipping. Radio button. 11 of 16",
+        "Double-tap to toggle"
+      ]
+    },
+    {
+      "step": 15,
+      "said": [
+        "Pickup. Radio button. 12 of 16",
+        "Double-tap to toggle"
+      ]
+    },
+    {
+      "step": 16,
+      "said": [
+        "selected. Home\nTab 1 of 2. 13 of 16",
+        "Double-tap to activate"
+      ]
+    },
+    {
+      "step": 17,
+      "said": [
+        "Search\nTab 2 of 2",
+        "Double-tap to activate"
+      ]
+    },
+    {
+      "step": 18,
+      "said": [
+        "60%, Brightness. Slider",
+        "\"Swipe up\" or \"Swipe down\" to adjust",
+        "60%, Brightness. Slider. 14 of 16"
+      ]
+    },
+    {
+      "step": 19,
+      "said": [
+        "selected. Show password. Button. 15 of 16",
+        "Double-tap to activate"
+      ]
+    },
+    {
+      "step": 20,
+      "said": [
+        "End of list. 16 of 16"
+      ]
+    }
+  ],
+  "launch": [
+    "collapsed",
+    "rolesflutter",
+    "Roles check. Heading. 1 of 16. In list. 16 items"
+  ]
+}

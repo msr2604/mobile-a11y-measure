@@ -4,6 +4,10 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+// FIXED=true (--dart-define) applies the likely fixes for gaps seen in the first walk:
+// enabled on the custom toggle, MergeSemantics around wrapped widgets, a URL on the custom link.
+const fixed = bool.fromEnvironment('FIXED');
+
 void main() => runApp(const MaterialApp(title: 'Roles check', home: Roles()));
 
 class Roles extends StatelessWidget {
@@ -13,6 +17,8 @@ class Roles extends StatelessWidget {
   Widget custom(String label, {bool? checked, bool? toggled, bool? selected, bool group = false, bool link = false}) {
     return Semantics(
       container: true,
+      enabled: fixed ? true : null,
+      linkUrl: fixed && link ? Uri.parse('https://example.com/terms') : null,
       label: label,
       checked: checked,
       toggled: toggled,
@@ -25,6 +31,8 @@ class Roles extends StatelessWidget {
       ),
     );
   }
+
+  Widget merge(Widget w) => fixed ? MergeSemantics(child: w) : w;
 
   @override
   Widget build(BuildContext context) {
@@ -75,7 +83,7 @@ class Roles extends StatelessWidget {
               // 9. Custom link
               custom('Terms of use', link: true),
               // 10. Button marked selected
-              Semantics(selected: true, child: ElevatedButton(onPressed: () {}, child: const Text('Standard shipping'))),
+              merge(Semantics(selected: true, child: ElevatedButton(onPressed: () {}, child: const Text('Standard shipping')))),
               // 11. Custom radio, selected
               custom('Express shipping', checked: true, group: true),
               // 12. Custom radio, not selected
@@ -83,7 +91,7 @@ class Roles extends StatelessWidget {
               // 13. Tabs, first selected
               const TabBar(tabs: [Tab(text: 'Home'), Tab(text: 'Search')]),
               // 14. Slider at 60%
-              Semantics(label: 'Brightness', child: Slider(value: 0.6, onChanged: (_) {})),
+              merge(Semantics(label: 'Brightness', child: Slider(value: 0.6, onChanged: (_) {}))),
               // 15. Password visibility button, on
               Row(children: [
                 IconButton(isSelected: true, onPressed: () {}, tooltip: 'Show password',

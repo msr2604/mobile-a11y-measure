@@ -22,11 +22,11 @@ PKG=measure.roles.rolesflutter TALKOVER=~/Projects/mweb-talkover node checks/rol
 | Dropdown (`DropdownButtonFormField`) | "Drop down list. Red for Colour" | "collapsed. Colour Red. Button" | "collapsed. Colour, Red. Combo Box" |
 | Link inside text (`TextSpan` + recognizer) | "Read the privacy policy." + link hint | 3 stops: "Read the" / "privacy policy. **Button**" / "Period" | "Read the privacy policy." + link hint, then "privacy policy. Link" |
 | Custom link (`Semantics(link: true)`) | "Terms of use. Link" | "Terms of use. **Button**" ⚠️ | "Terms of use. Link" |
-| Button marked selected (`Semantics(selected:)` around `ElevatedButton`) | "selected. Standard shipping. Button" | "Standard shipping. Button" ⚠️ no state | "selected. Standard shipping. Button" |
+| Button marked selected (`Semantics(selected:)` around `ElevatedButton`) | "selected. Standard shipping. Button" | "Standard shipping. Button" ⚠️ no state (fixed by `MergeSemantics`, below) | "selected. Standard shipping. Button" |
 | Custom radio, selected (`checked` + `inMutuallyExclusiveGroup`) | "Selected. Express shipping. Radio button" | "checked. Express shipping. Radio button" | "selected. Express shipping. Radio button" (`selected: true`) |
 | Custom radio, not selected | "Pickup. Radio button" ⚠️ | "Pickup. Radio button" ⚠️ same gap | same ⚠️ |
 | Tabs (`TabBar`) | n/a | "selected. Home Tab 1 of 2" | "selected. Home. Tab" (no position) |
-| Slider (`Semantics(label:)` around `Slider`) | n/a | "Brightness" then "60%. Slider" (2 stops) | "60. Brightness. Slider" ⚠️ "60", not "60%" |
+| Slider (`Semantics(label:)` around `Slider`) | n/a | "Brightness" then "60%. Slider" (2 stops; fixed by `MergeSemantics`) | "60. Brightness. Slider" ⚠️ "60", not "60%" |
 | Password button (`IconButton(isSelected: true)`) | n/a | "selected. Show password. Button" | "checked. on. Show password. Switch" (`togglebutton`) |
 
 ## VoiceOver
@@ -45,11 +45,11 @@ APP=checks/roles/build/flutter-app/build/ios/iphonesimulator/Runner.app checks/r
 | Checkbox, unchecked | custom: "Email updates Switch button" ⚠️ no state | "Email updates Switch button **off**" | "Email updates **checkbox, unchecked**" |
 | Radio | custom: "selected … Button" / "… Button" ⚠️ | "selected Medium Button" / "Small Button **Not selected**" | "Medium radio button, checked" / "Small radio button, unchecked" |
 | Switch, on | "Wi-Fi Switch button on" | same | same |
-| Toggle with fixed name, off | n/a | "Bold **dimmed** Switch button off" ⚠️ read as disabled | "Bold unchecked Button" |
+| Toggle with fixed name, off | n/a | "Bold **dimmed** Switch button off" ⚠️ (fixed by `enabled: true`, below) | "Bold unchecked Button" |
 | Dropdown | n/a | "Colour Red Button" | "Colour collapsed, Red" ⚠️ no role |
 | Link inside text | "Read the privacy policy Link" | 3 stops: "Read the" / "privacy policy Link" / "." | "Read the privacy policy. One link found…", then "privacy policy Link" |
 | Custom link | "Terms of use Link" | same | same |
-| Button marked selected | "selected Standard shipping Button" | "Standard shipping Button" ⚠️ no state | same as native |
+| Button marked selected | "selected Standard shipping Button" | "Standard shipping Button" ⚠️ no state (fixed below) | same as native |
 | Custom radio, selected | n/a | "Express shipping Button" ⚠️ no state | "selected Express shipping radio button" |
 | Tabs | segmented: "selected Medium Button 2 of 3" | "selected Home Tab 1 of 2" | "selected Home" ⚠️ no "Tab" |
 | Slider | "Brightness 60% adjustable" | "Brightness" then "60% adjustable" (2 stops) | same as native |
@@ -57,12 +57,26 @@ APP=checks/roles/build/flutter-app/build/ios/iphonesimulator/Runner.app checks/r
 
 React Native's "checkbox" and "radio button" on iOS are words it adds itself: iOS has no checkbox or radio trait.
 
+## Flutter, fixed variant
+
+Some Flutter gaps could have come from how the screen was built. `FIXED=true checks/roles/flutter-app/build.sh apk|ios-sim` adds `enabled: true` to the custom toggle, `MergeSemantics` around the wrapped button and slider, and a `linkUrl` on the custom link. Raw: [`flutter-fixed-talkback.json`](../../results/roles/2026-12-17/flutter-fixed-talkback.json), [`flutter-fixed-voiceover.json`](../../results/roles/2026-12-17/flutter-fixed-voiceover.json).
+
+| Item | First build | Fixed build |
+|---|---|---|
+| Toggle, iOS | "Bold **dimmed** Switch button off" | "Bold Switch button off" ✓ |
+| Button marked selected, both | no state | "selected Standard shipping Button" ✓ |
+| Slider, both | 2 stops | 1 stop: "60%, Brightness. Slider" / "Brightness 60% adjustable" ✓ |
+| Custom link + `linkUrl`, Android | "Terms of use. Button" | "Terms of use." ⚠️ no role at all |
+| Custom link + `linkUrl`, iOS | "Terms of use Link" | same |
+
+So those three were my mistakes. The others stay.
+
 ## What stands out
 
-- **Neither framework gives "the same" result as native, and the same code differs by platform.** Flutter's `Semantics(link: true)` is "Link" on iOS but "Button" on Android. Flutter's radio says "Not selected" on iOS but no off state on Android.
-- **The "off" state:** on Android, neither Flutter nor React Native speaks an unchecked checkbox or unselected radio (native does). On iOS, both do, which is better than hand-made native controls.
-- **React Native is closest to native overall,** and on iOS it adds "checkbox" and "radio button" words native apps can't. Gaps: tabs without "Tab" on iOS, a dropdown without a role on iOS, and the slider saying "60" instead of "60%" on Android.
-- **Flutter's custom radio loses its state on iOS,** and a custom toggle built with `Semantics(toggled:)` is read as "dimmed" (probably because `enabled: true` wasn't set; not tested).
-- Some gaps may come from how the screen was built (`Semantics` wrapped around a widget), not from the framework itself: Flutter's selected button and two-stop slider.
+- **Neither framework gives "the same" result as native, and the same code differs by platform.** Flutter's link is "Link" on iOS but "Button" on Android (Flutter's Android code treats a link without a URL as a button; with a URL, TalkBack says no role). Flutter's radio says "Not selected" on iOS but no off state on Android.
+- **The "off" state on Android:** neither Flutter nor React Native speaks an unchecked checkbox or unselected radio. Native widgets add a state description ("Not checked"); the frameworks, and the hand-made native radio, set only the checked flag, and TalkBack stays silent. Flutter tracks this as [flutter/flutter#191818](https://github.com/flutter/flutter/issues/191818).
+- **On iOS, both frameworks speak the off state,** which is better than hand-made native controls. React Native adds its own "checkbox" and "radio button" words.
+- **React Native is closest to native overall.** Gaps: tabs without "Tab" and a dropdown without a role on iOS; the slider says "60" instead of "60%" on Android.
+- **Flutter's custom radio (`checked` + `inMutuallyExclusiveGroup`) loses its state on iOS,** even in the fixed build.
 
 **Scope:** one emulator, one Simulator, default verbosity. Flutter debug build, React Native release build.

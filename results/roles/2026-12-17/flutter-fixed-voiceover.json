@@ -1,0 +1,103 @@
+{
+  "meta": {
+    "screenReader": "VoiceOver",
+    "device": "iPhone-17 (simulator)",
+    "os": "iOS-27-2",
+    "xcode": "Xcode 27.3 Build version 27C47",
+    "method": "XCUIDevice.voiceOverService moveForward(), one call per step"
+  },
+  "steps": [
+    {
+      "step": "start",
+      "said": "Rolesflutter Roles check"
+    },
+    {
+      "step": "1",
+      "said": "Continue Button"
+    },
+    {
+      "step": "2",
+      "said": "Email updates Switch button off Double tap to toggle setting."
+    },
+    {
+      "step": "3",
+      "said": "Small Button Not selected"
+    },
+    {
+      "step": "4",
+      "said": "selected Medium Button"
+    },
+    {
+      "step": "5",
+      "said": "Large Button Not selected"
+    },
+    {
+      "step": "6",
+      "said": "Wi-Fi Switch button on Double tap to toggle setting."
+    },
+    {
+      "step": "7",
+      "said": "Bold Switch button off Double tap to toggle setting."
+    },
+    {
+      "step": "8",
+      "said": "Colour Red Button"
+    },
+    {
+      "step": "9",
+      "said": "Read the"
+    },
+    {
+      "step": "10",
+      "said": "privacy policy Link"
+    },
+    {
+      "step": "11",
+      "said": "."
+    },
+    {
+      "step": "12",
+      "said": "Terms of use Link"
+    },
+    {
+      "step": "13",
+      "said": "selected Standard shipping Button"
+    },
+    {
+      "step": "14",
+      "said": "Express shipping Button"
+    },
+    {
+      "step": "15",
+      "said": "Pickup Button"
+    },
+    {
+      "step": "16",
+      "said": "selected Home Tab 1 of 2"
+    },
+    {
+      "step": "17",
+      "said": "Search Tab 2 of 2"
+    },
+    {
+      "step": "18",
+      "said": "Brightness 60% adjustable Swipe up or down with one finger to adjust the value."
+    },
+    {
+      "step": "19",
+      "said": "selected Show password Button"
+    },
+    {
+      "step": "20",
+      "said": "End of list"
+    },
+    {
+      "step": "21",
+      "said": "End of list"
+    },
+    {
+      "step": "22",
+      "said": "End of list"
+    }
+  ]
+}
