@@ -16,7 +16,7 @@ It is for people who build, test or write guidance for accessible mobile apps.
 |---|---|---|---|
 | 📐 | How big is 1 dp or 1 pt on the web? | **1 CSS px**, in Android Chrome and iOS Safari | [units](checks/units/) |
 | ↔️ | Can a phone screen be only 320 px wide? | **Yes**, at the largest Display size (Android) or Display Zoom (iPhone) | [reflow](checks/reflow/) |
-| 🔠 | Does the system text size change web text? | iOS: **only text in the system font**. Android: not for a short line in Chrome | [units](checks/units/) |
+| 🔠 | Does the system text size change web text? | iOS: **only text in the system font**. Android Chrome: **no** | [units](checks/units/) |
 | 🔠 | Does Android's 200% font size double all text? | **No.** 12 sp doubles to 24 dp, but 57 sp only reaches 62 dp | [fontscale](checks/fontscale/) |
 | 🎨 | Do iOS system colors pass 4.5 to 1 on white? | **Not by default**: blue 3.52, red 3.57, gray 3.26 | [contrast](checks/contrast/) |
 | 🗣️ | Do Compose, Flutter and React Native sound like native? | **No.** On Android, none of the three says "not checked" for an empty checkbox | [roles](checks/roles/) |

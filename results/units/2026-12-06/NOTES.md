@@ -5,4 +5,4 @@
 - `ios-native.jsonl` was written afterwards from the simulator's device info and screenshot size.
 - The first AX5 report shows body 17 px, sent before Dynamic Type applied; the summary uses the last report (53 px).
 - `web-reports.jsonl` keeps every report, retries included. `units-summary.csv` uses the last report per setting with a real viewport.
-- Since then the scripts wait for a *new* report, retry once, read each setting back before measuring, and start a fresh native log per run. The iOS part was rerun with them on 2026-12-18 (same values); the Android part hasn't been rerun yet.
+- Since then the scripts wait for a *new* report, retry once, read each setting back before measuring, and start a fresh native log per run. Both parts were rerun with them on 2026-12-18 and gave the same values.

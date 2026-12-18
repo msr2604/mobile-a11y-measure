@@ -2,7 +2,7 @@
 
 **Question:** WCAG gives sizes in CSS pixels. Android uses dp and iOS uses points. How do they line up? And when someone changes Display size, Font size or Dynamic Type, what happens to a web page?
 
-<p align="center"><img src="../../docs/images/units.svg" width="640" alt="Android Chrome at default, Font size 2.0 and largest Display size. The page is 411, 411 and 320 CSS px wide and the screen 411, 411 and 320 dp wide. 16px text stays 16 px."></p>
+<p align="center"><img src="../../docs/images/units.svg" width="640" alt="Android Chrome at default, Font size 2.0 and largest Display size. The page is 411, 411 and 320 CSS px wide and the screen 411, 411 and 320 dp wide. 16px text stays 16 px, and a long paragraph keeps its height at Font size 2.0."></p>
 
 ## Run it
 
@@ -21,15 +21,16 @@ Each script opens [`page.html`](page.html) in the browser at every setting. The 
 
 ## Result
 
-**Android**, Chrome 145 on an API 37 emulator ([2026-12-06 run](../../results/units/2026-12-06/units-summary.csv)):
+**Android**, Chrome 145 on an Android 17 emulator ([2026-12-18 run](../../results/units/2026-12-18/units-summary.csv)):
 
-| Setting | Screen | Page | 1 CSS px = | `16px` text |
-|---|---|---|---|---|
-| Default | 411 dp | 411 CSS px | 1 dp | 16 px |
-| Font size 2.0 | 411 dp | 411 CSS px | 1 dp | **16 px** |
-| Largest Display size | **320 dp** | **320 CSS px** | 1 dp | 16 px |
+| Setting | Screen | Page | 1 CSS px = | `16px` text | Long `16px` paragraph |
+|---|---|---|---|---|---|
+| Default | 411 dp | 411 CSS px | 1 dp | 16 px | 168 px high |
+| Font size 1.3 | 411 dp | 411 CSS px | 1 dp | 16 px | 168 px high |
+| Font size 2.0 | 411 dp | 411 CSS px | 1 dp | **16 px** | **168 px high** |
+| Largest Display size | **320 dp** | **320 CSS px** | 1 dp | 16 px | 224 px high (narrower page) |
 
-**iOS**, Safari on an iPhone 17 Simulator, iOS 27.2 ([2026-12-18 run](../../results/units/2026-12-18/units-summary.csv)):
+**iOS**, Safari on an iPhone 17 Simulator, iOS 27.2 (same run):
 
 | Dynamic Type | Page | `16px` text | Long `16px` paragraph | Text in the system font |
 |---|---|---|---|---|
@@ -44,13 +45,15 @@ Each script opens [`page.html`](page.html) in the browser at every setting. The 
 
 - **1 dp = 1 CSS px** in Android Chrome, at every setting.
 - **1 pt = 1 CSS px** in iOS Safari. A real iPhone 16e gave a 390 CSS px page, and Apple lists its screen as 390 pt wide ([data](../../results/units/2026-12-17/iphone-web-reports.jsonl)).
-- **Display size changes the page width**, down to 320 CSS px. Font size does not.
+- **Display size changes the page width**, down to 320 CSS px.
+- **Android's Font size does not reach web text in Chrome.** A short line and a long paragraph both stay the same size at 2.0.
 - **Dynamic Type only reaches text set in the system font** (`font: -apple-system-body`). Text sized in px stays the same, short or long.
 
 ## Limits
 
-- The Android rows come from the first run (2026-12-06), made with an earlier version of the scripts. [NOTES.md](../../results/units/2026-12-06/NOTES.md) lists its quirks. It measured one short line of text; the long paragraph was added later and hasn't been run on Android yet. Chrome may treat long blocks of text differently, so "Font size doesn't reach web text" is only shown for a short line.
+- Chrome was a fresh install with its default settings. Chrome's own text scaling and zoom settings weren't changed.
+- The first run (2026-12-06) used an earlier version of the scripts and gave the same Android and iOS numbers. Its quirks are in [NOTES.md](../../results/units/2026-12-06/NOTES.md).
 - One emulator, one Simulator, one real iPhone. Sizes are logical units, not millimetres.
 - The Simulator can't report points without an app, so 1 pt = 1 CSS px there rests on 1206 px ÷ 3 = 402.
-- Not covered: Chrome's own text scaling and zoom settings, other browsers, tablets.
+- Not covered: other browsers, tablets.
 - Real iPhone: serve on the Mac's Wi-Fi address (`BIND=<mac-ip> python3 tools/serve.py <file>.jsonl`), set the text size by hand and open `http://<mac-ip>:8791/units/page.html?label=<name>` in Safari.
