@@ -17,7 +17,7 @@ BT=$(find "$SDK/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1
 [ -n "$BT" ] || { echo "no build-tools in $SDK" >&2; exit 2; }
 
 OUT="$DIR/build"
-rm -rf "$OUT" && mkdir -p "$OUT/classes" "$OUT/dex"
+rm -rf "$OUT/classes" "$OUT/dex" && mkdir -p "$OUT/classes" "$OUT/dex"  # keep other builds in the folder
 "$BT/aapt2" link -o "$OUT/unsigned.apk" -I "$JAR" --manifest "$DIR/android-app/AndroidManifest.xml"
 find "$DIR/android-app/src" -name '*.java' -print0 | xargs -0 javac --release 11 -classpath "$JAR" -d "$OUT/classes"
 find "$OUT/classes" -name '*.class' -print0 | xargs -0 "$BT/d8" --lib "$JAR" --min-api 26 --output "$OUT/dex"
