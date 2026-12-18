@@ -1,7 +1,13 @@
 #!/usr/bin/env bash
 # Build the SwiftUI roles app for the iOS Simulator with swiftc (no Xcode project).
-# Usage: build.sh  -> prints the .app path
+# Usage: build.sh ios-sim  -> prints the .app path
+#        build.sh version  -> prints the toolkit version, for the result file
 set -euo pipefail
+case "${1:-}" in
+  version) echo "SwiftUI ($(xcrun -sdk iphonesimulator --show-sdk-version) SDK)"; exit 0 ;;
+  ios-sim) ;;
+  *) echo "usage: build.sh ios-sim|version" >&2; exit 2 ;;
+esac
 HERE="$(cd "$(dirname "$0")" && pwd)"
 APP="$(cd "$HERE/.." && pwd)/build/RolesSwiftUI.app"
 IOS="${IOS:-27.0}"

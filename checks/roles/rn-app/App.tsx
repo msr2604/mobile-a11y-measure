@@ -46,10 +46,10 @@ export default function App() {
       <Item label="Terms of use" role="link" />
       {/* 10. Button marked selected */}
       <Item label="Standard shipping" role="button" state={{ selected: true }} />
-      {/* 11. Custom radio, selected (selected instead of checked) */}
+      {/* 11. Radio that uses `selected` instead of `checked`, selected */}
       <Item label="Express shipping" role="radio" state={{ selected: true }} />
-      {/* 12. Custom radio, no state */}
-      <Item label="Pickup" role="radio" />
+      {/* 12. The same, not selected */}
+      <Item label="Pickup" role="radio" state={{ selected: false }} />
       {/* 13. Tabs, first selected */}
       <View accessibilityRole="tablist" style={styles.tabs}>
         <Item label="Home" role="tab" state={{ selected: true }} />

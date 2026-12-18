@@ -1,31 +1,50 @@
-"""Draw the README figures from the raw results. Stdlib only; output is deterministic.
+"""Draw the figures in docs/images/ from the newest run of each check. Stdlib only; same input, same output.
 
-Usage: python3 tools/figures.py            (writes docs/images/*.svg)
+Usage: python3 tools/figures.py            writes docs/images/*.svg
+       python3 tools/figures.py --thumbs   first remakes the small screenshots units.svg embeds
+                                           (docs/images/android-*.png, from the newest units run; needs macOS sips)
 
-  units.svg      Android Chrome screenshots in turn, with what the page measured
+  units.svg      Android Chrome at three settings, with what the page measured
   fontscale.svg  how much sp text grows at each Android font scale
   contrast.svg   WCAG contrast of iOS system colors on white
-  roles.svg      what TalkBack and VoiceOver say, one item at a time
+  roles.svg      what TalkBack says for the same control in four toolkits
 """
 from __future__ import annotations
 
 import base64
 import csv
+import importlib.util
 import json
 import re
+import subprocess
+import sys
+import textwrap
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-from contrast import on, parse, reports
-
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def load(check: str):
+    """Import checks/<check>/summarize.py, so figures and summaries share one reading of the data."""
+    spec = importlib.util.spec_from_file_location(f"{check}_summarize", ROOT / "checks" / check / "summarize.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+contrast, roles = load("contrast"), load("roles")
 OUT = ROOT / "docs" / "images"
 FONT = "font-family='-apple-system,Segoe UI,Helvetica,Arial,sans-serif'"
 INK, MUTED, GRID, OK, BAD, ACCENT = "#1f2430", "#5b6475", "#e3e6eb", "#1a7f37", "#c2410c", "#1858c4"
+THUMBS = ["default", "font200", "displaymax"]  # units screenshots shown in units.svg
 
 
-def latest(check: str) -> Path:
-    return sorted(p for p in (ROOT / "results" / check).iterdir() if p.is_dir())[-1]
+def newest(check: str, file: str) -> Path:
+    """The newest dated run folder of a check that has this file."""
+    runs = sorted(p for p in (ROOT / "results" / check).iterdir()
+                  if re.fullmatch(r"\d{4}-\d\d-\d\d", p.name) and (p / file).exists())
+    return runs[-1]
 
 
 def jsonl(path: Path) -> list:
@@ -46,18 +65,20 @@ def text(x, y, s, size=14, fill=INK, weight="normal", anchor="start") -> str:
 # ---------- contrast ----------
 
 def contrast_svg() -> str:
-    reps = reports()
+    reps = contrast.reports(newest("contrast", "web-reports.jsonl"))
     names = [("blue", "Blue (default tint)"), ("red", "Red"), ("green", "Green"), ("orange", "Orange"),
              ("gray", "Gray"), ("secondary-label", "Secondary label"), ("placeholder-text", "Placeholder text")]
     rows = []
     for key, label in names:
-        light = on(reps["ios-light"]["colors"][key], "rgb(255, 255, 255)")
-        ic = on(reps["ios-light-ic"]["colors"][key], "rgb(255, 255, 255)")
-        rows.append((label, parse(reps["ios-light"]["colors"][key]), light, ic))
-    w, left, top, bar_h, gap, scale = 640, 170, 70, 22, 14, 52  # 52 px per contrast unit, up to 8:1
+        light = contrast.on(reps["ios-light"]["colors"][key], "rgb(255, 255, 255)")
+        ic = contrast.on(reps["ios-light-ic"]["colors"][key], "rgb(255, 255, 255)")
+        rows.append((label, contrast.parse(reps["ios-light"]["colors"][key]), light, ic))
+    w, left, top, bar_h, gap, scale = 680, 170, 92, 22, 14, 46  # 46 px per contrast unit
     h = top + len(rows) * (bar_h + gap) + 46
     out = [text(20, 30, "iOS system colors on white: WCAG contrast", 17, weight="bold"),
-           text(20, 52, "Bar = default, ◆ = Increase Contrast on. Text needs 4.5, large text and icons 3.", 13, MUTED)]
+           text(20, 52, "Bar = default. ◆ = with Increase Contrast on. Text needs 4.5; large text and icons need 3.", 13, MUTED),
+           text(w - 150, top - 14, "Default", 12, MUTED, anchor="end"),
+           text(w - 20, top - 14, "Increase Contrast", 12, MUTED, anchor="end")]
     for t, lab in ((3, "3"), (4.5, "4.5")):
         x = left + t * scale
         out.append(f"<line x1='{x}' y1='{top - 6}' x2='{x}' y2='{h - 36}' stroke='{MUTED}' stroke-dasharray='4 4'/>")
@@ -68,15 +89,15 @@ def contrast_svg() -> str:
         out.append(text(left - 10, y + 16, label, 13, anchor="end"))
         out.append(f"<rect x='{left}' y='{y}' width='{light * scale:.1f}' height='{bar_h}' rx='4' fill='{color}'/>")
         out.append(f"<path d='M{left + ic * scale:.1f} {y + 3} l8 8 -8 8 -8 -8z' fill='{INK}'/>")
-        out.append(text(left + max(light, ic) * scale + 14, y + 16, f"{light:.2f}", 13,
-                        OK if light >= 4.5 else BAD, "bold"))
-    return svg(w, h, "".join(out), "Bar chart of WCAG contrast of iOS system colors on white")
+        for x, v in ((w - 150, light), (w - 20, ic)):
+            out.append(text(x, y + 16, f"{v:.2f}", 13, OK if v >= 4.5 else BAD, "bold", "end"))
+    return svg(w, h, "".join(out), "Bar chart of WCAG contrast of iOS system colors on white, default and with Increase Contrast")
 
 
 # ---------- font scale ----------
 
 def fontscale_svg() -> str:
-    runs = jsonl(latest("fontscale") / "android-fontscale.jsonl")
+    runs = jsonl(newest("fontscale", "android-fontscale.jsonl") / "android-fontscale.jsonl")
     scales = [r["fontScale"] for r in runs]
     series = {}
     for r in runs:
@@ -103,80 +124,77 @@ def fontscale_svg() -> str:
 
 # ---------- units ----------
 
+def thumbs() -> None:
+    """Remake the small screenshots units.svg embeds, from the newest units run (macOS only)."""
+    run = newest("units", "android-native.jsonl")
+    for name in THUMBS:
+        subprocess.run(["sips", "-Z", "640", str(run / f"android-{name}.png"), "--out", str(OUT / f"android-{name}.png")],
+                       check=True, capture_output=True)
+        print("wrote", f"docs/images/android-{name}.png")
+
+
 def units_svg() -> str:
-    rows = {r["setting"]: r for r in csv.DictReader(open(ROOT / "results/units/2026-12-06/units-summary.csv"))}
-    frames = [
-        ("android-default.png", "Display size default, font scale 1.0", "Default"),
-        ("android-font200.png", "Display size default, font scale 2.0", "Font size 2.0"),
-        ("android-displaymax.png", "Display size largest, font scale 1.0", "Largest Display size"),
-    ]
-    w, h, pw, ph = 600, 380, 144, 320
-    dur = 3 * len(frames)
-    out = [f"<style>.f{{opacity:0;animation:show {dur}s infinite}}"
-           f"@keyframes show{{0%{{opacity:0}}3%{{opacity:1}}{100 / len(frames):.1f}%{{opacity:1}}"
-           f"{100 / len(frames) + 3:.1f}%{{opacity:0}}100%{{opacity:0}}}}"
-           "@media (prefers-reduced-motion: reduce){.f{animation:none}.f0{opacity:1}}</style>",
-           text(20, 30, "Android Chrome: what changes the size of a CSS pixel?", 17, weight="bold")]
-    for i, (png, key, name) in enumerate(frames):
-        r = rows[key]
-        data = base64.b64encode((OUT / png).read_bytes()).decode()
-        g = [f"<g class='f f{i}' style='animation-delay:{3 * i}s'>",
-             f"<rect x='28' y='46' width='{pw + 8}' height='{ph + 8}' rx='14' fill='{INK}'/>",
-             f"<image x='32' y='50' width='{pw}' height='{ph}' href='data:image/png;base64,{data}'/>",
-             text(210, 90, name, 22, ACCENT, "bold"),
-             text(210, 130, f"Viewport: {r['css_inner_width']} CSS px wide", 16),
-             text(210, 158, f"Screen: {r['os_width_dp']} dp wide", 16),
-             text(210, 186, f"So 1 CSS px = {r['css_px_per_dp']} dp", 16, OK, "bold"),
-             text(210, 226, f"16px text renders at {r['text_16px_computed']} px", 16),
-             text(210, 254, "(font size doesn't reach web text)" if "2.0" in key else "", 14, MUTED),
-             "</g>"]
-        out.append("".join(g))
-    for i, (_, _, name) in enumerate(frames):
-        out.append(f"<circle cx='{220 + 18 * i}' cy='340' r='5' fill='{GRID}'/>")
-        out.append(f"<circle class='f f{i}' style='animation-delay:{3 * i}s' cx='{220 + 18 * i}' cy='340' r='5' fill='{ACCENT}'/>")
-    out.append(text(210, 366, f"Chrome {list(rows.values())[0]['browser'].split()[-1]}, API 37 emulator", 12, MUTED))
-    return svg(w, h, "".join(out), "Animation: Android Chrome viewport at default, font size 2.0 and largest Display size")
+    run = newest("units", "android-native.jsonl")
+    rows = {r["setting"]: r for r in csv.DictReader(open(run / "units-summary.csv"))}
+    frames = [("default", "Display size default, font scale 1.0", "Default"),
+              ("font200", "Display size default, font scale 2.0", "Font size 2.0"),
+              ("displaymax", "Display size largest, font scale 1.0", "Largest Display size")]
+    base = rows[frames[0][1]]
+    w, h, pw, ph, col = 720, 490, 126, 280, 236
+    out = [text(20, 30, "Android Chrome: which setting changes the web page?", 17, weight="bold"),
+           text(20, 52, f"{base['browser']}, {base['os']} emulator. 1 CSS px = 1 dp at every setting.", 13, MUTED)]
+    for i, (name, key, title) in enumerate(frames):
+        r, x = rows[key], 20 + i * col
+        data = base64.b64encode((OUT / f"android-{name}.png").read_bytes()).decode()
+        notes = [f"Page width: {r['css_inner_width']} CSS px", f"Screen width: {float(r['os_width_dp']):.0f} dp",
+                 f"16px text: {float(r['text_16px_computed']):g} px"]
+        if i == 1 and r.get("long_text_height"):  # same page width as the default, so heights compare
+            grew = float(r["long_text_height"]) / float(base["long_text_height"])
+            notes.append("Long text: same height" if abs(grew - 1) < 0.02 else f"Long text: {grew:.2f}× taller")
+        out += [f"<rect x='{x + 44}' y='70' width='{pw + 8}' height='{ph + 8}' rx='12' fill='{INK}'/>",
+                f"<image x='{x + 48}' y='74' width='{pw}' height='{ph}' href='data:image/png;base64,{data}'/>",
+                text(x + 111, 386, title, 15, ACCENT, "bold", "middle")]
+        out += [text(x + 111, 408 + 20 * n, note, 13, anchor="middle") for n, note in enumerate(notes)]
+    return svg(w, h, "".join(out), "Android Chrome at default, font size 2.0 and largest Display size")
 
 
 # ---------- roles ----------
 
-STATE = re.compile(r"\b(selected|checked|on|off)\b", re.I)
-ROLE = re.compile(r"(Radio button|Check box|Switch button|Switch)\b")
-
-
 def roles_svg() -> str:
-    tb = json.loads((ROOT / "results/roles/2026-12-10/android-talkback.json").read_text())
-    vo = json.loads((ROOT / "results/roles/2026-12-17/ios-voiceover.json").read_text())
-    android = [s["said"][0] for s in tb["steps"] if s["said"]]
-    ios, seen = [], set()
-    for s in vo["steps"]:
-        said = re.split(r"(?<=[a-z%])\s+(?=(Double tap|Swipe up))", s["said"])[0].strip()
-        if s["step"] != "start" and said not in seen:
-            ios.append(said)
-            seen.add(said)
-    ios = [x for x in ios if x != "End of list"]
-    android = [x for x in android if x != "End of list"]
-    n = max(len(android), len(ios))
-    line_h, top, w = 24, 96, 760
-    h = top + n * line_h + 40
-    dur = n * 0.8 + 3
-    out = [f"<style>.l{{opacity:.08;animation:say {dur:.1f}s infinite}}"
-           f"@keyframes say{{0%{{opacity:.08}}2%{{opacity:1}}90%{{opacity:1}}100%{{opacity:.08}}}}"
-           "@media (prefers-reduced-motion: reduce){.l{animation:none;opacity:1}}</style>",
-           text(20, 30, "What the screen reader says, one swipe at a time", 17, weight="bold"),
-           text(20, 52, "Orange = a role is spoken but no state.", 13, BAD),
-           text(20, 82, f"TalkBack {tb['talkback'].split('.')[0]} (Android {tb['android']} emulator)", 14, ACCENT, "bold"),
-           text(w / 2 + 10, 82, f"VoiceOver ({vo['meta']['os'].replace('-', ' ', 1).replace('-', '.')} Simulator)", 14, ACCENT, "bold")]
-    for col, lines in ((20, android), (w / 2 + 10, ios)):
-        for i, s in enumerate(lines):
-            warn = ROLE.search(s) and not STATE.search(s)
-            label = (s[:44] + "…") if len(s) > 45 else s
-            out.append(f"<g class='l' style='animation-delay:{i * 0.8:.1f}s'>"
-                       + text(col, top + i * line_h, f"{i + 1:>2}. “{label}”", 13, BAD if warn else INK) + "</g>")
-    return svg(w, h, "".join(out), "Animation: TalkBack and VoiceOver speech for each control, revealed in turn")
+    run = newest("roles", "views-talkback.json")
+    walks = [(title, json.loads((run / f"{app}-talkback.json").read_text())) for app, title in roles.APPS["talkback"]]
+    said = [(title, roles.spoken(w)) for title, w in walks]
+    # control, the word a blind user needs to hear, and what to call it when it's missing
+    rows = [("Checkbox, unchecked", "not checked", "no state"),
+            ("Radio, not selected", "not selected", "no state"),
+            ("Link on its own", "link", "no “Link”")]
+    w, left, col, row_h, top = 760, 150, 150, 86, 96
+    h = top + len(rows) * row_h + 14
+    meta = walks[0][1]["meta"]
+    out = [text(20, 30, "The same control in four Android toolkits: what TalkBack says", 17, weight="bold"),
+           text(20, 52, f"TalkBack {meta['version'].split('.')[0]}, {meta['os'].split(' (')[0]} emulator. "
+                        "Orange = the state or role is not spoken.", 13, MUTED)]
+    for i, (title, _) in enumerate(said):
+        out.append(text(left + i * col, top - 14, title, 13, ACCENT, "bold"))
+    for r, (control, need, missing) in enumerate(rows):
+        y = top + r * row_h
+        out.append(f"<line x1='20' y1='{y}' x2='{w - 20}' y2='{y}' stroke='{GRID}'/>")
+        out.append(text(20, y + 24, control.split(",")[0], 13, weight="bold"))
+        out.append(text(20, y + 42, control.split(", ")[1] if "," in control else "", 12, MUTED))
+        for i, (_, col_said) in enumerate(said):
+            speech = " / ".join(col_said[control]).replace("\n", " ")
+            ok = need in speech.lower()
+            for n, line in enumerate(textwrap.wrap(f"“{speech}”", 22)[:3]):
+                out.append(text(left + i * col, y + 24 + n * 17, line, 12.5, INK if ok else BAD))
+            if not ok:
+                out.append(text(left + i * col, y + row_h - 12, missing, 11.5, BAD, "bold"))
+    return svg(w, h, "".join(out), "What TalkBack says for an unchecked checkbox, an unselected radio button and a link "
+                                   "in Android Views, Jetpack Compose, Flutter and React Native")
 
 
 def main() -> None:
+    if "--thumbs" in sys.argv:
+        thumbs()
     OUT.mkdir(parents=True, exist_ok=True)
     for name, fn in (("contrast", contrast_svg), ("fontscale", fontscale_svg), ("units", units_svg), ("roles", roles_svg)):
         (OUT / f"{name}.svg").write_text(fn())

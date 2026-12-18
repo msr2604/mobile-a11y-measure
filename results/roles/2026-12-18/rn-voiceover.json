@@ -1,0 +1,134 @@
+{
+  "meta": {
+    "screenReader": "VoiceOver",
+    "app": "rn",
+    "toolkit": "React Native 0.89.1",
+    "method": "XCUIDevice.voiceOverService moveForward(), one call per step",
+    "date": "2026-12-18",
+    "device": "iPhone-17 (Simulator)",
+    "os": "iOS-27-2",
+    "xcode": "Xcode 27.3 Build version 27C47"
+  },
+  "launch": [
+    "RolesRN Roles check Heading"
+  ],
+  "top": [
+    "Roles check Heading"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "said": [
+        "Continue Button"
+      ]
+    },
+    {
+      "step": 2,
+      "said": [
+        "Email updates checkbox, unchecked"
+      ]
+    },
+    {
+      "step": 3,
+      "said": [
+        "Small radio button, unchecked"
+      ]
+    },
+    {
+      "step": 4,
+      "said": [
+        "Medium radio button, checked"
+      ]
+    },
+    {
+      "step": 5,
+      "said": [
+        "Large radio button, unchecked"
+      ]
+    },
+    {
+      "step": 6,
+      "said": [
+        "Wi-Fi Switch button on Double tap to toggle setting."
+      ]
+    },
+    {
+      "step": 7,
+      "said": [
+        "Bold unchecked Button"
+      ]
+    },
+    {
+      "step": 8,
+      "said": [
+        "Colour collapsed, Red"
+      ]
+    },
+    {
+      "step": 9,
+      "said": [
+        "Read the privacy policy. One link found, swipe to move to the link."
+      ]
+    },
+    {
+      "step": 10,
+      "said": [
+        "privacy policy Link Link 1 of 1."
+      ]
+    },
+    {
+      "step": 11,
+      "said": [
+        "Terms of use Link"
+      ]
+    },
+    {
+      "step": 12,
+      "said": [
+        "selected Standard shipping Button"
+      ]
+    },
+    {
+      "step": 13,
+      "said": [
+        "selected Express shipping radio button"
+      ]
+    },
+    {
+      "step": 14,
+      "said": [
+        "Pickup radio button"
+      ]
+    },
+    {
+      "step": 15,
+      "said": [
+        "selected Home"
+      ]
+    },
+    {
+      "step": 16,
+      "said": [
+        "Search"
+      ]
+    },
+    {
+      "step": 17,
+      "said": [
+        "Brightness 60% adjustable Swipe up or down with one finger to adjust the value. Actions available"
+      ]
+    },
+    {
+      "step": 18,
+      "said": [
+        "Show password checked Button"
+      ]
+    },
+    {
+      "step": 19,
+      "said": [
+        "End of list"
+      ]
+    }
+  ]
+}

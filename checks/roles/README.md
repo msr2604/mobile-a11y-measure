@@ -1,33 +1,52 @@
-# Roles check: what screen readers say
+# 🗣️ Roles check: what screen readers say
 
-**Question:** for standard controls and common custom workarounds, do TalkBack and VoiceOver say the role and the state?
+**Question:** a blind user needs to hear what a control is (its role) and how it is set (its state). Do TalkBack and VoiceOver say both, and does it depend on the toolkit the app was built with?
 
-<p align="center"><img src="../../docs/images/roles.svg" width="720" alt="TalkBack and VoiceOver speech for each control in order; lines with a role but no state are orange"></p>
+<p align="center"><img src="../../docs/images/roles.svg" width="720" alt="What TalkBack says for an unchecked checkbox, an unselected radio button and a link in Android Views, Jetpack Compose, Flutter and React Native. Only Views says not checked."></p>
 
-## Key results
+One screen of 16 common controls was built six times: **Android Views, Jetpack Compose, UIKit, SwiftUI, Flutter, React Native**. Each build was walked with the screen reader, one swipe per control, and every word was saved.
 
-| Case | TalkBack (Android 17 emulator) | VoiceOver (iOS 27.2, Simulator + iPhone 16e) |
-|---|---|---|
-| Real checkbox / switch | "not checked. Email updates. Check box" | "Wi-Fi Switch button on" |
-| Custom radio, not selected | "Pickup. Radio button" ⚠️ no state | "Express shipping Button" ⚠️ no state |
-| Custom checkbox (toggle-button trait), unchecked | n/a | "Email updates Switch button" ⚠️ no state, wrong role |
-| Toggle with a fixed name, on | `ToggleButton` "Bold. Switch" ⚠️ never says state | "selected Show password Switch button" |
-| Link inside text | "Read the privacy policy." + hint only ⚠️ | "Read the privacy policy Link" |
+## Result
 
-Flutter, React Native, Compose and SwiftUI vs native: **[frameworks.md](frameworks.md)**. Full tables and notes: **[android.md](android.md)** · **[ios.md](ios.md)**
+**TalkBack** ([full table](../../results/roles/2026-12-18/talkback.md))
 
-## Run
+| Control | Views | Compose | Flutter | React Native |
+|---|---|---|---|---|
+| Checkbox, unchecked | “not checked. Email updates. Check box” | ⚠️ no state | ⚠️ no state | ⚠️ no state |
+| Radio, not selected | “not selected. Small. Radio button” | says it | ⚠️ no state | ⚠️ no state |
+| Link on its own | “Terms of use. Link” | ⚠️ no “Link” | ⚠️ “Terms of use. Button” | says it |
 
-```mermaid
-flowchart LR
-    A[android-app/] -->|build.sh| K[roles.apk] --> W[android-walk.mjs<br/>TalkBack via talkover] --> J1[(android-talkback.json)]
-    I[ios-app/] -->|ios-walk.sh<br/>xcodebuild test| U[UI test<br/>voiceOverService] --> J2[(ios-voiceover.json)]
+**VoiceOver** ([full table](../../results/roles/2026-12-18/voiceover.md))
+
+| Control | UIKit | SwiftUI | Flutter | React Native |
+|---|---|---|---|---|
+| Checkbox, unchecked | ⚠️ “Email updates Switch button” (custom) | “Email updates Switch button off” | same as SwiftUI | “Email updates checkbox, unchecked” |
+| Toggle button, off | ⚠️ “Bold Button” | “Bold Switch button off” | same as SwiftUI | “Bold unchecked Button” |
+| Custom radio, selected | “selected Express shipping Button” | same as UIKit | ⚠️ “Express shipping Button” | “selected Express shipping radio button” |
+
+What each control is made of, and everything that stands out: **[frameworks.md](frameworks.md)**.
+
+## Run it
+
+```bash
+checks/roles/android.sh results/roles/$(date -u +%F) views     # or compose, flutter, flutter-linkurl, rn
+checks/roles/ios.sh     results/roles/$(date -u +%F) uikit     # or swiftui, flutter, flutter-linkurl, rn
+python3 checks/roles/summarize.py results/roles/$(date -u +%F) # makes talkback.md and voiceover.md
 ```
 
-Commands are at the top of each results page.
+Each run builds the app, installs it, walks it, saves `<app>-talkback.json` or `<app>-voiceover.json`, and removes the app. It prints one line per swipe:
 
-## Scope
+```text
+3 ["not checked. Email updates. Check box","Double-tap to toggle"]
+```
 
-- Android: one emulator. iOS: one Simulator and one real iPhone 16e (identical speech). Default verbosity.
-- VoiceOver automation can't double-tap, so iOS state changes weren't tested.
-- The test apps' own last item, "End of list", isn't the screen reader's end-of-list message.
+**Android needs** a Google Play emulator image, Node 20+, and [mweb-talkover](https://github.com/msr2604/mweb-talkover) cloned next to this repo. Do that repo's short [emulator setup](https://github.com/msr2604/mweb-talkover/blob/main/docs/setup.md) once (it sets TalkBack's log level to Verbose).
+**iOS needs** Xcode 27 or newer; the walk uses Apple's VoiceOver automation inside a UI test.
+The Flutter and React Native apps also need those toolkits installed. See [what you need](../../README.md#-what-you-need).
+
+## Limits
+
+- One emulator (TalkBack 17.0, Android 17) and one Simulator (iOS 27.2), each app walked once, default screen-reader settings. Other versions can speak differently.
+- The speech is read from TalkBack's log and from Apple's automation, not recorded audio.
+- A screen reader's wording differs by platform, so compare within one table, not across the two.
+- State changes (double-tap) weren't tested. The UIKit app was also walked on a real iPhone 16e on 2026-12-17 and spoke the same as the Simulator that day.

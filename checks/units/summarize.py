@@ -6,6 +6,7 @@ Reads web-reports.jsonl (what the page measured) and android-native.jsonl /
 ios-native.jsonl (what the OS reports), and writes <run>/units-summary.csv with
 one row per setting. When a page reported more than once for a label, the last
 report with a real viewport (innerWidth > 0) is used.
+long_text_height is the rendered height of a long 16px paragraph, in CSS px.
 """
 import csv
 import json
@@ -24,14 +25,11 @@ SETTINGS = {
     "ios-extra-extra-extra-large": "Dynamic Type xxxL",
     "ios-accessibility-extra-extra-extra-large": "Dynamic Type AX5 (largest)",
 }
-# Manual re-runs, recorded under a different label in the raw log.
-ALIASES = {"ios-large-solo": "ios-large"}
-
 COLUMNS = [
     "platform", "setting", "device", "os", "browser",
     "screen_px_width", "os_density", "os_width_dp",
     "css_device_pixel_ratio", "css_screen_width", "css_inner_width",
-    "css_px_per_dp", "text_16px_computed", "apple_system_body_px",
+    "css_px_per_dp", "text_16px_computed", "long_text_height", "apple_system_body_px",
 ]
 
 
@@ -44,9 +42,8 @@ def read_jsonl(path: pathlib.Path) -> list[dict]:
 def main(run: pathlib.Path) -> None:
     web = {}
     for r in read_jsonl(run / "web-reports.jsonl"):
-        label = ALIASES.get(r.get("label", ""), r.get("label", ""))
         if r.get("innerWidth", 0) > 0:
-            web[label] = r  # last valid report wins
+            web[r.get("label", "")] = r  # last valid report wins
 
     rows = []
     for n in read_jsonl(run / "android-native.jsonl"):
@@ -69,6 +66,7 @@ def main(run: pathlib.Path) -> None:
             "css_inner_width": w["innerWidth"],
             "css_px_per_dp": round(w["devicePixelRatio"] / density, 3),
             "text_16px_computed": w["text16ComputedPx"],
+            "long_text_height": w["longTextHeight"],
             "apple_system_body_px": "",
         })
     for n in read_jsonl(run / "ios-native.jsonl"):
@@ -89,6 +87,7 @@ def main(run: pathlib.Path) -> None:
             "css_inner_width": w["innerWidth"],
             "css_px_per_dp": "",
             "text_16px_computed": w["text16ComputedPx"],
+            "long_text_height": w["longTextHeight"],
             "apple_system_body_px": w["appleSystemBodyPx"],
         })
 

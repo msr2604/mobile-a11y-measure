@@ -1,0 +1,164 @@
+{
+  "meta": {
+    "screenReader": "TalkBack",
+    "version": "17.0.0.889642762",
+    "device": "sdk_gphone64_arm64 (emulator)",
+    "os": "Android 17 (CE2A.260420.051.A2)",
+    "app": "rn",
+    "toolkit": "React Native 0.89.1",
+    "tool": "mweb-talkover 3ee0bdd",
+    "method": "swipe right once per step; speech read from the TalkBack log",
+    "date": "2026-12-18"
+  },
+  "launch": [
+    "TalkBack on",
+    "Home",
+    "Thu, Dec 17",
+    "Double-tap to activate",
+    "RolesRN",
+    "Roles check. Heading"
+  ],
+  "top": [
+    "Roles check. Heading"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "said": [
+        "CONTINUE. Button",
+        "Double-tap to activate"
+      ]
+    },
+    {
+      "step": 2,
+      "said": [
+        "Email updates. Check box",
+        "Double-tap to toggle"
+      ]
+    },
+    {
+      "step": 3,
+      "said": [
+        "Small. Radio button",
+        "Double-tap to toggle"
+      ]
+    },
+    {
+      "step": 4,
+      "said": [
+        "checked. Medium. Radio button",
+        "Double-tap to toggle"
+      ]
+    },
+    {
+      "step": 5,
+      "said": [
+        "Large. Radio button",
+        "Double-tap to toggle"
+      ]
+    },
+    {
+      "step": 6,
+      "said": [
+        "ON. Wi-Fi. Switch",
+        "Double-tap to toggle"
+      ]
+    },
+    {
+      "step": 7,
+      "said": [
+        "off. Bold. Switch",
+        "Double-tap to toggle"
+      ]
+    },
+    {
+      "step": 8,
+      "said": [
+        "collapsed. Colour, Red. Combo Box",
+        "Double-tap to activate. Actions available, use Tap with 3 fingers to view"
+      ]
+    },
+    {
+      "step": 9,
+      "said": [
+        "Read the privacy policy.",
+        "Double-tap to open link. Actions available, swipe up or swipe down and double-tap to activate. "
+      ]
+    },
+    {
+      "step": 10,
+      "said": [
+        "privacy policy. Link",
+        "Double-tap to activate"
+      ]
+    },
+    {
+      "step": 11,
+      "said": [
+        "Terms of use. Link",
+        "Double-tap to activate"
+      ]
+    },
+    {
+      "step": 12,
+      "said": [
+        "selected. Standard shipping. Button",
+        "Double-tap to activate"
+      ]
+    },
+    {
+      "step": 13,
+      "said": [
+        "selected. Express shipping. Radio button",
+        "Double-tap to activate"
+      ]
+    },
+    {
+      "step": 14,
+      "said": [
+        "Pickup. Radio button",
+        "Double-tap to activate"
+      ]
+    },
+    {
+      "step": 15,
+      "said": [
+        "selected. Home. Tab",
+        "Double-tap to activate"
+      ]
+    },
+    {
+      "step": 16,
+      "said": [
+        "Search. Tab",
+        "Double-tap to activate"
+      ]
+    },
+    {
+      "step": 17,
+      "said": [
+        "60. Brightness. Slider",
+        "\"Swipe up\" or \"Swipe down\" to adjust"
+      ]
+    },
+    {
+      "step": 18,
+      "said": [
+        "Brightness 60%"
+      ]
+    },
+    {
+      "step": 19,
+      "said": [
+        "checked. on. Show password. Switch",
+        "Double-tap to toggle"
+      ]
+    },
+    {
+      "step": 20,
+      "said": [
+        "End of list"
+      ]
+    }
+  ]
+}

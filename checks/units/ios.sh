@@ -1,26 +1,27 @@
 #!/usr/bin/env bash
 # Units check, iOS side.
 # Opens page.html in Safari on an iOS Simulator at several Dynamic Type sizes.
-# The page sends its own measurements to tools/serve.py; this script saves the
-# native side (device type, screen px) and a screenshot for each setting.
-# Dynamic Type is put back to the default ("large") at the end.
+# The page reports what it measures; this script saves the OS side (device type,
+# screen px) and a screenshot for each size. Dynamic Type is put back to "large".
 #
-# Usage: checks/units/ios.sh <simulator name or UDID> <run-folder> [port]
-#   tools/serve.py must already be running and writing to <run-folder>/web-reports.jsonl.
+# Usage: checks/units/ios.sh <run-folder>
+#   IOS_DEVICE=<Simulator name or UDID> picks the Simulator (default: the booted one).
+#   Writes <run-folder>/web-reports.jsonl, ios-native.jsonl and ios-*.png.
 set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
 # shellcheck source=../../lib/ios.sh
-. "$(dirname "$0")/../../lib/ios.sh"
-DEV="${1:?usage: ios.sh <simulator> <run-folder> [port]}"
-RUN="${2:?usage: ios.sh <simulator> <run-folder> [port]}"
-PORT="${3:-8791}"
+. "$HERE/../../lib/ios.sh"
+[ $# -eq 1 ] || usage "checks/units/ios.sh <run-folder>"
+RUN=$1
 REPORTS="$RUN/web-reports.jsonl"
 NATIVE="$RUN/ios-native.jsonl"
 mkdir -p "$RUN"
-: > "$NATIVE"   # one row per setting per run; summarize.py reads this file
 
-read -r DEV TYPE RUNTIME < <(sim_lookup "$DEV")    # name -> UDID, e.g. "iPhone-18-Pro" "iOS-27-2"
+read -r DEV TYPE RUNTIME < <(sim_lookup "$(ios_device)")    # e.g. UDID "iPhone-17" "iOS-27-2"
 xcrun simctl bootstatus "$DEV" -b >/dev/null
-trap 'xcrun simctl ui "$DEV" content_size large' EXIT
+trap 'xcrun simctl ui "$DEV" content_size large || true; stop_server; rm -f "$NATIVE.tmp"' EXIT
+start_server "$REPORTS"
+: > "$NATIVE.tmp"   # becomes ios-native.jsonl only when every size worked
 
 measure() { # dynamic-type-size
   local size=$1 label="ios-$1"
@@ -29,14 +30,14 @@ measure() { # dynamic-type-size
   xcrun simctl ui "$DEV" content_size "$size"
   sleep 3
   # Check Dynamic Type really changed before measuring.
-  local got; got=$(xcrun simctl ui "$DEV" content_size)
-  [ "$got" = "$size" ] || { echo "FAILED: $label (wanted $size, got $got)" >&2; return 1; }
+  local got; got=$(xcrun simctl ui "$DEV" content_size | tr '[:upper:]' '[:lower:]')   # simctl prints "extra-Small"
+  [ "$got" = "$size" ] || die "FAILED: $label (wanted $size, got $got)"
   local seen; seen=$(lines "$REPORTS")
   xcrun simctl openurl "$DEV" "$url"
   if ! wait_for_report "$REPORTS" "$label" "$seen"; then
     echo "no report for $label, retrying once" >&2
     xcrun simctl openurl "$DEV" "$url"
-    wait_for_report "$REPORTS" "$label" "$seen" || { echo "FAILED: $label" >&2; return 1; }
+    wait_for_report "$REPORTS" "$label" "$seen" || die "FAILED: $label sent no report"
   fi
   sleep 1   # let Safari finish painting before the screenshot
   local png="$RUN/$label.png"
@@ -45,10 +46,12 @@ measure() { # dynamic-type-size
   w=$(sips -g pixelWidth "$png" | awk '/pixelWidth/{print $2}')
   h=$(sips -g pixelHeight "$png" | awk '/pixelHeight/{print $2}')
   json_row label "$label" deviceType "$TYPE" runtime "$RUNTIME" widthPx "$w" heightPx "$h" \
-    dynamicType "$size" >> "$NATIVE"
+    dynamicType "$size" >> "$NATIVE.tmp"
   echo "done $label"
 }
 
 for size in extra-small large extra-extra-extra-large accessibility-extra-extra-extra-large; do
   measure "$size"
 done
+xcrun simctl terminate "$DEV" com.apple.mobilesafari 2>/dev/null || true
+mv "$NATIVE.tmp" "$NATIVE"

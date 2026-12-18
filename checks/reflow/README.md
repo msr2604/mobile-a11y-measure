@@ -1,39 +1,49 @@
-# Reflow check
+# ↔️ Reflow check: how small can the screen get?
 
-**Question:** at the largest Display size, does an Android app get the 320 CSS px width and 256 CSS px height that WCAG 1.4.10 uses? (1 dp = 1 CSS px, see [units](../units/).)
+**Question:** WCAG's reflow rule (1.4.10) is tested at 320 CSS px wide, or 256 CSS px high. Can a phone really end up that small? (1 dp = 1 CSS px, see [units](../units/).)
 
-The test app is edge-to-edge (targetSdk 36). It logs one `RFCHECK` JSON line: screen and window size, system bar and cutout insets, usable width and height in dp.
+<p align="center"><img src="../../results/reflow/2026-12-18/android-reflow-largest-portrait.png" width="150" alt="Test app at the largest Display size in portrait: the usable space is 320 by 663 dp"> &nbsp; <img src="../../results/reflow/2026-12-18/android-reflow-largest-landscape.png" width="330" alt="Test app at the largest Display size in landscape: the usable space is 711 by 272 dp"></p>
+
+## Run it
+
+Needs a running Android emulator. See [what you need](../../README.md#-what-you-need).
 
 ```bash
-checks/reflow/build.sh
-checks/reflow/android.sh results/reflow/<date>
+checks/reflow/android.sh results/reflow/$(date -u +%F)
 ```
 
-The script works out the largest Display size density itself (smallest width 320 dp), rotates with `adb emu rotate` (emulator only), and resets density and rotation on exit.
+It builds a small app that outlines the space it gets inside the system bars. The script opens it at the default and the largest Display size, upright and sideways, and saves a screenshot each time. One line is printed per setting:
 
-## Result (API 37 emulator, 1080 × 2400 px, 420 dpi, gesture nav)
+```text
+largest landscape -> {"orientation":"landscape","densityDpi":540, … "usableWidthDp":711.1,"usableHeightDp":272.0,"sdk":37}
+```
 
-| Display size | Portrait (dp) | Landscape (dp) |
+## Result: Android ([raw data](../../results/reflow/2026-12-18/android-reflow.jsonl))
+
+Android 17 emulator, 1080 × 2400 px, gesture navigation. Usable space in dp:
+
+| Display size | Portrait | Landscape |
 |---|---|---|
-| Default | 411.4 × 890.3 | 914.3 × 387.4 |
-| Largest (540 dpi) | **320** × 687.1 | 711.1 × **296.0** |
+| Default | 411 × 866 | 914 × 363 |
+| Largest | **320** × 663 | 711 × **272** |
 
-| Largest, portrait | Largest, landscape |
-|---|---|
-| <img src="../../results/reflow/2026-12-07/android-reflow-largest-portrait.png" width="160" alt="Reflow app at largest Display size in portrait"> | <img src="../../results/reflow/2026-12-07/android-reflow-largest-landscape.png" width="320" alt="Reflow app at largest Display size in landscape"> |
+At the largest Display size the screen is exactly 320 dp wide. Sideways, an app gets 272 dp of height: the 320 dp screen minus a 24 dp status bar and a 24 dp gesture bar.
 
-- "Usable" means inside the system bars. The only inset is the 24 dp status bar (no bottom bar with gesture navigation). An app's own toolbar takes space from this.
-## Result (real iPhone 16e, iOS 27.2.1, Safari)
+## Result: iPhone ([raw data](../../results/reflow/2026-12-17/iphone-zoom-reports.jsonl))
 
-| Display Zoom | Screen (pt) | Portrait (CSS px) | Landscape (CSS px) |
-|---|---|---|---|
-| Standard | 390 × 844 | 390 × 699 | 750 × 280 |
-| Larger Text | 320 × 693 | **320** × 502 | 615 × **256** |
+Real iPhone 16e, iOS 27.2.1, Safari. Page size in CSS px:
 
-- Larger Text Display Zoom gives Safari exactly WCAG's 320 px width in portrait and 256 px height in landscape, with Safari's own bars on screen.
-- Landscape is narrower than the screen because Safari keeps the notch sides out of the page.
-- Data: [`iphone-zoom-reports.jsonl`](../../results/reflow/2026-12-17/iphone-zoom-reports.jsonl). Display Zoom and rotation were changed by hand; each reading is `units/page.html` opened with `devicectl` (see [units](../units/)).
+| Display Zoom | Portrait | Landscape |
+|---|---|---|
+| Standard | 390 × 699 | 750 × 280 |
+| Larger Text | **320** × 502 | 615 × **256** |
 
-- iOS baseline (`ios-web-reports.jsonl`): Safari viewport 402 × 714 CSS px on an iPhone 18 Pro Simulator at default Display Zoom. It was taken by opening `units/page.html?label=ios-zoom-default` by hand with `tools/serve.py` running.
+With Display Zoom set to Larger Text, Safari gives a page exactly 320 px wide upright and 256 px high sideways.
 
-**Scope:** one emulator, one iPhone, default text size; Safari's page, not a native app.
+## Limits
+
+- One emulator and one iPhone. Other phones have other Display size steps and screen sizes.
+- This is not WCAG's 400% zoom test. It shows that the 320 and 256 px sizes do happen on phones at the largest display settings.
+- Android: space inside the system bars. An app's own toolbar takes more. An earlier run (2026-12-07) reported no bottom bar and so 296 dp sideways.
+- iPhone: Safari's page with Safari's bars showing, not a native app. Display Zoom and rotation were set by hand, and each reading is the [units](../units/) page. At Larger Text, Safari's default body text was 19 px instead of 17.
+- The script turns the screen with `adb emu rotate`, which only works on an emulator.

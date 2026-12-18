@@ -23,7 +23,6 @@ import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
@@ -39,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
@@ -83,8 +83,8 @@ fun Screen() {
         }
         // 5. Switch row, on
         Row("Wi-Fi", Modifier.toggleable(true, role = Role.Switch) {}) { Switch(true, null) }
-        // 6. Toggle button, off (Compose has no toggle-button role; a toggleable button is the usual way)
-        OutlinedButton(onClick = {}, Modifier.toggleable(false, role = Role.Button) {}) { Text("Bold") }
+        // 6. Toggle button, off (Compose has no toggle-button role: a toggleable with the Button role)
+        Text("Bold", Modifier.toggleable(false, role = Role.Button) {}.padding(vertical = 8.dp))
         // 7. Dropdown with a label
         var open by remember { mutableStateOf(false) }
         val colour = rememberTextFieldState("Red")
@@ -106,8 +106,8 @@ fun Screen() {
         Button(onClick = {}, Modifier.semantics { selected = true }) { Text("Standard shipping") }
         // 11. Custom radio, selected
         Text("Express shipping", Modifier.clickable {}.semantics { role = Role.RadioButton; selected = true })
-        // 12. Custom radio, no state set
-        Text("Pickup", Modifier.clickable {}.semantics { role = Role.RadioButton })
+        // 12. Custom radio, not selected
+        Text("Pickup", Modifier.clickable {}.semantics { role = Role.RadioButton; selected = false })
         // 13. Tabs, Home selected
         PrimaryTabRow(selectedTabIndex = 0) {
             Tab(true, {}, text = { Text("Home") })
@@ -116,7 +116,7 @@ fun Screen() {
         // 14. Slider with a name
         Slider(0.6f, {}, Modifier.semantics(mergeDescendants = true) { contentDescription = "Brightness" })
         // 15. Icon toggle, on
-        IconToggleButton(true, {}, Modifier.semantics { contentDescription = "Show password" }) { Text("👁") }
+        IconToggleButton(true, {}, Modifier.semantics { contentDescription = "Show password" }) { Text("👁", Modifier.clearAndSetSemantics {}) }
         // 16. End marker
         Text("End of list")
     }

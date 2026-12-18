@@ -4,7 +4,11 @@ import android.app.Activity;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.util.Log;
+import android.graphics.Color;
 import android.graphics.Insets;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.InsetDrawable;
+import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
 import android.widget.TextView;
@@ -12,6 +16,7 @@ import android.widget.TextView;
 /**
  * Logs the space an app actually gets, in dp: the content area (inside system bars)
  * and the whole window. Read with: adb logcat -s RFCHECK
+ * On screen it outlines that content area and shows its size, so a screenshot explains itself.
  */
 public class MainActivity extends Activity {
     private TextView view;
@@ -21,6 +26,8 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         view = new TextView(this);
         view.setText("Reflow check");
+        view.setGravity(Gravity.CENTER);
+        view.setTextSize(22);
         setContentView(view);
         report();
     }
@@ -57,7 +64,10 @@ public class MainActivity extends Activity {
                 + ",\"usableWidthDp\":" + Math.round(usableW * 10) / 10f
                 + ",\"usableHeightDp\":" + Math.round(usableH * 10) / 10f
                 + ",\"sdk\":" + android.os.Build.VERSION.SDK_INT + "}";
-            view.setText(json);
+            GradientDrawable box = new GradientDrawable();
+            box.setStroke(Math.round(3 * d), Color.rgb(24, 88, 196));
+            view.setBackground(new InsetDrawable(box, bars.left, bars.top, bars.right, bars.bottom));
+            view.setText("Usable space\n" + Math.round(usableW) + " × " + Math.round(usableH) + " dp");
             Log.i("RFCHECK", json);
         });
     }

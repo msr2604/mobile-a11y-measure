@@ -1,0 +1,4 @@
+{"label": "ios-extra-small", "deviceType": "iPhone-17", "runtime": "iOS-27-2", "widthPx": 1206, "heightPx": 2622, "dynamicType": "extra-small"}
+{"label": "ios-large", "deviceType": "iPhone-17", "runtime": "iOS-27-2", "widthPx": 1206, "heightPx": 2622, "dynamicType": "large"}
+{"label": "ios-extra-extra-extra-large", "deviceType": "iPhone-17", "runtime": "iOS-27-2", "widthPx": 1206, "heightPx": 2622, "dynamicType": "extra-extra-extra-large"}
+{"label": "ios-accessibility-extra-extra-extra-large", "deviceType": "iPhone-17", "runtime": "iOS-27-2", "widthPx": 1206, "heightPx": 2622, "dynamicType": "accessibility-extra-extra-extra-large"}

@@ -1,16 +1,25 @@
 #!/usr/bin/env bash
-# Build the Flutter roles app. Usage: build.sh apk|ios-sim   (FIXED=true builds the fixed variant)
+# Build the Flutter roles app.
+# Usage: build.sh apk|ios-sim  -> prints the APK or .app path
+#        build.sh version      -> prints the toolkit version, for the result file
+#   LINK_URL=true gives the custom link a linkUrl (see lib/main.dart).
+#   FLUTTER=<path to the flutter tool> if it isn't on PATH.
 # Generates the platform folders in build/ with `flutter create`, then adds our lib/ and pubspec.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 FLUTTER="${FLUTTER:-$(command -v flutter || echo "$HOME/development/flutter/bin/flutter")}"
+[ -x "$FLUTTER" ] || { echo "flutter not found: put it on PATH or set FLUTTER=" >&2; exit 1; }
 OUT="$HERE/../build/flutter-app"
-mkdir -p "$OUT"
-[ -d "$OUT/android" ] || "$FLUTTER" create --org measure.roles --project-name rolesflutter --platforms android,ios "$OUT" >/dev/null
-cp "$HERE/pubspec.yaml" "$OUT/" && rm -rf "$OUT/lib" "$OUT/test" && cp -R "$HERE/lib" "$OUT/"
-cd "$OUT"
-case "${1:-apk}" in
-  apk) "$FLUTTER" build apk --debug --dart-define=FIXED="${FIXED:-false}" && echo "$OUT/build/app/outputs/flutter-apk/app-debug.apk" ;;
-  ios-sim) "$FLUTTER" build ios --simulator --debug --dart-define=FIXED="${FIXED:-false}" && echo "$OUT/build/ios/iphonesimulator/Runner.app" ;;
-  *) echo "usage: build.sh apk|ios-sim" >&2; exit 2 ;;
+DEFINE="--dart-define=LINK_URL=${LINK_URL:-false}"
+prepare() {
+  mkdir -p "$OUT"
+  [ -d "$OUT/android" ] || "$FLUTTER" create --org measure.roles --project-name rolesflutter --platforms android,ios "$OUT" >/dev/null
+  cp "$HERE/pubspec.yaml" "$OUT/" && rm -rf "${OUT:?}/lib" "${OUT:?}/test" && cp -R "$HERE/lib" "$OUT/"
+  cd "$OUT"
+}
+case "${1:-}" in
+  version) "$FLUTTER" --version | awk 'NR==1{print $1, $2}' ;;
+  apk) prepare; "$FLUTTER" build apk --debug "$DEFINE" >&2 && echo "$OUT/build/app/outputs/flutter-apk/app-debug.apk" ;;
+  ios-sim) prepare; "$FLUTTER" build ios --simulator --debug "$DEFINE" >&2 && echo "$OUT/build/ios/iphonesimulator/Runner.app" ;;
+  *) echo "usage: build.sh apk|ios-sim|version" >&2; exit 2 ;;
 esac

@@ -1,7 +1,7 @@
 import XCTest
 
 /// Walks the Roles app with VoiceOver and prints what it says, one line per swipe:
-///   VOROLE<TAB>step<TAB>speech
+///   VOROLE<TAB>step<TAB>speech      (step is "start", "top", a number, or "3+" for a late hint)
 /// Uses Apple's VoiceOver automation (XCUIDevice.shared.voiceOverService, Xcode 27+),
 /// which only works inside a UI test. It can move and read, not double-tap.
 final class RolesUITests: XCTestCase {
@@ -20,6 +20,9 @@ final class RolesUITests: XCTestCase {
         try voiceOver.enable()
         sleep(3)
         emit("start", try voiceOver.currentSpeech().utterance)
+        // Step away and back, so the first item is read as an item, not as the app opening.
+        _ = try voiceOver.moveForward()
+        emit("top", try voiceOver.moveBackward().utterance)
 
         var last = ""
         var repeats = 0

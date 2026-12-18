@@ -1,48 +1,56 @@
-# Units check: CSS px vs dp and points
+# 📐 Units check: CSS px vs dp and points
 
-**Question:** how big is one CSS pixel compared with Android's dp and iOS's points? What happens to web text and viewport width when the user changes Display size, Font size or Dynamic Type?
+**Question:** WCAG gives sizes in CSS pixels. Android uses dp and iOS uses points. How do they line up? And when someone changes Display size, Font size or Dynamic Type, what happens to a web page?
 
-<p align="center"><img src="../../docs/images/units.svg" width="560" alt="Android Chrome at default, font size 2.0 and largest Display size: 1 CSS px is 1 dp every time; only Display size shrinks the viewport to 320 px"></p>
+<p align="center"><img src="../../docs/images/units.svg" width="640" alt="Android Chrome at default, Font size 2.0 and largest Display size. The page is 411, 411 and 320 CSS px wide and the screen 411, 411 and 320 dp wide. 16px text stays 16 px."></p>
 
-| File | What it does |
-|---|---|
-| `page.html` | Measures `devicePixelRatio`, viewport, a 100 px box and font sizes; posts them to `tools/serve.py` |
-| `android.sh` | Chrome at 5 settings (font scale 1.0 / 1.3 / 2.0 × Display size default / largest): screenshot + OS density and size |
-| `ios.sh` | Safari at 4 Dynamic Type sizes (xS, L, xxxL, AX5): screenshot + device type and size |
-| `summarize.py` | Joins page and OS logs into `units-summary.csv` |
+## Run it
+
+Needs a running Android emulator or a booted iOS Simulator. See [what you need](../../README.md#-what-you-need).
 
 ```bash
-python3 tools/serve.py results/units/<date>/web-reports.jsonl 8791   # keep running
-checks/units/android.sh results/units/<date> 8791                    # and/or:
-checks/units/ios.sh "iPhone 18 Pro" results/units/<date> 8791
-python3 checks/units/summarize.py results/units/<date>
+checks/units/android.sh results/units/$(date -u +%F)        # Chrome, 5 settings
+checks/units/ios.sh     results/units/$(date -u +%F)        # Safari, 4 Dynamic Type sizes
+python3 checks/units/summarize.py results/units/$(date -u +%F)
 ```
 
-Real iPhone on the same Wi-Fi: serve on the Mac's LAN address, set Larger Text by hand, then open the page for each size.
+Each script opens [`page.html`](page.html) in the browser at every setting. The page measures itself (viewport, `devicePixelRatio`, font sizes, the height of a short line and of a long paragraph) and reports back. The script adds what the OS says and a screenshot. It prints `done <setting>` for each one.
 
-```bash
-BIND=<mac-lan-ip> python3 tools/serve.py results/units/<date>/iphone-web-reports.jsonl 8791
-xcrun devicectl device process launch --device <UDID> \
-  --payload-url "http://<mac-lan-ip>:8791/units/page.html?label=iphone-xS" com.apple.mobilesafari
-```
+> [!TIP]
+> On a new emulator, open Chrome once by hand first. Its welcome screen blocks the page.
 
-## Result ([`units-summary.csv`](../../results/units/2026-12-06/units-summary.csv))
+## Result
 
-| Setting | Viewport (CSS px) | 1 CSS px = | `16px` text | System-font body |
+**Android**, Chrome 145 on an API 37 emulator ([2026-12-06 run](../../results/units/2026-12-06/units-summary.csv)):
+
+| Setting | Screen | Page | 1 CSS px = | `16px` text |
 |---|---|---|---|---|
-| Android default | 411 | 1.0 dp | 16 | n/a |
-| Android font scale 2.0 | 411 | 1.0 dp | **16** | n/a |
-| Android largest Display size | **320** | 1.0 dp | 16 | n/a |
-| iOS Dynamic Type xS / L / xxxL / AX5 | 402 | 1 pt (inferred) | 16 | 14 / 17 / 23 / **53** |
-| Real iPhone 16e, same four sizes ([data](../../results/units/2026-12-17/iphone-web-reports.jsonl)) | 390 | **1 pt** (390 = Apple's 390 pt spec) | 16 | 14 / 17 / 23 / **53** |
+| Default | 411 dp | 411 CSS px | 1 dp | 16 px |
+| Font size 2.0 | 411 dp | 411 CSS px | 1 dp | **16 px** |
+| Largest Display size | **320 dp** | **320 CSS px** | 1 dp | 16 px |
+
+**iOS**, Safari on an iPhone 17 Simulator, iOS 27.2 ([2026-12-18 run](../../results/units/2026-12-18/units-summary.csv)):
+
+| Dynamic Type | Page | `16px` text | Long `16px` paragraph | Text in the system font |
+|---|---|---|---|---|
+| xS | 402 CSS px | 16 px | 180 px high | 14 px |
+| L (default) | 402 CSS px | 16 px | 180 px high | 17 px |
+| xxxL | 402 CSS px | 16 px | 180 px high | 23 px |
+| AX5 (largest) | 402 CSS px | 16 px | 180 px high | **53 px** |
 
 | iOS xxxL | iOS AX5 |
 |---|---|
-| <img src="../../docs/images/ios-extra-extra-extra-large.png" width="160" alt="iOS Safari at Dynamic Type xxxL: system body text 23 px"> | <img src="../../docs/images/ios-accessibility-extra-extra-extra-large.png" width="160" alt="iOS Safari at Dynamic Type AX5: system body text 53 px"> |
+| <img src="../../docs/images/ios-extra-extra-extra-large.png" width="160" alt="iOS Safari at Dynamic Type xxxL: system body text is 23 px"> | <img src="../../docs/images/ios-accessibility-extra-extra-extra-large.png" width="160" alt="iOS Safari at Dynamic Type AX5: system body text is 53 px"> |
 
-- **Android:** `css_px_per_dp` = `devicePixelRatio` ÷ OS density. Largest Display size is set with `wm density` to the step Settings offers (smallest width 320 dp).
-- **iOS:** the Simulator can't report points without an app. `devicePixelRatio` 3 and 402 = 1206 px ÷ 3 on an @3x screen mean 1 CSS px = 1 pt.
-- **Real iPhone 16e (iOS 27.2.1):** same body sizes as the Simulator. Its 390 CSS px viewport equals Apple's 390 × 844 pt screen, which confirms 1 CSS px = 1 pt. At AX5 the visible height drops from 699 to 637 px because Safari's toolbar grows.
-- How the 2026-12-06 data was made, and its quirks: [NOTES.md](../../results/units/2026-12-06/NOTES.md).
+- **1 dp = 1 CSS px** in Android Chrome, at every setting.
+- **1 pt = 1 CSS px** in iOS Safari. A real iPhone 16e gave a 390 CSS px page, and Apple lists its screen as 390 pt wide ([data](../../results/units/2026-12-17/iphone-web-reports.jsonl)).
+- **Display size changes the page width**, down to 320 CSS px. Font size does not.
+- **Dynamic Type only reaches text set in the system font** (`font: -apple-system-body`). Text sized in px stays the same, short or long.
 
-**Scope:** one emulator, one Simulator, one real iPhone 16e; logical units, not millimetres. Not covered: Chrome's own Text scaling, iOS Display Zoom, other screen sizes, tablets.
+## Limits
+
+- The Android rows come from the first run (2026-12-06), made with an earlier version of the scripts. [NOTES.md](../../results/units/2026-12-06/NOTES.md) lists its quirks. It measured one short line of text; the long paragraph was added later and hasn't been run on Android yet. Chrome may treat long blocks of text differently, so "Font size doesn't reach web text" is only shown for a short line.
+- One emulator, one Simulator, one real iPhone. Sizes are logical units, not millimetres.
+- The Simulator can't report points without an app, so 1 pt = 1 CSS px there rests on 1206 px ÷ 3 = 402.
+- Not covered: Chrome's own text scaling and zoom settings, other browsers, tablets.
+- Real iPhone: serve on the Mac's Wi-Fi address (`BIND=<mac-ip> python3 tools/serve.py <file>.jsonl`), set the text size by hand and open `http://<mac-ip>:8791/units/page.html?label=<name>` in Safari.

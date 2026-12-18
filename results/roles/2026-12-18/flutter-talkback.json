@@ -1,0 +1,165 @@
+{
+  "meta": {
+    "screenReader": "TalkBack",
+    "version": "17.0.0.889642762",
+    "device": "sdk_gphone64_arm64 (emulator)",
+    "os": "Android 17 (CE2A.260420.051.A2)",
+    "app": "flutter",
+    "toolkit": "Flutter 3.50.3",
+    "tool": "mweb-talkover 3ee0bdd",
+    "method": "swipe right once per step; speech read from the TalkBack log",
+    "date": "2026-12-18"
+  },
+  "launch": [
+    "TalkBack on",
+    "Home",
+    "Thu, Dec 17",
+    "Double-tap to activate",
+    "collapsed",
+    "rolesflutter",
+    "Roles check"
+  ],
+  "top": [
+    "Roles check"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "said": [
+        "Continue. Button",
+        "Double-tap to activate"
+      ]
+    },
+    {
+      "step": 2,
+      "said": [
+        "Email updates. Check box",
+        "Double-tap to toggle"
+      ]
+    },
+    {
+      "step": 3,
+      "said": [
+        "Small. Radio button",
+        "Double-tap to toggle"
+      ]
+    },
+    {
+      "step": 4,
+      "said": [
+        "checked. Medium. Radio button",
+        "Double-tap to toggle"
+      ]
+    },
+    {
+      "step": 5,
+      "said": [
+        "Large. Radio button",
+        "Double-tap to toggle"
+      ]
+    },
+    {
+      "step": 6,
+      "said": [
+        "checked. on. Wi-Fi. Switch",
+        "Double-tap to toggle"
+      ]
+    },
+    {
+      "step": 7,
+      "said": [
+        "off. Bold. Switch",
+        "Double-tap to toggle"
+      ]
+    },
+    {
+      "step": 8,
+      "said": [
+        "collapsed. Colour\nRed. Button",
+        "Double-tap to activate"
+      ]
+    },
+    {
+      "step": 9,
+      "said": [
+        "Read the "
+      ]
+    },
+    {
+      "step": 10,
+      "said": [
+        "privacy policy. Button",
+        "Double-tap to activate"
+      ]
+    },
+    {
+      "step": 11,
+      "said": [
+        "Period"
+      ]
+    },
+    {
+      "step": 12,
+      "said": [
+        "Terms of use. Button",
+        "Double-tap to activate"
+      ]
+    },
+    {
+      "step": 13,
+      "said": [
+        "selected. Standard shipping. Button",
+        "Double-tap to activate"
+      ]
+    },
+    {
+      "step": 14,
+      "said": [
+        "checked. Express shipping. Radio button",
+        "Double-tap to toggle"
+      ]
+    },
+    {
+      "step": 15,
+      "said": [
+        "Pickup. Radio button",
+        "Double-tap to toggle"
+      ]
+    },
+    {
+      "step": 16,
+      "said": [
+        "selected. Home\nTab 1 of 2",
+        "Double-tap to activate"
+      ]
+    },
+    {
+      "step": 17,
+      "said": [
+        "Search\nTab 2 of 2",
+        "Double-tap to activate"
+      ]
+    },
+    {
+      "step": 18,
+      "said": [
+        "60%, Brightness. Slider",
+        "\"Swipe up\" or \"Swipe down\" to adjust",
+        "60%, Brightness. Slider"
+      ]
+    },
+    {
+      "step": 19,
+      "said": [
+        "selected. Show password. Button",
+        "Double-tap to activate"
+      ]
+    },
+    {
+      "step": 20,
+      "said": [
+        "End of list"
+      ]
+    }
+  ]
+}

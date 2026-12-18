@@ -15,6 +15,7 @@ import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.ScrollView;
+import android.widget.SeekBar;
 import android.widget.Spinner;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -70,6 +71,12 @@ public class MainActivity extends Activity {
         bold.setTextOn("Bold");
         bold.setTextOff("Bold");
         bold.setChecked(false);
+
+        // 6b. The same toggle button, on
+        ToggleButton italic = add(new ToggleButton(this));
+        italic.setTextOn("Italic");
+        italic.setTextOff("Italic");
+        italic.setChecked(true);
 
         // 7. Dropdown (Spinner) with a visible label
         TextView colourLabel = text("Colour");
@@ -127,7 +134,12 @@ public class MainActivity extends Activity {
             }
         });
 
-        // 13. End marker
+        // 13. Slider at 60% with a name
+        SeekBar brightness = add(new SeekBar(this));
+        brightness.setProgress(60);
+        brightness.setContentDescription("Brightness");
+
+        // 14. End marker
         text("End of list");
 
         ScrollView scroll = new ScrollView(this);

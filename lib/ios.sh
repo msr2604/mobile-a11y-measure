@@ -1,8 +1,19 @@
 # shellcheck shell=bash
-# Shared helpers for the iOS Simulator checks. Source it: . "$ROOT/lib/ios.sh"
+# Shared helpers for the iOS checks. Source it: . "$HERE/../../lib/ios.sh"
+# Env: IOS_DEVICE picks the Simulator (name or UDID). Default: the one booted Simulator.
 
 # shellcheck source=common.sh
 . "$(dirname "${BASH_SOURCE[0]}")/common.sh"
+
+# Print IOS_DEVICE, or the UDID of the booted Simulator when exactly one is booted.
+ios_device() {
+  [ -z "${IOS_DEVICE:-}" ] || { echo "$IOS_DEVICE"; return 0; }
+  local booted
+  booted=$(xcrun simctl list devices booted | grep -Eo '[0-9A-F]{8}-[0-9A-F-]{27}' || true)
+  [ "$(printf '%s\n' "$booted" | grep -c .)" -eq 1 ] \
+    || die "set IOS_DEVICE to a Simulator name or UDID (see: xcrun simctl list devices)"
+  echo "$booted"
+}
 
 # Find a simulator by name or UDID. Prints "UDID DEVICE-TYPE RUNTIME",
 # e.g. "05EC… iPhone-17 iOS-27-2". Fails loudly if none or more than one match.

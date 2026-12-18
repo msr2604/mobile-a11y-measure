@@ -2,8 +2,7 @@ import SwiftUI
 import UIKit
 
 /// One screen of UIKit controls in a fixed order, for the VoiceOver roles check.
-/// Real controls first, then common custom workarounds. Mirrors the Android app where it can,
-/// plus common iOS patterns for WCAG 4.1.2 (custom checkbox, tabs, slider, password button).
+/// Stock controls where UIKit has one, the usual custom workaround where it doesn't.
 @main struct RolesApp: App {
     var body: some Scene { WindowGroup { RolesScreen().ignoresSafeArea() } }
 }
@@ -56,42 +55,59 @@ final class RolesViewController: UIViewController {
         return l
     }
 
+    /// A stock UIButton that toggles (changesSelectionAsPrimaryAction, iOS 15+).
+    private func toggle(_ title: String, on: Bool) -> UIButton {
+        let b = UIButton(configuration: .gray())
+        b.setTitle(title, for: .normal)
+        b.changesSelectionAsPrimaryAction = true
+        b.isSelected = on
+        return b
+    }
+
     private func build() {
-        // 1. Heading (different text from the app name, so it can't be mixed up with the app title)
-        let heading = label("Controls")
+        // The same 16 items, labels and order as the other roles apps. UIKit has no checkbox or
+        // radio button, so those use the usual custom workaround. Extra iOS-only cases come last.
+
+        // 1. Heading
+        let heading = label("Roles check")
         heading.font = .preferredFont(forTextStyle: .title1)
         heading.accessibilityTraits = .header
         stack.addArrangedSubview(heading)
 
-        // 2. Real button
+        // 2. Button
         let button = UIButton(configuration: .filled())
         button.setTitle("Continue", for: .normal)
         stack.addArrangedSubview(button)
 
-        // 3. Real switch, on
+        // 3. Checkbox, unchecked: custom, toggle-button trait (no checkbox in UIKit)
+        stack.addArrangedSubview(custom("Email updates", traits: [.toggleButton]))
+
+        // 4. Single choice: segmented control, Medium selected (no radio button in UIKit)
+        let size = UISegmentedControl(items: ["Small", "Medium", "Large"])
+        size.selectedSegmentIndex = 1
+        stack.addArrangedSubview(size)
+
+        // 5. Switch, on
         let wifi = UISwitch()
         wifi.isOn = true
         wifi.accessibilityLabel = "Wi-Fi"
         stack.addArrangedSubview(wifi)
 
-        // 4-6. Custom checkboxes (iOS has no checkbox trait)
-        stack.addArrangedSubview(custom("Email updates", traits: [.toggleButton]))                       // toggle trait, unchecked
-        stack.addArrangedSubview(custom("Text updates", traits: [.toggleButton, .selected]))            // toggle trait + selected
-        stack.addArrangedSubview(custom("Newsletter", traits: [.button], value: "checked"))            // button + value
+        // 6. Toggle button, off
+        stack.addArrangedSubview(toggle("Bold", on: false))
 
-        // 7-8. Custom radio buttons (iOS has no radio trait)
-        stack.addArrangedSubview(custom("Standard shipping", traits: [.button, .selected]))
-        stack.addArrangedSubview(custom("Express shipping", traits: [.button]))
+        // 7. Dropdown: pop-up button with a name
+        let colour = UIButton(configuration: .gray())
+        colour.menu = UIMenu(children: ["Red", "Green", "Blue"].map { name in
+            UIAction(title: name, state: name == "Red" ? .on : .off) { _ in }
+        })
+        colour.showsMenuAsPrimaryAction = true
+        colour.changesSelectionAsPrimaryAction = true
+        colour.accessibilityLabel = "Colour"
+        colour.accessibilityValue = "Red"
+        stack.addArrangedSubview(colour)
 
-        // 9. Real segmented control (tab-like), middle segment selected
-        let size = UISegmentedControl(items: ["Small", "Medium", "Large"])
-        size.selectedSegmentIndex = 1
-        stack.addArrangedSubview(size)
-
-        // 10. Tab exposed through the name only (Example 3's counter-example)
-        stack.addArrangedSubview(custom("Home, selected, tab", traits: [.button]))
-
-        // 11. Link inside text
+        // 8. Link inside text
         let text = UITextView()
         text.isEditable = false
         text.isScrollEnabled = false
@@ -102,29 +118,46 @@ final class RolesViewController: UIViewController {
         text.attributedText = s
         stack.addArrangedSubview(text)
 
-        // 12. Custom link (link trait)
+        // 9. Link on its own: custom, link trait
         stack.addArrangedSubview(custom("Terms of use", traits: [.link]))
 
-        // 13. Real slider (Example 5)
+        // 10. Button marked selected
+        let standard = UIButton(configuration: .gray())
+        standard.setTitle("Standard shipping", for: .normal)
+        standard.isSelected = true
+        stack.addArrangedSubview(standard)
+
+        // 11-12. Custom radio buttons, selected and not selected
+        stack.addArrangedSubview(custom("Express shipping", traits: [.button, .selected]))
+        stack.addArrangedSubview(custom("Pickup", traits: [.button]))
+
+        // 13. Tabs, Home selected
+        let tabs = UITabBar()
+        tabs.items = [UITabBarItem(title: "Home", image: UIImage(systemName: "house"), tag: 0),
+                      UITabBarItem(title: "Search", image: UIImage(systemName: "magnifyingglass"), tag: 1)]
+        tabs.selectedItem = tabs.items?.first
+        tabs.widthAnchor.constraint(equalToConstant: 240).isActive = true
+        stack.addArrangedSubview(tabs)
+
+        // 14. Slider at 60% with a name
         let brightness = UISlider()
         brightness.value = 0.6
         brightness.accessibilityLabel = "Brightness"
         brightness.widthAnchor.constraint(equalToConstant: 240).isActive = true
         stack.addArrangedSubview(brightness)
 
-        // 14. Password button that keeps its name and exposes on/off (Example 6), on
-        let show = UIButton(configuration: .plain())
-        show.setTitle("Show password", for: .normal)
-        show.accessibilityTraits = [.button, .toggleButton, .selected]
-        stack.addArrangedSubview(show)
+        // 15. Password toggle, on
+        stack.addArrangedSubview(toggle("Show password", on: true))
 
-        // 15. Real text field
-        let email = UITextField()
-        email.borderStyle = .roundedRect
-        email.placeholder = "Email"
-        email.widthAnchor.constraint(equalToConstant: 240).isActive = true
-        stack.addArrangedSubview(email)
+        // iOS-only extras: a switch that is off, and two more custom checkbox workarounds
+        let bluetooth = UISwitch()
+        bluetooth.isOn = false
+        bluetooth.accessibilityLabel = "Bluetooth"
+        stack.addArrangedSubview(bluetooth)
+        stack.addArrangedSubview(custom("Text updates", traits: [.toggleButton, .selected]))   // toggle trait + selected
+        stack.addArrangedSubview(custom("Newsletter", traits: [.button], value: "checked"))   // button + value
 
+        // 16. End marker
         stack.addArrangedSubview(label("End of list"))
     }
 }

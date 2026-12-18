@@ -7,7 +7,7 @@
 <style>
   body { font-family: sans-serif; margin: 8px; }
   #box { width: 100px; height: 100px; background: #444; }
-  #t16 { font-size: 16px; }
+  #t16, #long { font-size: 16px; }
   #tbody { font: -apple-system-body; }
   pre { font-size: 14px; white-space: pre-wrap; }
 </style>
@@ -16,6 +16,12 @@
 <div id="box"></div>
 <p id="t16">Text at 16px</p>
 <p id="tbody">Text at -apple-system-body</p>
+<!-- A long paragraph: browsers that enlarge text for the user may only do it for longer blocks. -->
+<p id="long">This paragraph is long on purpose. Some browsers make text bigger for people who ask
+for larger text, but only when a block has enough words in it to look like something to read.
+A single short line can stay the same size even when longer text grows. So this check measures
+both: the short line above and this longer block. If the height of this block changes when the
+system font size changes, the setting reached web text. If it stays the same, it did not.</p>
 <pre id="out">measuring…</pre>
 <script>
 // Measure only after layout has a real viewport (Chrome can run the script before it has one).
@@ -40,6 +46,8 @@ window.addEventListener('load', () => whenLaidOut(function () {
     box100Width: box.width,
     text16ComputedPx: px(t16),
     text16RenderedHeight: t16.getBoundingClientRect().height,
+    longTextComputedPx: px(document.getElementById('long')),
+    longTextHeight: document.getElementById('long').getBoundingClientRect().height,
     appleSystemBodyPx: px(document.getElementById('tbody')),
     time: new Date().toISOString()
   };

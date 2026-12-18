@@ -2,50 +2,71 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24919426.svg)](https://doi.org/10.5281/zenodo.24919426) [![CI](https://github.com/msr2604/mobile-a11y-measure/actions/workflows/ci.yml/badge.svg)](https://github.com/msr2604/mobile-a11y-measure/actions/workflows/ci.yml)
 
-**Repeatable measurements of Android and iOS screens, for applying WCAG 2.2 to mobile apps.**
+**Small, repeatable measurements of how Android and iOS really behave for accessibility.**
 
-WCAG gives sizes in **CSS pixels** (24 × 24 tap targets, 320 px reflow). Apps use **dp** and **points**. This repo measures how they line up on the Android emulator and iOS Simulator, and what screen readers really say, in native, Flutter and React Native apps. The goal: replace guesses about mobile accessibility with numbers anyone can rerun.
+WCAG gives sizes in CSS pixels. Phones use dp and points. Screen readers say whatever the toolkit hands them. This repo measures those things on an Android emulator and an iOS Simulator, and keeps the scripts, the test apps and the raw results together so anyone can run them again.
 
-<p align="center"><img src="docs/images/units.svg" width="560" alt="Android Chrome at default, font size 2.0 and largest Display size: 1 CSS px is 1 dp every time; only Display size shrinks the viewport to 320 px"></p>
+It is for people who build, test or write guidance for accessible mobile apps.
 
-## ✅ Findings
+<p align="center"><img src="docs/images/roles.svg" width="720" alt="What TalkBack says for an unchecked checkbox, an unselected radio button and a link in Android Views, Jetpack Compose, Flutter and React Native. Only Views says not checked."></p>
 
-| | Question | Answer | Check |
+## ✅ What was found
+
+| | Question | Short answer | Check |
 |---|---|---|---|
-| 📐 | 1 dp in Android Chrome? | **1 CSS px** (measured) | [units](checks/units/) |
-| 📐 | 1 point in iOS Safari? | **1 CSS px** (real iPhone 16e: 390 CSS px = Apple's 390 pt) | [units](checks/units/) |
-| ↔️ | Can phones show a 320 px wide view? | **Yes**: Android largest Display size = 320 dp (landscape 296 dp high); iPhone Larger Text Display Zoom = 320 CSS px in Safari (landscape 256 high) | [reflow](checks/reflow/) |
-| 🔠 | Does Android Font size reach web text? | **No** in Chrome: 16 px stays 16 px at 2.0 | [units](checks/units/) |
-| 🔠 | Does iOS Dynamic Type reach web text? | **Only the system font**: 14 → 17 → 23 → 53 px | [units](checks/units/) |
-| 🔠 | How big does sp text get? | **Non-linear**: at 2.0, 12 sp → 24 dp but 57 sp → 62 dp | [fontscale](checks/fontscale/) |
-| 🎨 | Do iOS system colors pass 4.5:1 on white? | **Often not**: blue 3.52, red 3.57, gray 3.26 | [contrast](checks/contrast/) |
-| 🗣️ | Do screen readers say role and state? | Standard controls yes; common custom ones lose the state (both platforms) | [roles](checks/roles/) |
-| 🧩 | Do Flutter, React Native and Compose sound like native? | **No**, and the same code differs by platform: Flutter links are "Button" on Android but "Link" on iOS; none of the three says "not checked" on Android. SwiftUI matches UIKit | [roles](checks/roles/frameworks.md) |
+| 📐 | How big is 1 dp or 1 pt on the web? | **1 CSS px**, in Android Chrome and iOS Safari | [units](checks/units/) |
+| ↔️ | Can a phone screen be only 320 px wide? | **Yes**, at the largest Display size (Android) or Display Zoom (iPhone) | [reflow](checks/reflow/) |
+| 🔠 | Does the system text size change web text? | iOS: **only text in the system font**. Android: not for a short line in Chrome | [units](checks/units/) |
+| 🔠 | Does Android's 200% font size double all text? | **No.** 12 sp doubles to 24 dp, but 57 sp only reaches 62 dp | [fontscale](checks/fontscale/) |
+| 🎨 | Do iOS system colors pass 4.5 to 1 on white? | **Not by default**: blue 3.52, red 3.57, gray 3.26 | [contrast](checks/contrast/) |
+| 🗣️ | Do Compose, Flutter and React Native sound like native? | **No.** On Android, none of the three says "not checked" for an empty checkbox | [roles](checks/roles/) |
 
 > [!NOTE]
-> **Scope:** one Android emulator and one iOS Simulator, each setting run once; VoiceOver and the iOS units also confirmed on a real iPhone 16e. Logical units, not millimetres. Measurements, not conformance advice.
+> **Tested on:** an Android 17 emulator (Chrome 145, TalkBack 17.0), an iPhone 17 Simulator (iOS 27.2), and for a few checks a real iPhone 16e. Each setting was run once. Other devices and versions can differ, and nothing here says whether an app passes WCAG.
+
+## 🚀 Try it
+
+**No phone or emulator needed.** Rebuild every table and chart from the saved results:
+
+```bash
+git clone https://github.com/msr2604/mobile-a11y-measure && cd mobile-a11y-measure
+python3 tools/figures.py
+```
+
+**With an Android emulator running**, the quickest real check takes about a minute:
+
+```bash
+checks/fontscale/android.sh results/fontscale/$(date -u +%F)
+```
+
+Every check runs the same way: `checks/<check>/<platform>.sh <new-results-folder>`. The script checks each setting took, saves the results, then puts the device back and removes its test app.
+
+## 🧰 What you need
+
+| To run | You need |
+|---|---|
+| Charts and tables from saved results | Python 3.9+ |
+| Android checks (units, fontscale, reflow) | macOS or Linux, a JDK, the Android SDK (platform 36 and build-tools), a running emulator |
+| iOS checks (units, contrast) | macOS, Xcode, a booted Simulator |
+| Screen-reader walks ([roles](checks/roles/)) | Android: Node 20+ and [mweb-talkover](https://github.com/msr2604/mweb-talkover). iOS: Xcode 27+ |
+| The Flutter and React Native test apps | Flutter; Node and CocoaPods. Compose brings its own Gradle and needs SDK platform 37 |
 
 ## ⚙️ How it works
 
 ```mermaid
 flowchart LR
-    S["Script<br/>checks/X/*.sh"] -->|"1 set + verify a setting"| D["Emulator /<br/>Simulator"]
-    S -->|"2 open"| T["test page<br/>or tiny app"]
-    T -->|"page reports"| V["tools/serve.py"]
-    T -->|"app logs (logcat)"| S
-    D -->|"TalkBack speech (talkover)<br/>VoiceOver speech (UI test)"| S
-    V & S --> R[("results/check/date")]
+    accTitle: How a check runs
+    accDescr: A script changes a setting on the emulator or Simulator, opens a test page or app, and saves what it reports to a results folder. Summaries and charts are made from those files.
+    S["🧪 Script<br/>checks/units/android.sh"] -->|"1 set a setting,<br/>read it back"| D["📱 Emulator or<br/>Simulator"]
+    S -->|"2 open"| T["Test page<br/>or small app"]
+    T -->|"3 reports what<br/>it measured"| R[("💾 results/units/<br/>2026-12-18/")]
+    R -->|"summarize.py<br/>figures.py"| F["📊 Tables<br/>and charts"]
 ```
 
-Every script resets the device when it exits. Details, the shared `lib/` helpers and how to add a check: [docs/how-it-works.md](docs/how-it-works.md).
-
-```text
-checks/<check>/   README, scripts, test page or app      lib/    shared shell + Node helpers
-results/<check>/<date>/   raw data + screenshots         tools/  server, contrast, figures
-```
+More in [docs/how-it-works.md](docs/how-it-works.md): the rules every script follows, where things are, and how to add a check.
 
 ## 📝 Cite and license
 
 > Raut, M. (2026). *mobile-a11y-measure: repeatable Android and iOS measurements for applying WCAG 2.2 to mobile apps* [Software and data]. Zenodo. https://doi.org/10.5281/zenodo.24919426
 
-BibTeX: GitHub's **"Cite this repository"** button. Code [MIT](LICENSE); results and images [CC BY 4.0](LICENSE-DATA).
+GitHub's **"Cite this repository"** button gives BibTeX. Code is [MIT](LICENSE); results and images are [CC BY 4.0](LICENSE-DATA).

@@ -1,10 +1,10 @@
-"""WCAG contrast of the iOS system colors in a contrast run.
+"""Build contrast.md for one run folder of the contrast check.
 
-Usage: python3 tools/contrast.py [results/contrast/<run>/ios-web-reports.jsonl]
-       (default: the newest run)
+Usage: python3 checks/contrast/summarize.py results/contrast/<run>
 
-Translucent colors (rgba) are blended onto the background first, as they appear on screen.
-Prints one Markdown table: each color in each mode, on that mode's background.
+Reads web-reports.jsonl and writes <run>/contrast.md: the WCAG contrast of each iOS system
+color in each mode, on that mode's background. Translucent colors (rgba) are blended onto
+the background first, as they appear on screen.
 """
 from __future__ import annotations
 
@@ -12,9 +12,6 @@ import json
 import re
 import sys
 from pathlib import Path
-
-ROOT = Path(__file__).resolve().parent.parent
-
 
 def parse(css: str, bg: tuple = (255, 255, 255)) -> tuple:
     """CSS rgb()/rgba() -> opaque (r, g, b), blended onto bg."""
@@ -42,27 +39,28 @@ def on(color: str, background: str) -> float:
     return ratio(parse(color, bg), bg)
 
 
-def reports(path: Path | None = None) -> dict:
-    if path is None:
-        run = sorted(p for p in (ROOT / "results/contrast").iterdir() if p.is_dir())[-1]
-        path = run / "ios-web-reports.jsonl"
-    rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
-    return {r["label"]: r for r in rows}  # last report per label wins
+def reports(run: Path) -> dict:
+    """label -> last report with that label."""
+    rows = [json.loads(line) for line in (run / "web-reports.jsonl").read_text().splitlines() if line.strip()]
+    return {r["label"]: r for r in rows}
 
 
-def main() -> None:
-    reps = reports(Path(sys.argv[1]) if len(sys.argv) > 1 else None)
+def main(run: Path) -> None:
+    reps = reports(run)
     modes = [m for m in ("ios-light", "ios-light-ic", "ios-dark", "ios-dark-ic") if m in reps]
-    print("| Color | " + " | ".join(modes) + " |")
-    print("|---|" + "---|" * len(modes))
+    out = ["| Color | " + " | ".join(modes) + " |", "|---|" + "---|" * len(modes)]
     for name in reps[modes[0]]["colors"]:
         if name.endswith("background") or reps[modes[0]]["colors"][name] == "unsupported":
             continue
         cells = [f"{on(reps[m]['colors'][name], reps[m]['colors']['background']):.2f}" for m in modes]
-        print(f"| {name} | " + " | ".join(cells) + " |")
+        out.append(f"| {name} | " + " | ".join(cells) + " |")
     cells = [f"{on(reps[m]['placeholderColor'], reps[m]['colors']['background']):.2f}" for m in modes]
-    print("| Safari ::placeholder | " + " | ".join(cells) + " |")
+    out.append("| Safari ::placeholder | " + " | ".join(cells) + " |")
+    (run / "contrast.md").write_text("\n".join(out) + "\n")
+    print(f"{len(out) - 2} rows -> {run / 'contrast.md'}")
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    main(Path(sys.argv[1]))
