@@ -4,19 +4,20 @@ title: "mobile-a11y-measure: repeatable Android and iOS measurements for applyin
 abstract: >-
   Scripts, small test apps and test pages that measure how Android and iOS behave against
   WCAG 2.2 numbers, using the Android emulator and the iOS Simulator: how dp and iOS points
-  relate to CSS px; whether Android font scale and iOS Dynamic Type change web text; how big
-  sp text gets at each Android font scale; the space an app gets at the largest Android
-  Display size (reflow); WCAG contrast of iOS system colors; and what TalkBack and VoiceOver say for
-  standard and custom controls. Raw logs, screenshots and summaries are included for each
-  run. All results are logical units from one emulator and one simulator, not physical sizes
-  on real phones.
+  relate to CSS px; whether Android font scale and iOS Dynamic Type change web text; how
+  big sp text gets at each Android font scale; the space an app or Safari gets at the
+  largest Android Display size and iPhone Display Zoom (reflow); WCAG contrast of iOS
+  system colors; and what TalkBack and VoiceOver say for standard and custom controls in
+  native, Flutter and React Native apps. Raw logs, screenshots and summaries are included
+  for each run. Results are logical units from one Android emulator, one iOS Simulator and
+  one real iPhone 16e, not physical sizes.
 type: software
 authors:
   - given-names: Mayuresh
     family-names: Raut
     affiliation: Independent Researcher
     orcid: "https://orcid.org/0009-0009-4209-4029"
-version: 0.3.0
+version: 0.4.0
 doi: 10.5281/zenodo.24919426
 date-released: "2026-12-17"
 license:
@@ -36,4 +37,6 @@ keywords:
   - color contrast
   - TalkBack
   - VoiceOver
+  - Flutter
+  - React Native
   - screen readers
