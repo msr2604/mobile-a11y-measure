@@ -31,36 +31,38 @@ PKG=measure.roles.rolesflutter TALKOVER=~/Projects/mweb-talkover node checks/rol
 
 ## VoiceOver
 
-Same day, iPhone 17 Simulator, iOS 27.2, Xcode 27.3. Raw: [`flutter-voiceover.json`](../../results/roles/2026-12-17/flutter-voiceover.json). Native: [ios.md](ios.md).
+Same day, iPhone 17 Simulator, iOS 27.2, Xcode 27.3. Raw: [`flutter-voiceover.json`](../../results/roles/2026-12-17/flutter-voiceover.json), [`rn-voiceover.json`](../../results/roles/2026-12-17/rn-voiceover.json). Native: [ios.md](ios.md).
 
 ```bash
 checks/roles/flutter-app/build.sh ios-sim
 APP=checks/roles/build/flutter-app/build/ios/iphonesimulator/Runner.app checks/roles/ios-walk.sh "iPhone 17" results/roles/<date>/flutter-voiceover.json
+# React Native: checks/roles/rn-app/build.sh ios-sim, then the same with APP=checks/roles/build/rn-app/build/ios/Build/Products/Release-iphonesimulator/RolesRN.app
 ```
 
-| Item | Native iOS | Flutter |
-|---|---|---|
-| Heading | "Controls Heading" | "Rolesflutter Roles check" ⚠️ no "Heading" (first focus) |
-| Checkbox, unchecked (`CheckboxListTile`) | custom: "Email updates Switch button" ⚠️ no state | "Email updates Switch button **off**" |
-| Radio (`RadioListTile`) | custom: "selected … Button" / "… Button" ⚠️ | "selected Medium Button" / "Small Button **Not selected**" |
-| Switch, on | "Wi-Fi Switch button on" | same |
-| Toggle with fixed name, off (`Semantics(toggled:)`) | n/a | "Bold **dimmed** Switch button off" ⚠️ read as disabled |
-| Link inside text | "Read the privacy policy Link" | 3 stops: "Read the" / "privacy policy Link" / "." |
-| Custom link (`Semantics(link: true)`) | "Terms of use Link" | same |
-| Button marked selected | "selected Standard shipping Button" | "Standard shipping Button" ⚠️ no state |
-| Custom radio, selected (`checked` + `inMutuallyExclusiveGroup`) | n/a | "Express shipping Button" ⚠️ no state |
-| Tabs (`TabBar`) | segmented: "selected Medium Button 2 of 3" | "selected Home Tab 1 of 2" |
-| Slider | "Brightness 60% adjustable" | "Brightness" then "60% adjustable" (2 stops) |
-| Password button, on | "selected Show password Switch button" | "selected Show password Button" |
+| Item | Native iOS | Flutter | React Native |
+|---|---|---|---|
+| Heading | "Controls Heading" | "Rolesflutter Roles check" ⚠️ no "Heading" (first focus) | "RolesRN Roles check Heading" |
+| Checkbox, unchecked | custom: "Email updates Switch button" ⚠️ no state | "Email updates Switch button **off**" | "Email updates **checkbox, unchecked**" |
+| Radio | custom: "selected … Button" / "… Button" ⚠️ | "selected Medium Button" / "Small Button **Not selected**" | "Medium radio button, checked" / "Small radio button, unchecked" |
+| Switch, on | "Wi-Fi Switch button on" | same | same |
+| Toggle with fixed name, off | n/a | "Bold **dimmed** Switch button off" ⚠️ read as disabled | "Bold unchecked Button" |
+| Dropdown | n/a | "Colour Red Button" | "Colour collapsed, Red" ⚠️ no role |
+| Link inside text | "Read the privacy policy Link" | 3 stops: "Read the" / "privacy policy Link" / "." | "Read the privacy policy. One link found…", then "privacy policy Link" |
+| Custom link | "Terms of use Link" | same | same |
+| Button marked selected | "selected Standard shipping Button" | "Standard shipping Button" ⚠️ no state | same as native |
+| Custom radio, selected | n/a | "Express shipping Button" ⚠️ no state | "selected Express shipping radio button" |
+| Tabs | segmented: "selected Medium Button 2 of 3" | "selected Home Tab 1 of 2" | "selected Home" ⚠️ no "Tab" |
+| Slider | "Brightness 60% adjustable" | "Brightness" then "60% adjustable" (2 stops) | same as native |
+| Password button, on | "selected Show password Switch button" | "selected Show password Button" | "Show password checked Button" |
+
+React Native's "checkbox" and "radio button" on iOS are words it adds itself: iOS has no checkbox or radio trait.
 
 ## What stands out
 
-- **Same Flutter code, different results per platform.** `Semantics(link: true)` is "Link" on iOS but "Button" on Android. Flutter's radio says "Not selected" on iOS but no off state on Android.
-- **Flutter's own widgets are often better than hand-made native ones on iOS:** its checkbox and radio say their off state.
-- **Flutter's custom radio (`checked` + `inMutuallyExclusiveGroup`) loses its state on iOS,** and a custom toggle built with `Semantics(toggled:)` is read as "dimmed" (probably because `enabled: true` wasn't set; not tested).
-- A sentence with a link becomes 3 stops on both platforms.
-- Some gaps may come from how the screen was built (`Semantics` wrapped around a widget), not from Flutter itself: the selected button and the two-stop slider.
+- **Neither framework gives "the same" result as native, and the same code differs by platform.** Flutter's `Semantics(link: true)` is "Link" on iOS but "Button" on Android. Flutter's radio says "Not selected" on iOS but no off state on Android.
+- **The "off" state:** on Android, neither Flutter nor React Native speaks an unchecked checkbox or unselected radio (native does). On iOS, both do, which is better than hand-made native controls.
+- **React Native is closest to native overall,** and on iOS it adds "checkbox" and "radio button" words native apps can't. Gaps: tabs without "Tab" on iOS, a dropdown without a role on iOS, and the slider saying "60" instead of "60%" on Android.
+- **Flutter's custom radio loses its state on iOS,** and a custom toggle built with `Semantics(toggled:)` is read as "dimmed" (probably because `enabled: true` wasn't set; not tested).
+- Some gaps may come from how the screen was built (`Semantics` wrapped around a widget), not from the framework itself: Flutter's selected button and two-stop slider.
 
-- **React Native on Android is closest to native:** links say "Link", selected states are spoken, the switch matches. Like Flutter, it doesn't speak `checked: false` on a checkbox or radio.
-
-**Scope:** one emulator, one Simulator, default verbosity. Flutter debug build, React Native release build. React Native on iOS: not yet measured.
+**Scope:** one emulator, one Simulator, default verbosity. Flutter debug build, React Native release build.

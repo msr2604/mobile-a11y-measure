@@ -2,6 +2,7 @@
 # Build the React Native roles app. Usage: build.sh apk|ios-sim
 # Generates a fresh project in build/ with the React Native CLI (pinned below), then adds our App.tsx.
 set -euo pipefail
+export LANG="${LANG:-en_US.UTF-8}" LC_ALL="${LC_ALL:-en_US.UTF-8}"  # CocoaPods needs UTF-8
 HERE="$(cd "$(dirname "$0")" && pwd)"
 RN_VERSION="${RN_VERSION:-0.89.1}"
 OUT="$HERE/../build/rn-app"
