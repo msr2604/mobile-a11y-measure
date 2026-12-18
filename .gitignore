@@ -2,3 +2,6 @@
 results/*.trial*
 __pycache__/
 checks/*/build/
+checks/roles/compose-app/app/build/
+checks/roles/compose-app/.kotlin/
+checks/roles/compose-app/build/

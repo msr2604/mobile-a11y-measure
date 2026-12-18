@@ -1,0 +1,140 @@
+{
+  "app": "measure.roles.compose",
+  "talkback": "17.0.0.889642762",
+  "android": "17",
+  "steps": [
+    {
+      "step": 1,
+      "said": [
+        "Continue. Button",
+        "Double-tap to activate"
+      ]
+    },
+    {
+      "step": 2,
+      "said": [
+        "Email updates. Check box",
+        "Double-tap to toggle"
+      ]
+    },
+    {
+      "step": 3,
+      "said": [
+        "Not selected. Small. Radio button. 1 of 3. In list. 3 items",
+        "Double-tap to toggle"
+      ]
+    },
+    {
+      "step": 4,
+      "said": [
+        "Selected. Medium. Radio button. 2 of 3"
+      ]
+    },
+    {
+      "step": 5,
+      "said": [
+        "Not selected. Large. Radio button. 3 of 3",
+        "Double-tap to toggle"
+      ]
+    },
+    {
+      "step": 6,
+      "said": [
+        "On. Wi-Fi. Switch. Out of list",
+        "Double-tap to toggle"
+      ]
+    },
+    {
+      "step": 7,
+      "said": [
+        "Bold. Button",
+        "Double-tap to toggle"
+      ]
+    },
+    {
+      "step": 8,
+      "said": [
+        "Red. Edit box. Colour. Drop down list. read only",
+        "Double-tap and hold to long press. Actions available, use Tap with 3 fingers to view"
+      ]
+    },
+    {
+      "step": 9,
+      "said": [
+        "Read the privacy policy.",
+        "Double-tap to open link. Actions available, use Tap with 3 fingers to view"
+      ]
+    },
+    {
+      "step": 10,
+      "said": [
+        "Terms of use",
+        "Double-tap to open link. Actions available, swipe up or swipe down and double-tap to activate. "
+      ]
+    },
+    {
+      "step": 11,
+      "said": [
+        "Selected. Standard shipping. Button",
+        "Double-tap to toggle"
+      ]
+    },
+    {
+      "step": 12,
+      "said": [
+        "Selected. Express shipping. Radio button"
+      ]
+    },
+    {
+      "step": 13,
+      "said": [
+        "Pickup. Radio button",
+        "Double-tap to activate"
+      ]
+    },
+    {
+      "step": 14,
+      "said": [
+        "selected. Home. Tab. 1 of 2. In list. 2 items"
+      ]
+    },
+    {
+      "step": 15,
+      "said": [
+        "Search. Tab. 2 of 2",
+        "Double-tap to activate"
+      ]
+    },
+    {
+      "step": 16,
+      "said": [
+        "0.6. Slider. Out of list",
+        "\"Swipe up\" or \"Swipe down\" to adjust"
+      ]
+    },
+    {
+      "step": 17,
+      "said": [
+        "Brightness"
+      ]
+    },
+    {
+      "step": 18,
+      "said": [
+        "checked. Show password. 👁. Check box",
+        "Double-tap to toggle"
+      ]
+    },
+    {
+      "step": 19,
+      "said": [
+        "End of list"
+      ]
+    }
+  ],
+  "launch": [
+    "Home",
+    "Roles Compose",
+    "Roles check. Heading"
+  ]
+}

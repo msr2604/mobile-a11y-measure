@@ -1,4 +1,4 @@
-# Roles: native vs Flutter vs React Native
+# Roles: native vs Flutter vs React Native vs Compose and SwiftUI
 
 ## TalkBack
 
@@ -71,12 +71,40 @@ Some Flutter gaps could have come from how the screen was built. `FIXED=true che
 
 So those three were my mistakes. The others stay.
 
+## Jetpack Compose and SwiftUI
+
+The native apps above use the older toolkits (Android Views, UIKit). The same screen built the usual Compose and SwiftUI way: Compose BOM 2026.09.00 (Material 3), SwiftUI on iOS 27.2. Apps: [`compose-app/`](compose-app/), [`swiftui-app/`](swiftui-app/). Raw: [`compose-talkback.json`](../../results/roles/2026-12-17/compose-talkback.json), [`swiftui-voiceover.json`](../../results/roles/2026-12-17/swiftui-voiceover.json).
+
+```bash
+checks/roles/compose-app/build.sh   # then adb install and PKG=measure.roles.compose, as above
+APP=$(checks/roles/swiftui-app/build.sh) checks/roles/ios-walk.sh "iPhone 17" results/roles/<date>/swiftui-voiceover.json
+```
+
+| Item | Compose + TalkBack | SwiftUI + VoiceOver |
+|---|---|---|
+| Heading | "Roles check. Heading" | "Roles check Heading" |
+| Checkbox, unchecked (`toggleable(role = Checkbox)` / `Toggle` + checkbox style) | "Email updates. Check box" ⚠️ no state | "Email updates Switch button off" |
+| Radio, not selected (`selectable(role = RadioButton)` / segmented `Picker`) | "**Not selected**. Small. Radio button. 1 of 3" | "Small Button 1 of 3" |
+| Radio, selected | "Selected. Medium. Radio button. 2 of 3" | "selected Medium Button 2 of 3" |
+| Switch, on | "On. Wi-Fi. Switch" | "Wi-Fi Switch button on" |
+| Toggle button, off (`toggleable(role = Button)` / `.toggleStyle(.button)`) | "Bold. Button" ⚠️ no state | "Bold Switch button off" |
+| Dropdown (`ExposedDropdownMenuBox` / menu `Picker`) | "Red. Edit box. Colour. Drop down list" | "Colour, Red Button Pop up button" |
+| Link inside text (`LinkAnnotation.Url` / Markdown) | "Read the privacy policy." + link hint | "Read the privacy policy Link" |
+| Link on its own (`LinkAnnotation.Url` / `Link`) | "Terms of use" + link hint, no role word | "Terms of use Link" |
+| Button marked selected | "Selected. Standard shipping. Button" | "selected Standard shipping Button" |
+| Custom radio, selected / no state | "Selected. Express shipping. Radio button" / "Pickup. Radio button" ⚠️ | "selected Express shipping Button" / "Pickup Button" |
+| Tabs (`PrimaryTabRow` / `TabView`) | "selected. Home. Tab. 1 of 2" | "Tab Bar selected Home Tab 1 of 2" |
+| Slider (`semantics { contentDescription }`) | "0.6. Slider" then "Brightness" ⚠️ 2 stops, "0.6" not "60%" | "Brightness 60% adjustable" |
+| Password toggle, on (`IconToggleButton` / button `Toggle`) | "checked. Show password. Check box" | "Show password Switch button on" |
+
+**SwiftUI matches UIKit, or does better.** **Compose has the same Android off-state gap as Flutter and React Native:** an unchecked checkbox says no state, while an unselected radio does ("Not selected"). The slider name stays a separate stop even with `semantics(mergeDescendants = true)`.
+
 ## What stands out
 
 - **Neither framework gives "the same" result as native, and the same code differs by platform.** Flutter's link is "Link" on iOS but "Button" on Android (Flutter's Android code treats a link without a URL as a button; with a URL, TalkBack says no role). Flutter's radio says "Not selected" on iOS but no off state on Android.
-- **The "off" state on Android:** neither Flutter nor React Native speaks an unchecked checkbox or unselected radio. Native widgets add a state description ("Not checked"); the frameworks, and the hand-made native radio, set only the checked flag, and TalkBack stays silent. Flutter tracks this as [flutter/flutter#191818](https://github.com/flutter/flutter/issues/191818).
+- **The "off" state on Android:** Flutter, React Native and Compose don't speak an unchecked checkbox; Flutter and React Native also skip the unselected radio. Native widgets add a state description ("Not checked"); the frameworks, and the hand-made native radio, set only the checked flag, and TalkBack stays silent. Flutter tracks this as [flutter/flutter#191818](https://github.com/flutter/flutter/issues/191818).
 - **On iOS, both frameworks speak the off state,** which is better than hand-made native controls. React Native adds its own "checkbox" and "radio button" words.
 - **React Native is closest to native overall.** Gaps: tabs without "Tab" and a dropdown without a role on iOS; the slider says "60" instead of "60%" on Android.
 - **Flutter's custom radio (`checked` + `inMutuallyExclusiveGroup`) loses its state on iOS,** even in the fixed build.
 
-**Scope:** one emulator, one Simulator, default verbosity. Flutter debug build, React Native release build.
+**Scope:** one emulator, one Simulator, default verbosity. Flutter and Compose debug builds, React Native release build, SwiftUI built with `swiftc -O`.
