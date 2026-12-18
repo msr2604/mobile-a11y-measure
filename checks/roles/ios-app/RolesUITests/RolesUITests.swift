@@ -8,7 +8,9 @@ final class RolesUITests: XCTestCase {
     @MainActor
     func testWalk() throws {
         let voiceOver = XCUIDevice.shared.voiceOverService
-        let app = XCUIApplication()
+        // TARGET_APP (a bundle ID) walks another installed app, e.g. the Flutter build.
+        let target = ProcessInfo.processInfo.environment["TARGET_APP"] ?? ""
+        let app = target.isEmpty ? XCUIApplication() : XCUIApplication(bundleIdentifier: target)
         defer { try? voiceOver.disable() }
 
         // Open the app with VoiceOver off, then turn it on, so the first focus lands in the app.

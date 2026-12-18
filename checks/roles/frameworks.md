@@ -1,4 +1,6 @@
-# Roles: native vs Flutter (TalkBack)
+# Roles: native vs Flutter
+
+## TalkBack
 
 2026-12-17, Android 17 emulator, TalkBack 17.0, Flutter 3.50.3. Same screen, labels and order as the native app ([android.md](android.md)). Raw: [`flutter-talkback.json`](../../results/roles/2026-12-17/flutter-talkback.json). App: [`flutter-app/`](flutter-app/).
 
@@ -26,11 +28,36 @@ PKG=measure.roles.rolesflutter TALKOVER=~/Projects/mweb-talkover node checks/rol
 | Slider (`Semantics(label:)` around `Slider`) | n/a | "Brightness" then "60%. Slider" (2 stops) |
 | Password button (`IconButton(isSelected: true)`) | n/a | "selected. Show password. Button" |
 
-**What stands out**
+## VoiceOver
 
-- Flutter's own checkbox and radio widgets don't say the "off" state on Android. Native ones do.
-- Flutter's link flag is read as "Button", for a standalone link and for a link inside text. The native app says "Link".
-- Flutter splits a sentence with a link into separate stops, and reads the full stop as "Period".
-- Some gaps here may come from how the screen was built (`Semantics` wrapped around a widget), not from Flutter itself: the selected button and the two-stop slider.
+Same day, iPhone 17 Simulator, iOS 27.2, Xcode 27.3. Raw: [`flutter-voiceover.json`](../../results/roles/2026-12-17/flutter-voiceover.json). Native: [ios.md](ios.md).
 
-**Scope:** one emulator, one TalkBack version, default verbosity, Flutter debug build. iOS VoiceOver and React Native: not yet measured.
+```bash
+checks/roles/flutter-app/build.sh ios-sim
+APP=checks/roles/build/flutter-app/build/ios/iphonesimulator/Runner.app checks/roles/ios-walk.sh "iPhone 17" results/roles/<date>/flutter-voiceover.json
+```
+
+| Item | Native iOS | Flutter |
+|---|---|---|
+| Heading | "Controls Heading" | "Rolesflutter Roles check" ⚠️ no "Heading" (first focus) |
+| Checkbox, unchecked (`CheckboxListTile`) | custom: "Email updates Switch button" ⚠️ no state | "Email updates Switch button **off**" |
+| Radio (`RadioListTile`) | custom: "selected … Button" / "… Button" ⚠️ | "selected Medium Button" / "Small Button **Not selected**" |
+| Switch, on | "Wi-Fi Switch button on" | same |
+| Toggle with fixed name, off (`Semantics(toggled:)`) | n/a | "Bold **dimmed** Switch button off" ⚠️ read as disabled |
+| Link inside text | "Read the privacy policy Link" | 3 stops: "Read the" / "privacy policy Link" / "." |
+| Custom link (`Semantics(link: true)`) | "Terms of use Link" | same |
+| Button marked selected | "selected Standard shipping Button" | "Standard shipping Button" ⚠️ no state |
+| Custom radio, selected (`checked` + `inMutuallyExclusiveGroup`) | n/a | "Express shipping Button" ⚠️ no state |
+| Tabs (`TabBar`) | segmented: "selected Medium Button 2 of 3" | "selected Home Tab 1 of 2" |
+| Slider | "Brightness 60% adjustable" | "Brightness" then "60% adjustable" (2 stops) |
+| Password button, on | "selected Show password Switch button" | "selected Show password Button" |
+
+## What stands out
+
+- **Same Flutter code, different results per platform.** `Semantics(link: true)` is "Link" on iOS but "Button" on Android. Flutter's radio says "Not selected" on iOS but no off state on Android.
+- **Flutter's own widgets are often better than hand-made native ones on iOS:** its checkbox and radio say their off state.
+- **Flutter's custom radio (`checked` + `inMutuallyExclusiveGroup`) loses its state on iOS,** and a custom toggle built with `Semantics(toggled:)` is read as "dimmed" (probably because `enabled: true` wasn't set; not tested).
+- A sentence with a link becomes 3 stops on both platforms.
+- Some gaps may come from how the screen was built (`Semantics` wrapped around a widget), not from Flutter itself: the selected button and the two-stop slider.
+
+**Scope:** one emulator, one Simulator, default verbosity, Flutter debug build. React Native: not yet measured.

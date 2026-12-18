@@ -5,6 +5,8 @@
 # Usage: checks/roles/ios-walk.sh <simulator or iPhone, by name or UDID> <out.json>
 #   Real iPhone: needs Developer Mode, and TEAM=<Apple team ID> to sign the build.
 #   A free Personal Team also needs a unique BUNDLE_PREFIX (e.g. BUNDLE_PREFIX=com.yourname.).
+#   Walk another app instead (e.g. the Flutter or React Native build), Simulator only:
+#   APP=<path to .app> checks/roles/ios-walk.sh <simulator> <out.json>
 #   Re-parse a log saved by an earlier run (no build, no simulator needed):
 #   PARSE_ONLY=<log> checks/roles/ios-walk.sh - <out.json>
 set -euo pipefail
@@ -27,11 +29,18 @@ if [ -z "${PARSE_ONLY:-}" ]; then
     SIGN=(CODE_SIGNING_ALLOWED=NO)
     xcrun simctl bootstatus "$UDID" -b >/dev/null
   fi
+  TARGET=""
+  if [ -n "${APP:-}" ]; then
+    [ "$KIND" = simulator ] || die "APP= works on a Simulator only"
+    TARGET=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")
+    xcrun simctl install "$UDID" "$APP"
+  fi
   LOG="$HERE/build/ios-walk.log"
   mkdir -p "$HERE/build"
   # The log carries its own metadata, so PARSE_ONLY later reports the run, not this machine.
   printf 'VOMETA\t%s (%s)\t%s\t%s\n' "$TYPE" "$KIND" "$RUNTIME" "$(xcodebuild -version | tr '\n' ' ' | sed 's/ *$//')" > "$LOG"
-  (cd "$HERE/ios-app" && xcodebuild test -project Roles.xcodeproj -scheme Roles \
+  # xcodebuild hands TEST_RUNNER_* variables to the UI test (without the prefix).
+  (cd "$HERE/ios-app" && TEST_RUNNER_TARGET_APP="$TARGET" xcodebuild test -project Roles.xcodeproj -scheme Roles \
     -destination "id=$UDID" -derivedDataPath "$HERE/build/dd" "${SIGN[@]}") >> "$LOG" 2>&1 \
     || die "xcodebuild failed, log: $LOG"
 else
