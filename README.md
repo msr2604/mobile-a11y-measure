@@ -14,7 +14,7 @@ WCAG gives sizes in **CSS pixels** (24 × 24 tap targets, 320 px reflow). Apps u
 |---|---|---|---|
 | 📐 | 1 dp in Android Chrome? | **1 CSS px** (measured) | [units](checks/units/) |
 | 📐 | 1 point in iOS Safari? | **1 CSS px** (inferred from `devicePixelRatio` 3 on an @3x screen) | [units](checks/units/) |
-| ↔️ | Can Android show a 320 px wide view? | **Yes**: largest Display size = exactly 320 dp; landscape leaves 296 dp height | [reflow](checks/reflow/) |
+| ↔️ | Can phones show a 320 px wide view? | **Yes**: Android largest Display size = 320 dp (landscape 296 dp high); iPhone Larger Text Display Zoom = 320 CSS px in Safari (landscape 256 high) | [reflow](checks/reflow/) |
 | 🔠 | Does Android Font size reach web text? | **No** in Chrome: 16 px stays 16 px at 2.0 | [units](checks/units/) |
 | 🔠 | Does iOS Dynamic Type reach web text? | **Only the system font**: 14 → 17 → 23 → 53 px | [units](checks/units/) |
 | 🔠 | How big does sp text get? | **Non-linear**: at 2.0, 12 sp → 24 dp but 57 sp → 62 dp | [fontscale](checks/fontscale/) |
