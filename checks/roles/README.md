@@ -14,7 +14,7 @@
 | Toggle with a fixed name, on | `ToggleButton` "Bold. Switch" ⚠️ never says state | "selected Show password Switch button" |
 | Link inside text | "Read the privacy policy." + hint only ⚠️ | "Read the privacy policy Link" |
 
-Full tables and notes: **[android.md](android.md)** · **[ios.md](ios.md)**
+Flutter vs native: **[frameworks.md](frameworks.md)**. Full tables and notes: **[android.md](android.md)** · **[ios.md](ios.md)**
 
 ## Run
 

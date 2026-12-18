@@ -1,0 +1,100 @@
+// One screen of Flutter's own widgets and common Semantics workarounds, in the same
+// order and with the same labels as the native roles apps, so a TalkBack or VoiceOver
+// walk records what each one is announced as.
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+
+void main() => runApp(const MaterialApp(title: 'Roles check', home: Roles()));
+
+class Roles extends StatelessWidget {
+  const Roles({super.key});
+
+  // A tappable line of text with only the Semantics flags given.
+  Widget custom(String label, {bool? checked, bool? toggled, bool? selected, bool group = false, bool link = false}) {
+    return Semantics(
+      container: true,
+      label: label,
+      checked: checked,
+      toggled: toggled,
+      selected: selected,
+      inMutuallyExclusiveGroup: group,
+      link: link,
+      onTap: () {},
+      child: ExcludeSemantics(
+        child: Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(label, style: const TextStyle(fontSize: 18))),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        body: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              // 1. Heading
+              Semantics(header: true, child: const Text('Roles check', style: TextStyle(fontSize: 24))),
+              // 2. Plain button
+              ElevatedButton(onPressed: () {}, child: const Text('Continue')),
+              // 3. Checkbox, unchecked
+              CheckboxListTile(value: false, onChanged: (_) {}, title: const Text('Email updates')),
+              // 4. Radio group, middle option selected
+              RadioGroup<String>(
+                groupValue: 'Medium',
+                onChanged: (_) {},
+                child: const Column(children: [
+                  RadioListTile(value: 'Small', title: Text('Small')),
+                  RadioListTile(value: 'Medium', title: Text('Medium')),
+                  RadioListTile(value: 'Large', title: Text('Large')),
+                ]),
+              ),
+              // 5. Switch, on
+              SwitchListTile(value: true, onChanged: (_) {}, title: const Text('Wi-Fi')),
+              // 6. Toggle with a fixed name, off
+              custom('Bold', toggled: false),
+              // 7. Dropdown with a visible label
+              DropdownButtonFormField<String>(
+                initialValue: 'Red',
+                decoration: const InputDecoration(labelText: 'Colour'),
+                items: const [
+                  DropdownMenuItem(value: 'Red', child: Text('Red')),
+                  DropdownMenuItem(value: 'Green', child: Text('Green')),
+                  DropdownMenuItem(value: 'Blue', child: Text('Blue')),
+                ],
+                onChanged: (_) {},
+              ),
+              // 8. Link inside text
+              Text.rich(TextSpan(style: const TextStyle(fontSize: 18), children: [
+                const TextSpan(text: 'Read the '),
+                TextSpan(text: 'privacy policy', recognizer: TapGestureRecognizer()..onTap = () {}),
+                const TextSpan(text: '.'),
+              ])),
+              // 9. Custom link
+              custom('Terms of use', link: true),
+              // 10. Button marked selected
+              Semantics(selected: true, child: ElevatedButton(onPressed: () {}, child: const Text('Standard shipping'))),
+              // 11. Custom radio, selected
+              custom('Express shipping', checked: true, group: true),
+              // 12. Custom radio, not selected
+              custom('Pickup', checked: false, group: true),
+              // 13. Tabs, first selected
+              const TabBar(tabs: [Tab(text: 'Home'), Tab(text: 'Search')]),
+              // 14. Slider at 60%
+              Semantics(label: 'Brightness', child: Slider(value: 0.6, onChanged: (_) {})),
+              // 15. Password visibility button, on
+              Row(children: [
+                IconButton(isSelected: true, onPressed: () {}, tooltip: 'Show password',
+                    icon: const Icon(Icons.visibility_off), selectedIcon: const Icon(Icons.visibility)),
+              ]),
+              // 16. End marker
+              const Text('End of list', style: TextStyle(fontSize: 18)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
