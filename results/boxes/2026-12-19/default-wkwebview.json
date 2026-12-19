@@ -1,0 +1,25 @@
+{
+  "boxes" : [
+    {
+      "css" : 24,
+      "height" : 24,
+      "width" : 24
+    },
+    {
+      "css" : 44,
+      "height" : 44,
+      "width" : 44
+    },
+    {
+      "css" : 48,
+      "height" : 48,
+      "width" : 48
+    }
+  ],
+  "date" : "2026-12-19T07:29:27.018Z",
+  "devicePixelRatio" : 3,
+  "innerWidth" : 358,
+  "label" : "wkwebview",
+  "screenWidth" : 390,
+  "userAgent" : "Mozilla\/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit\/605.1.15 (KHTML, like Gecko) Mobile\/15E148"
+}

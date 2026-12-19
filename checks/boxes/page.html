@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>boxes</title>
+<style>
+  /* Same sizes and colours as the native boxes in ios-app, so the screenshot can tell them apart. */
+  body { margin: 0; padding: 16px; font: 12px sans-serif; background: #fff; }
+  .row { display: flex; align-items: flex-start; gap: 16px; }
+  .b { flex: none; }
+  #b24 { width: 24px; height: 24px; background: #e00000; }
+  #b44 { width: 44px; height: 44px; background: #0050e0; }
+  #b48 { width: 48px; height: 48px; background: #00a000; }
+  p { margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<p>Web (CSS px): 24, 44, 48</p>
+<div class="row"><div class="b" id="b24"></div><div class="b" id="b44"></div><div class="b" id="b48"></div></div>
+<script>
+window.addEventListener('load', () => setTimeout(() => {
+  const q = new URLSearchParams(location.search);
+  const r = {
+    label: q.get('label') || 'web',
+    userAgent: navigator.userAgent,
+    devicePixelRatio: window.devicePixelRatio,
+    innerWidth: window.innerWidth,
+    screenWidth: screen.width,
+    boxes: [24, 44, 48].map((css) => {
+      const b = document.getElementById('b' + css).getBoundingClientRect();
+      return { css, width: b.width, height: b.height };
+    }),
+    date: new Date().toISOString(),
+  };
+  // Inside the test app a native handler takes the report; in Safari it goes to tools/serve.py.
+  const h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.report;
+  if (h) h.postMessage(JSON.stringify(r));
+  else fetch('/report', { method: 'POST', body: JSON.stringify(r) });
+}, 300));
+</script>
+</body>
+</html>
