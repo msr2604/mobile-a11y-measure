@@ -15,7 +15,7 @@ It is for people who build, test or write guidance for accessible mobile apps.
 | | Question | Short answer | Check |
 |---|---|---|---|
 | 📐 | How big is 1 dp or 1 pt on the web? | **1 CSS px**, in Android Chrome and iOS Safari | [units](checks/units/) |
-| 🟥 | Is a 44 pt box as big as a 44 CSS px box on a real iPhone? | **Yes, to the pixel**: 132 px, 7.3 mm on an iPhone 16e | [boxes](checks/boxes/) |
+| 🟥 | Is a 44 pt box as big as a 44 CSS px box on a real iPhone? | **Yes, to the pixel**, with or without Display Zoom (7.3 or 8.9 mm on an iPhone 16e) | [boxes](checks/boxes/) |
 | ↔️ | Can a phone screen be only 320 px wide? | **Yes**, at the largest Display size (Android) or Display Zoom (iPhone) | [reflow](checks/reflow/) |
 | 🔠 | Does the system text size change web text? | iOS: **only text in the system font**. Android Chrome: **no** | [units](checks/units/) |
 | 🔠 | Does Android's 200% font size double all text? | **No.** 12 sp doubles to 24 dp, but 57 sp only reaches 62 dp | [fontscale](checks/fontscale/) |

@@ -1,0 +1,32 @@
+{
+  "boundsPt" : [
+    320,
+    693
+  ],
+  "boxes" : [
+    {
+      "height" : 24,
+      "pt" : 24,
+      "width" : 24
+    },
+    {
+      "height" : 44,
+      "pt" : 44,
+      "width" : 44
+    },
+    {
+      "height" : 48,
+      "pt" : 48,
+      "width" : 48
+    }
+  ],
+  "date" : "2026-12-19T07:37:11Z",
+  "displayScale" : 3,
+  "label" : "native",
+  "nativeBoundsPx" : [
+    1170,
+    2532
+  ],
+  "nativeScale" : 3.65625,
+  "scale" : 3
+}
