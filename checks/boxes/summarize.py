@@ -14,8 +14,8 @@ import sys
 import zlib
 from pathlib import Path
 
-# Pixels per inch, from each phone's Apple tech specs page.
-PPI = {"iPhone-16e": 460}
+# Pixels per inch of the panel, from each phone's published tech specs (Apple, Google).
+PPI = {"iPhone-16e": 460, "Pixel-10-Pro-XL": 486}
 COLORS = ("red", "blue", "green")   # the 24, 44 and 48 boxes, in both the app and page.html
 SIZES = (24, 44, 48)
 
@@ -121,39 +121,48 @@ def rows(found: list[dict]) -> list[list[dict]]:
 
 
 def main(run: Path) -> None:
-    lines = ["# Boxes", "", "Same box drawn natively (pt) and on a web page (CSS px), on one phone.",
+    lines = ["# Boxes", "", "Same box drawn natively (pt or dp) and on a web page (CSS px), on one phone.",
              "Pixels are counted in the phone's own screenshot; mm = pixels x stretch / PPI x 25.4.", ""]
     for dev_file in sorted(run.glob("*-device.json")):
         setting = dev_file.name[: -len("-device.json")]
         dev = json.loads(dev_file.read_text())
         load = lambda name: json.loads((run / f"{setting}-{name}.json").read_text())
-        native, wk, safari = load("native"), load("wkwebview"), load("safari")
+        ios = "runtime" in dev
+        web_view, browser = ("wkwebview", "safari") if ios else ("webview", "chrome")
+        unit = "pt" if ios else "dp"
+        native, view, page = load("native"), load(web_view), load(browser)
         app_w, app_found = boxes(run / f"{setting}-app.png")
-        safari_w, safari_found = boxes(run / f"{setting}-safari.png")
-        app_rows, safari_rows = rows(app_found), rows(safari_found)
-        if len(app_rows) != 2 or len(safari_rows) != 1:
-            sys.exit(f"{setting}: expected 2 rows in the app and 1 in Safari")
+        page_w, page_found = boxes(run / f"{setting}-{browser}.png")
+        app_rows, page_rows = rows(app_found), rows(page_found)
+        if len(app_rows) != 2 or len(page_rows) != 1:
+            sys.exit(f"{setting}: expected 2 rows in the app and 1 in the browser")
+        if app_w != page_w:
+            sys.exit(f"{setting}: app and browser screenshots differ in width")
         ppi = PPI[dev["model"]]
-        # With Display Zoom the phone draws a smaller frame (the screenshot) and stretches it to the
-        # panel, so one screenshot pixel covers panel/screenshot panel pixels.
-        panel = native["nativeBoundsPx"][0]
-        if app_w != safari_w:
-            sys.exit(f"{setting}: app and Safari screenshots differ in width")
+        # The phone may draw a smaller frame (the screenshot) and stretch it to the panel
+        # (iPhone Display Zoom, Pixel's "High" resolution), so one screenshot pixel covers
+        # panel/screenshot panel pixels.
+        panel = native["nativeBoundsPx"][0] if ios else dev["panelPx"]
         stretch = panel / app_w
         mm = lambda p: f"{p * stretch / ppi * 25.4:.2f}"
-        lines += [f"## {dev['model']}, {dev['runtime']}, setting: {setting}", "",
-                  f"Screen {native['boundsPt'][0]:g} x {native['boundsPt'][1]:g} pt, scale "
-                  f"{native['scale']:g} (native {native['nativeScale']:g}); page "
-                  f"{safari['innerWidth']} CSS px wide, devicePixelRatio {safari['devicePixelRatio']:g}; "
-                  f"{ppi} PPI. Screenshot {app_w} px wide, panel {panel:g} px, so 1 screenshot px = "
-                  f"{stretch:g} panel px.", "",
-                  "| Size | Native pt: px (mm) | WKWebView CSS px: px (mm) | Safari CSS px: px (mm) |",
+        if ios:
+            screen = (f"Screen {native['boundsPt'][0]:g} x {native['boundsPt'][1]:g} pt, scale "
+                      f"{native['scale']:g} (native {native['nativeScale']:g})")
+            title = f"{dev['model']}, {dev['runtime']}"
+        else:
+            screen = f"Screen {native['widthDp']:.1f} dp wide, density {native['density']:g}"
+            title = f"{dev['model']}, Android SDK {dev['sdk']}, Chrome {dev['chrome']}"
+        lines += [f"## {title}, setting: {setting}", "",
+                  f"{screen}; page {page['innerWidth']} CSS px wide, devicePixelRatio "
+                  f"{page['devicePixelRatio']:g}; {ppi} PPI. Screenshot {app_w} px wide, panel {panel:g} px, "
+                  f"so 1 screenshot px = {stretch:g} panel px.", "",
+                  f"| Size | Native {unit}: px (mm) | {'WKWebView' if ios else 'WebView'} CSS px: px (mm) "
+                  f"| {browser.title()} CSS px: px (mm) |",
                   "|---|---|---|---|"]
         for i, size in enumerate(SIZES):
-            assert native["boxes"][i]["pt"] == size and wk["boxes"][i]["css"] == size
-            cells = []
-            for b in (app_rows[0][i], app_rows[1][i], safari_rows[0][i]):
-                cells.append(f"{b['w']} x {b['h']} ({mm(b['w'])} mm)")
+            assert native["boxes"][i][unit] == size and view["boxes"][i]["css"] == size
+            cells = [f"{b['w']} x {b['h']} ({mm(b['w'])} mm)"
+                     for b in (app_rows[0][i], app_rows[1][i], page_rows[0][i])]
             lines.append(f"| {size} | " + " | ".join(cells) + " |")
         lines.append("")
     (run / "boxes.md").write_text("\n".join(lines))

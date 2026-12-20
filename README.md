@@ -15,7 +15,7 @@ It is for people who build, test or write guidance for accessible mobile apps.
 | | Question | Short answer | Check |
 |---|---|---|---|
 | 📐 | How big is 1 dp or 1 pt on the web? | **1 CSS px**, in Android Chrome and iOS Safari | [units](checks/units/) |
-| 🟥 | Is a 44 pt box as big as a 44 CSS px box on a real iPhone? | **Yes, to the pixel**, with or without Display Zoom (7.3 or 8.9 mm on an iPhone 16e) | [boxes](checks/boxes/) |
+| 🟥 | On a real phone, is a 44 pt or 44 dp box as big as a 44 CSS px box? | **Yes**, on an iPhone 16e and a Pixel 10 Pro XL. But 44 is 7.0 to 8.9 mm, depending on phone and zoom | [boxes](checks/boxes/) |
 | ↔️ | Can a phone screen be only 320 px wide? | **Yes**, at the largest Display size (Android) or Display Zoom (iPhone) | [reflow](checks/reflow/) |
 | 🔠 | Does the system text size change web text? | iOS: **only text in the system font**. Android Chrome: **no** | [units](checks/units/) |
 | 🔠 | Does Android's 200% font size double all text? | **No.** 12 sp doubles to 24 dp, but 57 sp only reaches 62 dp | [fontscale](checks/fontscale/) |
@@ -23,7 +23,7 @@ It is for people who build, test or write guidance for accessible mobile apps.
 | 🗣️ | Do Compose, Flutter and React Native sound like native? | **No.** On Android, none of the three says "not checked" for an empty checkbox | [roles](checks/roles/) |
 
 > [!NOTE]
-> **Tested on:** an Android 17 emulator (Chrome 145, TalkBack 17.0), an iPhone 17 Simulator (iOS 27.2), and for a few checks a real iPhone 16e. Each setting was run once. Other devices and versions can differ, and nothing here says whether an app passes WCAG.
+> **Tested on:** an Android 17 emulator (Chrome 145, TalkBack 17.0), an iPhone 17 Simulator (iOS 27.2), and for a few checks a real iPhone 16e and Pixel 10 Pro XL. Each setting was run once. Other devices and versions can differ, and nothing here says whether an app passes WCAG.
 
 ## 🚀 Try it
 
@@ -49,7 +49,7 @@ Every check runs the same way: `checks/<check>/<platform>.sh <new-results-folder
 | Charts and tables from saved results | Python 3.9+ |
 | Android checks (units, fontscale, reflow) | macOS or Linux, a JDK, the Android SDK (platform 36 and build-tools), a running emulator |
 | iOS checks (units, contrast) | macOS, Xcode, a booted Simulator |
-| Boxes on a real iPhone ([boxes](checks/boxes/)) | macOS, Xcode, a paired iPhone on the same Wi-Fi, an Apple team to sign the app |
+| Boxes on a real phone ([boxes](checks/boxes/)) | iPhone: macOS, Xcode, a paired iPhone on the same Wi-Fi, an Apple team. Android: a phone with USB debugging, plus the Android tools above |
 | Screen-reader walks ([roles](checks/roles/)) | Android: Node 20+ and [mweb-talkover](https://github.com/msr2604/mweb-talkover). iOS: Xcode 27+ |
 | The Flutter and React Native test apps | Flutter; Node and CocoaPods. Compose brings its own Gradle and needs SDK platform 37 |
 

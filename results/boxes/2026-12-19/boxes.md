@@ -1,6 +1,6 @@
 # Boxes
 
-Same box drawn natively (pt) and on a web page (CSS px), on one phone.
+Same box drawn natively (pt or dp) and on a web page (CSS px), on one phone.
 Pixels are counted in the phone's own screenshot; mm = pixels x stretch / PPI x 25.4.
 
 ## iPhone-16e, iOS-27-2-1, setting: default
