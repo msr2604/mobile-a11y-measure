@@ -1,0 +1,4 @@
+click Email updates: true
+event TYPE_VIEW_CLICKED changes=0 class=android.view.ViewGroup checked=false text=[]
+click Email updates: true
+event TYPE_VIEW_CLICKED changes=0 class=android.view.ViewGroup checked=false text=[]

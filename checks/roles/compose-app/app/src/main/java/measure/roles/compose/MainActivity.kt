@@ -74,7 +74,8 @@ fun Screen() {
         // 2. Button
         Button(onClick = {}) { Text("Continue") }
         // 3. Checkbox row, unchecked
-        Row("Email updates", Modifier.toggleable(false, role = Role.Checkbox) {}) { Checkbox(false, null) }
+        var email by remember { mutableStateOf(false) }
+        Row("Email updates", Modifier.toggleable(email, role = Role.Checkbox) { email = it }) { Checkbox(email, null) }
         // 4. Radio group, Medium selected
         Column(Modifier.selectableGroup()) {
             for (size in listOf("Small", "Medium", "Large")) {

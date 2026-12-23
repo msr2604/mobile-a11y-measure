@@ -1,0 +1,23 @@
+{
+  "app": "flutter",
+  "control": "Email updates",
+  "talkback": "17.0.0.889642762",
+  "arrive": [
+    "Email updates. Check box",
+    "Double-tap to toggle"
+  ],
+  "doubleTap1": [
+    "checked"
+  ],
+  "backAfter1": [
+    "checked. Email updates. Check box",
+    "Double-tap to toggle"
+  ],
+  "doubleTap2": [
+    "not checked"
+  ],
+  "backAfter2": [
+    "Email updates. Check box",
+    "Double-tap to toggle"
+  ]
+}

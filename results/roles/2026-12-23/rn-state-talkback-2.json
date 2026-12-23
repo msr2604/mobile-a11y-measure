@@ -1,0 +1,19 @@
+{
+  "app": "rn",
+  "control": "Email updates",
+  "talkback": "17.0.0.889642762",
+  "arrive": [
+    "Email updates. Check box",
+    "Double-tap to toggle"
+  ],
+  "doubleTap1": [],
+  "backAfter1": [
+    "checked. Email updates. Check box",
+    "Double-tap to toggle"
+  ],
+  "doubleTap2": [],
+  "backAfter2": [
+    "Email updates. Check box",
+    "Double-tap to toggle"
+  ]
+}

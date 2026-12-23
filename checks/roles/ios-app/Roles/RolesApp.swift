@@ -64,6 +64,11 @@ final class RolesViewController: UIViewController {
         return b
     }
 
+    @objc private func tick(_ tap: UITapGestureRecognizer) {
+        guard let box = tap.view as? UILabel else { return }
+        box.text = box.text == "☐ Email updates" ? "☑ Email updates" : "☐ Email updates"
+    }
+
     private func build() {
         // The same 16 items, labels and order as the other roles apps. UIKit has no checkbox or
         // radio button, so those use the usual custom workaround. Extra iOS-only cases come last.
@@ -80,7 +85,12 @@ final class RolesViewController: UIViewController {
         stack.addArrangedSubview(button)
 
         // 3. Checkbox, unchecked: custom, toggle-button trait (no checkbox in UIKit)
-        stack.addArrangedSubview(custom("Email updates", traits: [.toggleButton]))
+        // Ticking it changes only what is drawn, which is the mistake being tested.
+        let email = custom("Email updates", traits: [.toggleButton])
+        email.accessibilityLabel = "Email updates"
+        email.text = "☐ Email updates"
+        email.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tick)))
+        stack.addArrangedSubview(email)
 
         // 4. Single choice: segmented control, Medium selected (no radio button in UIKit)
         let size = UISegmentedControl(items: ["Small", "Medium", "Large"])

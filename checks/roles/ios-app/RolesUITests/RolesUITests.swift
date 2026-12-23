@@ -39,6 +39,44 @@ final class RolesUITests: XCTestCase {
         }
     }
 
+    /// Prints what the checkbox, link and slider expose, ticks the checkbox twice, and reads it with
+    /// VoiceOver after each tick. The tap is made with VoiceOver off (its automation can't double-tap).
+    @MainActor
+    func testState() throws {
+        let voiceOver = XCUIDevice.shared.voiceOverService
+        let target = ProcessInfo.processInfo.environment["TARGET_APP"] ?? ""
+        let app = target.isEmpty ? XCUIApplication() : XCUIApplication(bundleIdentifier: target)
+        defer { try? voiceOver.disable() }
+        if voiceOver.isEnabled { try voiceOver.disable() }
+        app.launch()
+        sleep(2)
+        func find(_ name: String) -> XCUIElement {
+            app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+        }
+        func expose(_ when: String, _ name: String) {
+            let e = find(name)
+            guard e.exists else { return emit("expose \(when)", "\(name): not found") }
+            emit("expose \(when)", "label=\(e.label) type=\(e.elementType.rawValue) value=\(e.value.map { "\($0)" } ?? "nil") selected=\(e.isSelected)")
+        }
+        for name in ["Email updates", "Terms of use", "Brightness"] { expose("start", name) }
+        for tick in 1...2 {
+            find("Email updates").tap()
+            sleep(1)
+            expose("tick\(tick)", "Email updates")
+            // SHOTS=<folder> saves a screenshot, as proof that the tick is visible.
+            if let shots = ProcessInfo.processInfo.environment["SHOTS"] {
+                try app.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "\(shots)/tick\(tick).png"))
+            }
+            try voiceOver.enable()
+            sleep(3)
+            var said = try voiceOver.currentSpeech().utterance
+            for _ in 1...8 where !said.contains("Email updates") { said = try voiceOver.moveForward().utterance }
+            emit("speech tick\(tick)", said)
+            try voiceOver.disable()
+            sleep(1)
+        }
+    }
+
     private func emit(_ step: String, _ speech: String) {
         print("VOROLE\t\(step)\t\(speech.replacingOccurrences(of: "\n", with: " "))")
     }

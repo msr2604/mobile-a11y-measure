@@ -25,7 +25,7 @@ sequenceDiagram
 
 ```bash
 checks/<check>/<platform>.sh <run-folder>          # units, fontscale, reflow, contrast
-checks/roles/<platform>.sh <run-folder> <app>      # roles: one app per run
+checks/roles/<platform>.sh <run-folder> <app>      # roles: one app per run; add "state" to tick the checkbox
 ```
 
 - `<run-folder>` is where results go. Use a new dated folder, like `results/units/2026-12-18`.
@@ -63,7 +63,7 @@ checks/roles/<platform>.sh <run-folder> <app>      # roles: one app per run
 |---|---|---|---|
 | 🌐 Web page | units, contrast | `page.html` in Chrome or Safari reports to `tools/serve.py` | `web-reports.jsonl` |
 | 🤖 Small Android app | fontscale, reflow | the app logs one JSON line to logcat | `android-*.jsonl` |
-| 🗣️ Screen reader | roles | TalkBack through [mweb-talkover](https://github.com/msr2604/mweb-talkover); VoiceOver through an Xcode UI test | `<app>-talkback.json`, `<app>-voiceover.json` |
+| 🗣️ Screen reader | roles | TalkBack through [mweb-talkover](https://github.com/msr2604/mweb-talkover); VoiceOver through an Xcode UI test | `<app>-talkback.json`, `<app>-voiceover.json`; with `state`, also what the app exposes (`<app>-nodes-*.jsonl`, `<app>-events.txt`) |
 
 ## Add a check
 

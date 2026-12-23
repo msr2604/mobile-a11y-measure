@@ -8,6 +8,9 @@ import 'package:flutter/material.dart';
 // treats a link with and without a URL differently, so both are walked.
 const linkUrl = bool.fromEnvironment('LINK_URL');
 
+// The checkbox can be ticked, so a state change can be tested.
+final email = ValueNotifier(false);
+
 void main() => runApp(const MaterialApp(title: 'Roles check', home: Roles()));
 
 class Roles extends StatelessWidget {
@@ -49,7 +52,8 @@ class Roles extends StatelessWidget {
                 // 2. Plain button
                 ElevatedButton(onPressed: () {}, child: const Text('Continue')),
                 // 3. Checkbox, unchecked
-                CheckboxListTile(value: false, onChanged: (_) {}, title: const Text('Email updates')),
+                StatefulBuilder(builder: (_, setState) =>
+                    CheckboxListTile(value: email.value, onChanged: (v) => setState(() => email.value = v!), title: const Text('Email updates'))),
                 // 4. Radio group, middle option selected
                 RadioGroup<String>(
                   groupValue: 'Medium',

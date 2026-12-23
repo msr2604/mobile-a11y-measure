@@ -1,0 +1,7 @@
+VOROLE	expose start	label=Email updates type=1 value=checkbox, unchecked selected=false
+VOROLE	expose start	label=Terms of use type=42 value= selected=false
+VOROLE	expose start	label=Brightness type=1 value=60% selected=false
+VOROLE	expose tick1	label=Email updates type=1 value=checkbox, checked selected=false
+VOROLE	speech tick1	Email updates checkbox, checked
+VOROLE	expose tick2	label=Email updates type=1 value=checkbox, unchecked selected=false
+VOROLE	speech tick2	Email updates checkbox, unchecked

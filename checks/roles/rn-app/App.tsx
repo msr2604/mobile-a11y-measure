@@ -1,20 +1,21 @@
 // One screen of React Native core components and accessibilityRole/State workarounds,
 // in the same order and with the same labels as the native roles apps, so a TalkBack or
 // VoiceOver walk records what each one is announced as.
-import React from 'react';
+import React, { useState } from 'react';
 import { Button, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import type { AccessibilityRole, AccessibilityState } from 'react-native';
 
 // A tappable line of text with only the role and state given.
-function Item({ label, role, state }: { label: string; role: AccessibilityRole; state?: AccessibilityState }) {
+function Item({ label, role, state, onPress = () => {} }: { label: string; role: AccessibilityRole; state?: AccessibilityState; onPress?: () => void }) {
   return (
-    <Pressable accessibilityRole={role} accessibilityState={state} onPress={() => {}} style={styles.row}>
+    <Pressable accessibilityRole={role} accessibilityState={state} onPress={onPress} style={styles.row}>
       <Text style={styles.text}>{label}</Text>
     </Pressable>
   );
 }
 
 export default function App() {
+  const [email, setEmail] = useState(false);
   return (
     <ScrollView contentContainerStyle={styles.page}>
       {/* 1. Heading */}
@@ -22,7 +23,7 @@ export default function App() {
       {/* 2. Plain button (core Button) */}
       <Button title="Continue" onPress={() => {}} />
       {/* 3. Checkbox, unchecked (no core checkbox) */}
-      <Item label="Email updates" role="checkbox" state={{ checked: false }} />
+      <Item label="Email updates" role="checkbox" state={{ checked: email }} onPress={() => setEmail(!email)} />
       {/* 4. Radio group, middle option selected */}
       <View accessibilityRole="radiogroup">
         {['Small', 'Medium', 'Large'].map((s) => (
