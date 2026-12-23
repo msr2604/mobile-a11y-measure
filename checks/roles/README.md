@@ -27,13 +27,13 @@ One screen of 16 common controls was built six times: **Android Views, Jetpack C
 **Ticking the checkbox** ([full table](../../results/roles/2026-12-23/state.md)): what each app exposes, and what is said when the state changes.
 
 - ⚠️ The custom UIKit checkbox ticks on screen but exposes no state, so VoiceOver says the same thing before and after.
-- ⚠️ React Native on Android exposes the right state, but its event log shows no change event, only a click. TalkBack said nothing when the box was ticked or unticked.
+- ⚠️ React Native on Android exposes the right state, but TalkBack said nothing when the box was ticked or unticked. Whether the app or TalkBack is the cause isn't settled.
 - Compose and Flutter on Android expose "not checked", and TalkBack says it when you untick the box, but not when you move to an unticked box.
 - Android Views, and SwiftUI, Flutter and React Native on iOS, expose and speak both states.
 
 What each control is made of, and everything that stands out: **[frameworks.md](frameworks.md)**.
 
-Test steps for name, role and state, with these results as pass and fail examples: **[three draft tests](../../docs/name-role-state-tests.md)**.
+Test steps for name, role and state, with these results as examples: **[three draft tests](../../docs/name-role-state-tests.md)**.
 
 ## Run it
 
