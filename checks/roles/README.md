@@ -33,6 +33,8 @@ One screen of 16 common controls was built six times: **Android Views, Jetpack C
 
 What each control is made of, and everything that stands out: **[frameworks.md](frameworks.md)**.
 
+Test steps for name, role and state, with these results as pass and fail examples: **[three draft tests](../../docs/name-role-state-tests.md)**.
+
 ## Run it
 
 ```bash

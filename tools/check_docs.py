@@ -3,7 +3,7 @@
 Usage: python3 tools/check_docs.py
 
 Fails if a link or <img> points at a file that doesn't exist, or if screen-reader speech
-quoted in a doc (anything in “curly quotes”) isn't in the newest roles results word for word.
+quoted in a doc (anything in “curly quotes”) isn't in the roles results word for word.
 """
 from __future__ import annotations
 
@@ -23,13 +23,15 @@ def docs() -> list[Path]:
 
 
 def heard() -> str:
-    """Everything the screen readers said in the newest roles run, as one text."""
+    """Everything the screen readers said in the newest roles walk, as one text."""
     run = sorted(p for p in (ROOT / "results/roles").iterdir() if (p / "talkback.md").exists())[-1]
     said = []
     for f in run.glob("*.json"):
         walk = json.loads(f.read_text())
         for stop in [walk["launch"], walk["top"]] + [s["said"] for s in walk["steps"]]:
             said += stop
+    # ... and in the runs that tick the checkbox (checks/roles/<platform>.sh <run-folder> <app> state).
+    said += [f.read_text() for f in sorted((ROOT / "results/roles").glob("*/*-state-*"))]
     return "\n".join(said).replace("\n", " ")
 
 
