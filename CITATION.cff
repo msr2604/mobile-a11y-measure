@@ -9,15 +9,17 @@ abstract: >-
   Display size and iPhone Display Zoom (reflow); WCAG contrast of iOS system colors; and what
   TalkBack and VoiceOver say for the same 16 controls built with Android Views, Jetpack Compose,
   UIKit, SwiftUI, Flutter and React Native. Raw logs, screenshots and summaries are included for
-  each run. Results are logical units from one Android emulator, iOS Simulators and one real
-  iPhone 16e, not physical sizes.
+  each run. A separate check draws the same boxes in pt or dp and in CSS px on a real iPhone 16e
+  and a real Pixel 10 Pro XL, and works out their size in mm from each phone's published pixel
+  density. All other results are logical units from one Android emulator, iOS Simulators and one
+  real iPhone 16e.
 type: software
 authors:
   - given-names: Mayuresh
     family-names: Raut
     affiliation: Independent Researcher
     orcid: "https://orcid.org/0009-0009-4209-4029"
-version: 0.4.1
+version: 0.4.2
 doi: 10.5281/zenodo.24919426
 date-released: "2026-12-18"
 license:
