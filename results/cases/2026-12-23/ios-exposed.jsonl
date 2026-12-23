@@ -1,0 +1,135 @@
+{"hint":null,"id":"case1","isElement":true,"label":"Delete","traits":["button"],"value":null,"when":"start"}
+{"hint":null,"id":"case2","isElement":true,"label":null,"traits":["button"],"value":null,"when":"start"}
+{"hint":"Deletes the message","id":"case3","isElement":true,"label":null,"traits":["button"],"value":null,"when":"start"}
+{"hint":null,"id":"case4","isElement":true,"label":"Mute","traits":["button"],"value":null,"when":"start"}
+{"hint":null,"id":"case5","isElement":true,"label":"Sign out","traits":["staticText"],"value":null,"when":"start"}
+{"hint":null,"id":"case6","isElement":true,"label":"Sign out, button","traits":["staticText"],"value":null,"when":"start"}
+{"hint":null,"id":"case7","isElement":true,"label":"Email updates","traits":["button","toggleButton"],"value":"0","when":"start"}
+{"hint":null,"id":"case8","isElement":true,"label":"Email updates","traits":["toggleButton"],"value":null,"when":"start"}
+{"hint":null,"id":"case9","isElement":true,"label":"Email updates, not checked","traits":["toggleButton"],"value":null,"when":"start"}
+{"hint":null,"id":"case10","isElement":true,"label":"Email updates","traits":["toggleButton"],"value":"0","when":"start"}
+{"hint":null,"id":"case11","isElement":true,"label":"Email updates","traits":["toggleButton"],"value":"0","when":"start"}
+{"hint":null,"id":"case12","isElement":true,"label":"Email updates","traits":["toggleButton"],"value":"0","when":"start"}
+{"hint":null,"id":"case13","isElement":true,"label":"Brightness","traits":["adjustable"],"value":"60%","when":"start"}
+{"hint":null,"id":"case14","isElement":true,"label":"Brightness","traits":["adjustable"],"value":null,"when":"start"}
+{"hint":null,"id":"case15","isElement":true,"label":"Brightness","traits":["adjustable"],"value":"60%","when":"start"}
+{"hint":null,"id":"case1","isElement":true,"label":"Delete","traits":["button"],"value":null,"when":"increase"}
+{"hint":null,"id":"case2","isElement":true,"label":null,"traits":["button"],"value":null,"when":"increase"}
+{"hint":"Deletes the message","id":"case3","isElement":true,"label":null,"traits":["button"],"value":null,"when":"increase"}
+{"hint":null,"id":"case4","isElement":true,"label":"Mute","traits":["button"],"value":null,"when":"increase"}
+{"hint":null,"id":"case5","isElement":true,"label":"Sign out","traits":["staticText"],"value":null,"when":"increase"}
+{"hint":null,"id":"case6","isElement":true,"label":"Sign out, button","traits":["staticText"],"value":null,"when":"increase"}
+{"hint":null,"id":"case7","isElement":true,"label":"Email updates","traits":["button","toggleButton"],"value":"0","when":"increase"}
+{"hint":null,"id":"case8","isElement":true,"label":"Email updates","traits":["toggleButton"],"value":null,"when":"increase"}
+{"hint":null,"id":"case9","isElement":true,"label":"Email updates, not checked","traits":["toggleButton"],"value":null,"when":"increase"}
+{"hint":null,"id":"case10","isElement":true,"label":"Email updates","traits":["toggleButton"],"value":"0","when":"increase"}
+{"hint":null,"id":"case11","isElement":true,"label":"Email updates","traits":["toggleButton"],"value":"0","when":"increase"}
+{"hint":null,"id":"case12","isElement":true,"label":"Email updates","traits":["toggleButton"],"value":"0","when":"increase"}
+{"hint":null,"id":"case13","isElement":true,"label":"Brightness","traits":["adjustable"],"value":"70%","when":"increase"}
+{"hint":null,"id":"case14","isElement":true,"label":"Brightness","traits":["adjustable"],"value":null,"when":"increase"}
+{"hint":null,"id":"case15","isElement":true,"label":"Brightness","traits":["adjustable"],"value":"60%","when":"increase"}
+{"hint":null,"id":"case1","isElement":true,"label":"Delete","traits":["button"],"value":null,"when":"start"}
+{"hint":null,"id":"case2","isElement":true,"label":null,"traits":["button"],"value":null,"when":"start"}
+{"hint":"Deletes the message","id":"case3","isElement":true,"label":null,"traits":["button"],"value":null,"when":"start"}
+{"hint":null,"id":"case4","isElement":true,"label":"Mute","traits":["button"],"value":null,"when":"start"}
+{"hint":null,"id":"case5","isElement":true,"label":"Sign out","traits":["staticText"],"value":null,"when":"start"}
+{"hint":null,"id":"case6","isElement":true,"label":"Sign out, button","traits":["staticText"],"value":null,"when":"start"}
+{"hint":null,"id":"case7","isElement":true,"label":"Email updates","traits":["button","toggleButton"],"value":"0","when":"start"}
+{"hint":null,"id":"case8","isElement":true,"label":"Email updates","traits":["toggleButton"],"value":null,"when":"start"}
+{"hint":null,"id":"case9","isElement":true,"label":"Email updates, not checked","traits":["toggleButton"],"value":null,"when":"start"}
+{"hint":null,"id":"case10","isElement":true,"label":"Email updates","traits":["toggleButton"],"value":"0","when":"start"}
+{"hint":null,"id":"case11","isElement":true,"label":"Email updates","traits":["toggleButton"],"value":"0","when":"start"}
+{"hint":null,"id":"case12","isElement":true,"label":"Email updates","traits":["toggleButton"],"value":"0","when":"start"}
+{"hint":null,"id":"case13","isElement":true,"label":"Brightness","traits":["adjustable"],"value":"60%","when":"start"}
+{"hint":null,"id":"case14","isElement":true,"label":"Brightness","traits":["adjustable"],"value":null,"when":"start"}
+{"hint":null,"id":"case15","isElement":true,"label":"Brightness","traits":["adjustable"],"value":"60%","when":"start"}
+{"hint":null,"id":"case1","isElement":true,"label":"Delete","traits":["button"],"value":null,"when":"tap"}
+{"hint":null,"id":"case2","isElement":true,"label":null,"traits":["button"],"value":null,"when":"tap"}
+{"hint":"Deletes the message","id":"case3","isElement":true,"label":null,"traits":["button"],"value":null,"when":"tap"}
+{"hint":null,"id":"case4","isElement":true,"label":"Mute","traits":["button"],"value":null,"when":"tap"}
+{"hint":null,"id":"case5","isElement":true,"label":"Sign out","traits":["staticText"],"value":null,"when":"tap"}
+{"hint":null,"id":"case6","isElement":true,"label":"Sign out, button","traits":["staticText"],"value":null,"when":"tap"}
+{"hint":null,"id":"case7","isElement":true,"label":"Email updates","traits":["button","toggleButton"],"value":"0","when":"tap"}
+{"hint":null,"id":"case8","isElement":true,"label":"Email updates","traits":["toggleButton"],"value":null,"when":"tap"}
+{"hint":null,"id":"case9","isElement":true,"label":"Email updates, not checked","traits":["toggleButton"],"value":null,"when":"tap"}
+{"hint":null,"id":"case10","isElement":true,"label":"Email updates","traits":["toggleButton"],"value":"0","when":"tap"}
+{"hint":null,"id":"case11","isElement":true,"label":"Email updates","traits":["toggleButton"],"value":"0","when":"tap"}
+{"hint":null,"id":"case12","isElement":true,"label":"Email updates","traits":["toggleButton"],"value":"0","when":"tap"}
+{"hint":null,"id":"case13","isElement":true,"label":"Brightness","traits":["adjustable"],"value":"60%","when":"tap"}
+{"hint":null,"id":"case14","isElement":true,"label":"Brightness","traits":["adjustable"],"value":null,"when":"tap"}
+{"hint":null,"id":"case15","isElement":true,"label":"Brightness","traits":["adjustable"],"value":"60%","when":"tap"}
+{"hint":null,"id":"case1","isElement":true,"label":"Delete","traits":["button"],"value":null,"when":"tap"}
+{"hint":null,"id":"case2","isElement":true,"label":null,"traits":["button"],"value":null,"when":"tap"}
+{"hint":"Deletes the message","id":"case3","isElement":true,"label":null,"traits":["button"],"value":null,"when":"tap"}
+{"hint":null,"id":"case4","isElement":true,"label":"Mute","traits":["button"],"value":null,"when":"tap"}
+{"hint":null,"id":"case5","isElement":true,"label":"Sign out","traits":["staticText"],"value":null,"when":"tap"}
+{"hint":null,"id":"case6","isElement":true,"label":"Sign out, button","traits":["staticText"],"value":null,"when":"tap"}
+{"hint":null,"id":"case7","isElement":true,"label":"Email updates","traits":["button","toggleButton"],"value":"1","when":"tap"}
+{"hint":null,"id":"case8","isElement":true,"label":"Email updates","traits":["toggleButton"],"value":null,"when":"tap"}
+{"hint":null,"id":"case9","isElement":true,"label":"Email updates, not checked","traits":["toggleButton"],"value":null,"when":"tap"}
+{"hint":null,"id":"case10","isElement":true,"label":"Email updates","traits":["toggleButton"],"value":"0","when":"tap"}
+{"hint":null,"id":"case11","isElement":true,"label":"Email updates","traits":["toggleButton"],"value":"0","when":"tap"}
+{"hint":null,"id":"case12","isElement":true,"label":"Email updates","traits":["toggleButton"],"value":"0","when":"tap"}
+{"hint":null,"id":"case13","isElement":true,"label":"Brightness","traits":["adjustable"],"value":"60%","when":"tap"}
+{"hint":null,"id":"case14","isElement":true,"label":"Brightness","traits":["adjustable"],"value":null,"when":"tap"}
+{"hint":null,"id":"case15","isElement":true,"label":"Brightness","traits":["adjustable"],"value":"60%","when":"tap"}
+{"hint":null,"id":"case1","isElement":true,"label":"Delete","traits":["button"],"value":null,"when":"tap"}
+{"hint":null,"id":"case2","isElement":true,"label":null,"traits":["button"],"value":null,"when":"tap"}
+{"hint":"Deletes the message","id":"case3","isElement":true,"label":null,"traits":["button"],"value":null,"when":"tap"}
+{"hint":null,"id":"case4","isElement":true,"label":"Mute","traits":["button"],"value":null,"when":"tap"}
+{"hint":null,"id":"case5","isElement":true,"label":"Sign out","traits":["staticText"],"value":null,"when":"tap"}
+{"hint":null,"id":"case6","isElement":true,"label":"Sign out, button","traits":["staticText"],"value":null,"when":"tap"}
+{"hint":null,"id":"case7","isElement":true,"label":"Email updates","traits":["button","toggleButton"],"value":"1","when":"tap"}
+{"hint":null,"id":"case8","isElement":true,"label":"Email updates","traits":["toggleButton"],"value":null,"when":"tap"}
+{"hint":null,"id":"case9","isElement":true,"label":"Email updates, checked","traits":["toggleButton"],"value":null,"when":"tap"}
+{"hint":null,"id":"case10","isElement":true,"label":"Email updates","traits":["toggleButton"],"value":"0","when":"tap"}
+{"hint":null,"id":"case11","isElement":true,"label":"Email updates","traits":["toggleButton"],"value":"0","when":"tap"}
+{"hint":null,"id":"case12","isElement":true,"label":"Email updates","traits":["toggleButton"],"value":"0","when":"tap"}
+{"hint":null,"id":"case13","isElement":true,"label":"Brightness","traits":["adjustable"],"value":"60%","when":"tap"}
+{"hint":null,"id":"case14","isElement":true,"label":"Brightness","traits":["adjustable"],"value":null,"when":"tap"}
+{"hint":null,"id":"case15","isElement":true,"label":"Brightness","traits":["adjustable"],"value":"60%","when":"tap"}
+{"hint":null,"id":"case1","isElement":true,"label":"Delete","traits":["button"],"value":null,"when":"tap"}
+{"hint":null,"id":"case2","isElement":true,"label":null,"traits":["button"],"value":null,"when":"tap"}
+{"hint":"Deletes the message","id":"case3","isElement":true,"label":null,"traits":["button"],"value":null,"when":"tap"}
+{"hint":null,"id":"case4","isElement":true,"label":"Mute","traits":["button"],"value":null,"when":"tap"}
+{"hint":null,"id":"case5","isElement":true,"label":"Sign out","traits":["staticText"],"value":null,"when":"tap"}
+{"hint":null,"id":"case6","isElement":true,"label":"Sign out, button","traits":["staticText"],"value":null,"when":"tap"}
+{"hint":null,"id":"case7","isElement":true,"label":"Email updates","traits":["button","toggleButton"],"value":"1","when":"tap"}
+{"hint":null,"id":"case8","isElement":true,"label":"Email updates","traits":["toggleButton"],"value":null,"when":"tap"}
+{"hint":null,"id":"case9","isElement":true,"label":"Email updates, checked","traits":["toggleButton"],"value":null,"when":"tap"}
+{"hint":null,"id":"case10","isElement":true,"label":"Email updates","traits":["toggleButton"],"value":"0","when":"tap"}
+{"hint":null,"id":"case11","isElement":true,"label":"Email updates","traits":["toggleButton"],"value":"0","when":"tap"}
+{"hint":null,"id":"case12","isElement":true,"label":"Email updates","traits":["toggleButton"],"value":"0","when":"tap"}
+{"hint":null,"id":"case13","isElement":true,"label":"Brightness","traits":["adjustable"],"value":"60%","when":"tap"}
+{"hint":null,"id":"case14","isElement":true,"label":"Brightness","traits":["adjustable"],"value":null,"when":"tap"}
+{"hint":null,"id":"case15","isElement":true,"label":"Brightness","traits":["adjustable"],"value":"60%","when":"tap"}
+{"hint":null,"id":"case1","isElement":true,"label":"Delete","traits":["button"],"value":null,"when":"tap"}
+{"hint":null,"id":"case2","isElement":true,"label":null,"traits":["button"],"value":null,"when":"tap"}
+{"hint":"Deletes the message","id":"case3","isElement":true,"label":null,"traits":["button"],"value":null,"when":"tap"}
+{"hint":null,"id":"case4","isElement":true,"label":"Mute","traits":["button"],"value":null,"when":"tap"}
+{"hint":null,"id":"case5","isElement":true,"label":"Sign out","traits":["staticText"],"value":null,"when":"tap"}
+{"hint":null,"id":"case6","isElement":true,"label":"Sign out, button","traits":["staticText"],"value":null,"when":"tap"}
+{"hint":null,"id":"case7","isElement":true,"label":"Email updates","traits":["button","toggleButton"],"value":"1","when":"tap"}
+{"hint":null,"id":"case8","isElement":true,"label":"Email updates","traits":["toggleButton"],"value":null,"when":"tap"}
+{"hint":null,"id":"case9","isElement":true,"label":"Email updates, checked","traits":["toggleButton"],"value":null,"when":"tap"}
+{"hint":null,"id":"case10","isElement":true,"label":"Email updates","traits":["toggleButton"],"value":"0","when":"tap"}
+{"hint":null,"id":"case11","isElement":true,"label":"Email updates","traits":["toggleButton"],"value":"1","when":"tap"}
+{"hint":null,"id":"case12","isElement":true,"label":"Email updates","traits":["toggleButton"],"value":"0","when":"tap"}
+{"hint":null,"id":"case13","isElement":true,"label":"Brightness","traits":["adjustable"],"value":"60%","when":"tap"}
+{"hint":null,"id":"case14","isElement":true,"label":"Brightness","traits":["adjustable"],"value":null,"when":"tap"}
+{"hint":null,"id":"case15","isElement":true,"label":"Brightness","traits":["adjustable"],"value":"60%","when":"tap"}
+{"hint":null,"id":"case1","isElement":true,"label":"Delete","traits":["button"],"value":null,"when":"tap"}
+{"hint":null,"id":"case2","isElement":true,"label":null,"traits":["button"],"value":null,"when":"tap"}
+{"hint":"Deletes the message","id":"case3","isElement":true,"label":null,"traits":["button"],"value":null,"when":"tap"}
+{"hint":null,"id":"case4","isElement":true,"label":"Mute","traits":["button"],"value":null,"when":"tap"}
+{"hint":null,"id":"case5","isElement":true,"label":"Sign out","traits":["staticText"],"value":null,"when":"tap"}
+{"hint":null,"id":"case6","isElement":true,"label":"Sign out, button","traits":["staticText"],"value":null,"when":"tap"}
+{"hint":null,"id":"case7","isElement":true,"label":"Email updates","traits":["button","toggleButton"],"value":"1","when":"tap"}
+{"hint":null,"id":"case8","isElement":true,"label":"Email updates","traits":["toggleButton"],"value":null,"when":"tap"}
+{"hint":null,"id":"case9","isElement":true,"label":"Email updates, checked","traits":["toggleButton"],"value":null,"when":"tap"}
+{"hint":null,"id":"case10","isElement":true,"label":"Email updates","traits":["toggleButton"],"value":"0","when":"tap"}
+{"hint":null,"id":"case11","isElement":true,"label":"Email updates","traits":["toggleButton"],"value":"1","when":"tap"}
+{"hint":null,"id":"case12","isElement":true,"label":"Email updates","traits":["toggleButton"],"value":"1","when":"tap"}
+{"hint":null,"id":"case13","isElement":true,"label":"Brightness","traits":["adjustable"],"value":"60%","when":"tap"}
+{"hint":null,"id":"case14","isElement":true,"label":"Brightness","traits":["adjustable"],"value":null,"when":"tap"}
+{"hint":null,"id":"case15","isElement":true,"label":"Brightness","traits":["adjustable"],"value":"60%","when":"tap"}

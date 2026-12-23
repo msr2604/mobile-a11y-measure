@@ -21,6 +21,7 @@ It is for people who build, test or write guidance for accessible mobile apps.
 | 🔠 | Does Android's 200% font size double all text? | **No.** 12 sp doubles to 24 dp, but 57 sp only reaches 62 dp | [fontscale](checks/fontscale/) |
 | 🎨 | Do iOS system colors pass 4.5 to 1 on white? | **Not by default**: blue 3.52, red 3.57, gray 3.26 | [contrast](checks/contrast/) |
 | 🗣️ | Do Compose, Flutter and React Native sound like native? | **No.** On Android, none of the three says "not checked" for an empty checkbox | [roles](checks/roles/) |
+| 🧪 | Which way of testing finds a broken control? | **It depends.** For 10 planted faults, automated checks reported errors on 2 | [cases](checks/cases/) |
 
 > [!NOTE]
 > **Tested on:** an Android 17 emulator (Chrome 145, TalkBack 17.0), an iPhone 17 Simulator (iOS 27.2), and for a few checks a real iPhone 16e and Pixel 10 Pro XL. Each setting was run once. Other devices and versions can differ, and nothing here says whether an app passes WCAG.

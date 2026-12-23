@@ -24,7 +24,7 @@ sequenceDiagram
 ## One way to run every check
 
 ```bash
-checks/<check>/<platform>.sh <run-folder>          # units, fontscale, reflow, contrast
+checks/<check>/<platform>.sh <run-folder>          # units, fontscale, reflow, contrast, cases
 checks/roles/<platform>.sh <run-folder> <app>      # roles: one app per run; add "state" to tick the checkbox
 ```
 

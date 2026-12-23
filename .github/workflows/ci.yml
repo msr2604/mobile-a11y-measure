@@ -59,7 +59,7 @@ jobs:
 
       - name: Summaries and figures rebuild unchanged from the raw data
         run: |
-          for check in units contrast roles boxes; do
+          for check in units contrast roles boxes cases; do
             run=$(ls -d results/$check/20*/ | tail -1)
             python checks/$check/summarize.py "$run"
           done

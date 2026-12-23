@@ -3,7 +3,7 @@
 Usage: python3 tools/check_docs.py
 
 Fails if a link or <img> points at a file that doesn't exist, or if screen-reader speech
-quoted in a doc (anything in “curly quotes”) isn't in the roles results word for word.
+quoted in a doc (anything in “curly quotes”) isn't in the roles or cases results word for word.
 """
 from __future__ import annotations
 
@@ -32,6 +32,8 @@ def heard() -> str:
             said += stop
     # ... and in the runs that tick the checkbox (checks/roles/<platform>.sh <run-folder> <app> state).
     said += [f.read_text() for f in sorted((ROOT / "results/roles").glob("*/*-state-*"))]
+    # ... and in the runs of the 15 test cases.
+    said += [f.read_text() for name in ("*/android-talkback.json", "*/ios-voiceover.tsv") for f in sorted((ROOT / "results/cases").glob(name))]
     return "\n".join(said).replace("\n", " ")
 
 

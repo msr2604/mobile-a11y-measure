@@ -8,7 +8,9 @@ import java.lang.reflect.Constructor;
 // Prints what the app on screen exposes to assistive technology, one JSON object per control.
 // Run through app_process from the adb shell. It leaves TalkBack running.
 //   Nodes                 every element on screen
-//   Nodes click <name>    activates the control with that name, prints the events the app sends, then everything again
+//   Nodes click <name>    (or id:<view id>) activates the control with that name, prints the events the app sends, then everything again
+//   Nodes increase <id>   asks the slider with that view id to go up one step, and prints its value before and after
+//   Nodes listen <sec>    prints every event for that long
 public class Nodes {
     static String only = null;
     public static void main(String[] args) throws Exception {
@@ -27,16 +29,41 @@ public class Nodes {
         info.flags |= AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS;
         ui.setServiceInfo(info);
         Thread.sleep(1500);
+        if (args.length == 2 && args[0].equals("listen")) {
+            ui.setOnAccessibilityEventListener(e -> System.out.println(event(e)));
+            System.out.println("listening");
+            Thread.sleep(1000L * Integer.parseInt(args[1]));
+            System.exit(0);
+        }
+        if (args.length == 2 && args[0].equals("increase")) {
+            AccessibilityNodeInfo n = byId(ui.getRootInActiveWindow(), args[1]);
+            String before = value(n);
+            boolean accepted = n.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD);
+            Thread.sleep(500);
+            n.refresh();
+            System.out.println("{\"id\":" + q(args[1]) + ",\"accepted\":" + accepted + ",\"before\":" + before + ",\"after\":" + value(n) + "}");
+            System.exit(0);
+        }
         if (args.length == 2 && args[0].equals("click")) {
-            AccessibilityNodeInfo n = find(ui.getRootInActiveWindow(), args[1]);
+            AccessibilityNodeInfo n = args[1].startsWith("id:") ? byId(ui.getRootInActiveWindow(), args[1].substring(3)) : find(ui.getRootInActiveWindow(), args[1]);
             while (n != null && !n.isClickable()) n = n.getParent();
-            ui.setOnAccessibilityEventListener(e -> System.err.println("event " + android.view.accessibility.AccessibilityEvent.eventTypeToString(e.getEventType())
-                + " changes=" + e.getContentChangeTypes() + " class=" + e.getClassName() + " checked=" + e.isChecked() + " text=" + e.getText()));
+            ui.setOnAccessibilityEventListener(e -> System.err.println(event(e)));
             System.err.println("click " + args[1] + ": " + (n != null && n.performAction(AccessibilityNodeInfo.ACTION_CLICK)));
             Thread.sleep(1500);
         }
-        print(ui.getRootInActiveWindow());
+        print(ui.getRootInActiveWindow(), 0);
         System.exit(0);
+    }
+    static String event(android.view.accessibility.AccessibilityEvent e) {
+        return "event " + android.view.accessibility.AccessibilityEvent.eventTypeToString(e.getEventType())
+            + " changes=" + e.getContentChangeTypes() + " class=" + e.getClassName() + " checked=" + e.isChecked() + " text=" + e.getText();
+    }
+    static String value(AccessibilityNodeInfo n) { return n.getRangeInfo() == null ? "null" : "" + n.getRangeInfo().getCurrent(); }
+    static AccessibilityNodeInfo byId(AccessibilityNodeInfo n, String id) {
+        if (n == null) return null;
+        if (n.getViewIdResourceName() != null && n.getViewIdResourceName().endsWith("/" + id)) return n;
+        for (int i = 0; i < n.getChildCount(); i++) { AccessibilityNodeInfo f = byId(n.getChild(i), id); if (f != null) return f; }
+        return null;
     }
     static AccessibilityNodeInfo find(AccessibilityNodeInfo n, String name) {
         if (n == null) return null;
@@ -45,17 +72,22 @@ public class Nodes {
         return null;
     }
     static String q(CharSequence s) { return s == null ? "null" : org.json.JSONObject.quote(s.toString()); }
-    static void print(AccessibilityNodeInfo n) {
+    static void print(AccessibilityNodeInfo n, int depth) {
         if (n == null) return;
         {
             Rect r = new Rect(); n.getBoundsInScreen(r);
             AccessibilityNodeInfo.RangeInfo g = n.getRangeInfo();
-            System.out.println("{\"text\":" + q(n.getText()) + ",\"description\":" + q(n.getContentDescription())
+            StringBuilder actions = new StringBuilder();
+            for (AccessibilityNodeInfo.AccessibilityAction a : n.getActionList())
+                if (a.getLabel() != null) actions.append(actions.length() == 0 ? "" : ", ").append(a.getLabel());
+            AccessibilityNodeInfo label = n.getLabeledBy();
+            System.out.println("{\"depth\":" + depth + ",\"id\":" + q(n.getViewIdResourceName()) + ",\"labeledBy\":" + q(label == null ? null : label.getText())
+                + ",\"hint\":" + q(n.getHintText()) + ",\"tooltip\":" + q(n.getTooltipText()) + ",\"actionLabels\":" + q(actions.length() == 0 ? null : actions) + ",\"text\":" + q(n.getText()) + ",\"description\":" + q(n.getContentDescription())
                 + ",\"class\":" + q(n.getClassName()) + ",\"roleDescription\":" + q(n.getExtras().getCharSequence("AccessibilityNodeInfo.roleDescription"))
                 + ",\"stateDescription\":" + q(n.getStateDescription()) + ",\"checkable\":" + n.isCheckable() + ",\"checked\":" + n.isChecked()
                 + ",\"selected\":" + n.isSelected() + ",\"clickable\":" + n.isClickable() + ",\"heading\":" + n.isHeading()
                 + ",\"range\":" + (g == null ? "null" : "" + g.getCurrent()) + ",\"bounds\":" + q(r.toShortString()) + "}");
         }
-        for (int i = 0; i < n.getChildCount(); i++) print(n.getChild(i));
+        for (int i = 0; i < n.getChildCount(); i++) print(n.getChild(i), depth + 1);
     }
 }

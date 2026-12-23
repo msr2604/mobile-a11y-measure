@@ -1,0 +1,183 @@
+{
+  "meta": {
+    "screenReader": "TalkBack",
+    "version": "17.0.0.889642762",
+    "os": "Android 17",
+    "device": "emulator",
+    "date": "2026-12-23"
+  },
+  "cases": {
+    "1": {
+      "arrive": [
+        "Delete. Button",
+        "Double-tap to activate"
+      ]
+    },
+    "2": {
+      "arrive": [
+        "Button",
+        "Double-tap to activate. Labels available, use Tap with 3 fingers to view"
+      ]
+    },
+    "3": {
+      "arrive": [
+        "Button",
+        "Double-tap to Delete. Labels available, use Tap with 3 fingers to view"
+      ]
+    },
+    "4": {
+      "arrive": [
+        "Mute. Button",
+        "Double-tap to activate"
+      ],
+      "doubleTap": [],
+      "events": [
+        "event TYPE_VIEW_CLICKED changes=0 class=android.widget.ImageButton checked=false text=[Mute]"
+      ],
+      "back": [
+        "Mute. Button",
+        "Double-tap to activate"
+      ]
+    },
+    "5": {
+      "arrive": [
+        "Sign out",
+        "Double-tap to activate"
+      ]
+    },
+    "6": {
+      "arrive": [
+        "Sign out, button",
+        "Double-tap to activate"
+      ]
+    },
+    "7": {
+      "arrive": [
+        "not checked. Email updates. Check box",
+        "Double-tap to toggle"
+      ],
+      "doubleTap": [
+        "checked"
+      ],
+      "events": [
+        "event TYPE_WINDOW_CONTENT_CHANGED changes=8192 class=android.widget.CheckBox checked=true text=[]",
+        "event TYPE_VIEW_CLICKED changes=0 class=android.widget.CheckBox checked=true text=[Email updates]",
+        "event TYPE_WINDOW_CONTENT_CHANGED changes=64 class=android.widget.CheckBox checked=true text=[]"
+      ],
+      "back": [
+        "checked. Email updates. Check box",
+        "Double-tap to toggle"
+      ]
+    },
+    "8": {
+      "arrive": [
+        "Email updates. Check box",
+        "Double-tap to activate"
+      ],
+      "doubleTap": [],
+      "events": [
+        "event TYPE_VIEW_CLICKED changes=0 class=android.widget.CheckBox checked=false text=[Email updates]"
+      ],
+      "back": [
+        "Email updates. Check box",
+        "Double-tap to activate"
+      ]
+    },
+    "9": {
+      "arrive": [
+        "Email updates, not checked. Check box",
+        "Double-tap to activate"
+      ],
+      "doubleTap": [
+        "Email updates, checked"
+      ],
+      "events": [
+        "event TYPE_WINDOW_CONTENT_CHANGED changes=4 class=android.widget.CheckBox checked=false text=[]",
+        "event TYPE_VIEW_CLICKED changes=0 class=android.widget.CheckBox checked=false text=[Email updates]",
+        "event TYPE_WINDOW_CONTENT_CHANGED changes=2 class=android.widget.TextView checked=false text=[]",
+        "event TYPE_WINDOW_CONTENT_CHANGED changes=4 class=android.widget.TextView checked=false text=[]"
+      ],
+      "back": [
+        "Email updates, checked. Check box",
+        "Double-tap to activate"
+      ]
+    },
+    "10": {
+      "arrive": [
+        "Email updates. Check box",
+        "Double-tap to toggle"
+      ],
+      "doubleTap": [],
+      "events": [
+        "event TYPE_VIEW_CLICKED changes=0 class=android.widget.CheckBox checked=false text=[Email updates]"
+      ],
+      "back": [
+        "Email updates. Check box",
+        "Double-tap to toggle"
+      ]
+    },
+    "11": {
+      "arrive": [
+        "Email updates. Check box",
+        "Double-tap to toggle"
+      ],
+      "doubleTap": [
+        "checked"
+      ],
+      "events": [
+        "event TYPE_WINDOW_CONTENT_CHANGED changes=8192 class=android.widget.CheckBox checked=true text=[]",
+        "event TYPE_VIEW_CLICKED changes=0 class=android.widget.CheckBox checked=true text=[Email updates]"
+      ],
+      "back": [
+        "checked. Email updates. Check box",
+        "Double-tap to toggle"
+      ]
+    },
+    "12": {
+      "arrive": [
+        "Email updates. Check box",
+        "Double-tap to toggle"
+      ],
+      "doubleTap": [],
+      "events": [
+        "event TYPE_VIEW_CLICKED changes=0 class=android.widget.CheckBox checked=true text=[Email updates]"
+      ],
+      "back": [
+        "checked. Email updates. Check box",
+        "Double-tap to toggle"
+      ]
+    },
+    "13": {
+      "arrive": [
+        "60%. Brightness. Slider",
+        "\"Swipe up\" or \"Swipe down\" to adjust"
+      ],
+      "adjust": [
+        "65%"
+      ],
+      "adjustEvents": [
+        "event TYPE_WINDOW_CONTENT_CHANGED changes=64 class=android.widget.SeekBar checked=false text=[]"
+      ]
+    },
+    "14": {
+      "arrive": [
+        "Brightness. Slider",
+        "\"Swipe up\" or \"Swipe down\" to adjust"
+      ],
+      "adjust": [],
+      "adjustEvents": []
+    },
+    "15": {
+      "arrive": [
+        "60. Brightness. Slider"
+      ],
+      "adjust": [],
+      "adjustEvents": []
+    }
+  },
+  "valuesAfterAdjust": {
+    "13": 65,
+    "14": null,
+    "15": 60
+  }
+}
