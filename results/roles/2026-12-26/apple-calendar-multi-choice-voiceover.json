@@ -1,0 +1,78 @@
+{
+  "meta": {
+    "screenReader": "VoiceOver",
+    "app": "apple-calendar-multi-choice",
+    "toolkit": "com.apple.mobilecal, path: Calendars",
+    "method": "XCUIDevice.voiceOverService moveForward(), one call per step",
+    "date": "2026-12-26",
+    "device": "iPhone-17 (Simulator)",
+    "os": "iOS-27-2",
+    "xcode": "Xcode 27.3 Build version 27C47"
+  },
+  "launch": [
+    "Calendar close Button"
+  ],
+  "top": [],
+  "steps": [
+    {
+      "step": 1,
+      "said": [
+        "Calendars Heading"
+      ]
+    },
+    {
+      "step": 2,
+      "said": [
+        "On My iPhone Button Expanded Double-tap to collapse Actions avai"
+      ]
+    },
+    {
+      "step": 3,
+      "said": [
+        "selected Calendar Actions available"
+      ]
+    },
+    {
+      "step": 4,
+      "said": [
+        "Other Button Expanded Double-tap to collapse Actions available"
+      ]
+    },
+    {
+      "step": 5,
+      "said": [
+        "selected US Holidays, Subscribed Actions available"
+      ]
+    },
+    {
+      "step": 6,
+      "said": [
+        "selected Scheduled Reminders"
+      ]
+    },
+    {
+      "step": 7,
+      "said": [
+        "selected ￼ Birthdays"
+      ]
+    },
+    {
+      "step": 8,
+      "said": [
+        "selected Siri Suggestions"
+      ]
+    },
+    {
+      "step": 9,
+      "said": [
+        "Show Completed Reminders Switch button on Double tap to toggle s"
+      ]
+    },
+    {
+      "step": 10,
+      "said": [
+        "￼Add Calendar Button"
+      ]
+    }
+  ]
+}

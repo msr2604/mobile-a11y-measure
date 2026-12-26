@@ -1,0 +1,48 @@
+{
+  "meta": {
+    "screenReader": "VoiceOver",
+    "app": "apple-settings-single-choice",
+    "toolkit": "com.apple.Preferences, path: General|Language & Region|Calendar",
+    "method": "XCUIDevice.voiceOverService moveForward(), one call per step",
+    "date": "2026-12-26",
+    "device": "iPhone-17 (Simulator)",
+    "os": "iOS-27-2",
+    "xcode": "Xcode 27.3 Build version 27C47"
+  },
+  "launch": [
+    "Settings Language & Region Back button"
+  ],
+  "top": [],
+  "steps": [
+    {
+      "step": 1,
+      "said": [
+        "Calendar Heading"
+      ]
+    },
+    {
+      "step": 2,
+      "said": [
+        "Calendar Heading"
+      ]
+    },
+    {
+      "step": 3,
+      "said": [
+        "selected Gregorian"
+      ]
+    },
+    {
+      "step": 4,
+      "said": [
+        "Japanese"
+      ]
+    },
+    {
+      "step": 5,
+      "said": [
+        "Buddhist"
+      ]
+    }
+  ]
+}

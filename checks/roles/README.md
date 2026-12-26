@@ -33,6 +33,15 @@ One screen of 16 common controls was built six times: **Android Views, Jetpack C
 
 What each control is made of, and everything that stands out: **[frameworks.md](frameworks.md)**.
 
+**Apple's own apps** ([raw data](../../results/roles/2026-12-26/)): iOS has no trait for a checkbox or a radio button. Two of Apple's apps read their own choice lists like this:
+
+| Screen | Kind of choice | VoiceOver says |
+|---|---|---|
+| Settings › General › Language & Region › Calendar | one of three | “selected Gregorian”, then “Japanese”, then “Buddhist” |
+| Calendar › Calendars | any number | “selected Scheduled Reminders”, “selected Siri Suggestions” |
+
+The chosen items are marked "selected". Nothing says "radio button" or "checkbox".
+
 Test steps for name, role, state and value: **[Testing name, role, state and value in mobile apps](../../docs/name-role-state-tests.md)**.
 
 ## Run it
@@ -42,6 +51,8 @@ checks/roles/android.sh results/roles/$(date -u +%F) views     # or compose, flu
 checks/roles/ios.sh     results/roles/$(date -u +%F) uikit     # or swiftui, flutter, rn (and flutter-linkurl, flutter-heading)
 python3 checks/roles/summarize.py results/roles/$(date -u +%F) # makes talkback.md and voiceover.md
 ```
+
+To walk an app that is already on the Simulator, such as Apple's own, give its bundle ID and the labels to tap on the way: `checks/roles/ios-system.sh <run-folder> apple-settings-single-choice com.apple.Preferences "General|Language & Region|Calendar"`.
 
 Add `state` to tick the checkbox instead of walking the screen, for example `checks/roles/android.sh <run-folder> compose state`. On Android it also saves the properties of every element and the events the app sends, read with [Nodes.java](android-nodes/Nodes.java).
 
@@ -60,5 +71,6 @@ The Flutter and React Native apps also need those toolkits installed. See [what 
 - One emulator (TalkBack 17.0, Android 17) and one Simulator (iOS 27.2), each app walked once, default screen-reader settings. Other versions can speak differently.
 - The speech is read from TalkBack's log and from Apple's automation, not recorded audio.
 - A screen reader's wording differs by platform, so compare within one table, not across the two.
+- Apple's VoiceOver automation returned at most 64 characters per stop, so long lines in the Apple walks are cut short.
 - State changes were tested on the checkbox only. On iOS the tap was made with VoiceOver off, so speech at the moment of change wasn't tested there.
 - The UIKit app was also walked on a real iPhone 16e on 2026-12-17 and spoke the same as the Simulator that day.

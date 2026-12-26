@@ -24,6 +24,12 @@ final class RolesUITests: XCTestCase {
         _ = try voiceOver.moveForward()
         emit("top", try voiceOver.moveBackward().utterance)
 
+        try walk(voiceOver)
+    }
+
+    /// Moves forward up to 30 times, printing what VoiceOver says at each stop.
+    @MainActor
+    private func walk(_ voiceOver: XCUIVoiceOverService) throws {
         var last = ""
         var repeats = 0
         for step in 1...30 {
@@ -37,6 +43,31 @@ final class RolesUITests: XCTestCase {
             if repeats >= 2 { break } // end of the screen
             last = said
         }
+    }
+
+    /// Opens another app (TARGET_APP), taps a path of labels (TAPS, separated by "|") with VoiceOver off,
+    /// then walks the screen it reaches. Each tap takes the first hittable element whose label starts
+    /// with the given text. Used for Apple's own apps; it changes no setting.
+    @MainActor
+    func testPath() throws {
+        let voiceOver = XCUIDevice.shared.voiceOverService
+        let env = ProcessInfo.processInfo.environment
+        let app = XCUIApplication(bundleIdentifier: try XCTUnwrap(env["TARGET_APP"]))
+        defer { try? voiceOver.disable() }
+        if voiceOver.isEnabled { try voiceOver.disable() }
+        app.launch()
+        sleep(2)
+        for name in (env["TAPS"] ?? "").split(separator: "|").map(String.init) {
+            let matches = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", name))
+            XCTAssertTrue(matches.firstMatch.waitForExistence(timeout: 8), "nothing on screen starts with \(name)")
+            let target = try XCTUnwrap(matches.allElementsBoundByIndex.first { $0.isHittable }, "\(name) can't be tapped")
+            target.tap()
+            sleep(2)
+        }
+        try voiceOver.enable()
+        sleep(3)
+        emit("start", try voiceOver.currentSpeech().utterance)
+        try walk(voiceOver)
     }
 
     /// Prints what the checkbox, link and slider expose, ticks the checkbox twice, and reads it with

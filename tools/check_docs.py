@@ -32,6 +32,9 @@ def heard() -> str:
             said += stop
     # ... and in the runs that tick the checkbox (checks/roles/<platform>.sh <run-folder> <app> state).
     said += [f.read_text() for f in sorted((ROOT / "results/roles").glob("*/*-state-*"))]
+    # ... and in the walks of Apple's own apps (checks/roles/ios-system.sh).
+    for f in sorted((ROOT / "results/roles").glob("*/apple-*-voiceover.json")):
+        said += [line for stop in json.loads(f.read_text())["steps"] for line in stop["said"]]
     # ... and in the runs of the 15 test cases.
     said += [f.read_text() for name in ("*/android-talkback.json", "*/ios-voiceover.tsv") for f in sorted((ROOT / "results/cases").glob(name))]
     return "\n".join(said).replace("\n", " ")
