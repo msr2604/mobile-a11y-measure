@@ -2,7 +2,7 @@
 
 Each release is archived on Zenodo under the DOI in the README.
 
-## Unreleased
+## 0.5.0 (2026-12-26)
 
 - **Roles:** checkbox state check: what each app exposes and what is said when it is ticked.
 - **Cases:** 15 sample controls (10 with one planted fault, 4 correct, 1 open case), checked by listening, by reading exposed properties and by automated checks.
