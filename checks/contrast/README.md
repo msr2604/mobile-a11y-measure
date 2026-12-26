@@ -17,7 +17,7 @@ The script opens [`page.html`](page.html) in Safari in four modes: light and dar
 
 ## Result
 
-iPhone 17 Simulator, iOS 27.2. Text needs 4.5 to 1.
+iPhone 17 Simulator, iOS 27.2. Normal-size text needs 4.5 to 1; large text needs 3 to 1.
 
 | On white | Default | Increase Contrast |
 |---|---|---|
@@ -27,12 +27,13 @@ iPhone 17 Simulator, iOS 27.2. Text needs 4.5 to 1.
 | Secondary label | **3.44** | 5.97 |
 | Placeholder text | **1.73** | 4.46 |
 
-- Out of the box, none of these pass for normal-size text. With Increase Contrast on, all but placeholder text do.
+- By default, none of these five pass for normal-size text. With Increase Contrast on, all but placeholder text do.
+- Some system colors do pass by default. Indigo is 5.09 on white.
 - Safari's own form placeholder is rgb(169, 169, 169) in every mode: 2.35 on white.
 - Every color in all four modes: [`contrast.md`](../../results/contrast/2026-12-18/contrast.md). The 2026-12-07 run gave the same numbers.
 
 ## Limits
 
 - One Simulator, one iOS version. Apple changes these colors between versions.
-- The colors are WebKit's. Native `UIColor` wasn't read; by eye they matched Apple's published tables.
+- The colors are the values WebKit reports for its system color keywords, not pixels sampled from a screenshot. Native `UIColor` wasn't read; by eye they matched Apple's published tables.
 - WebKit has no keyword for mint, cyan, link or control accent.

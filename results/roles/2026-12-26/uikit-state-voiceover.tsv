@@ -1,0 +1,7 @@
+VOROLE	expose start	label=Email updates type=48 value=0 selected=false
+VOROLE	expose start	label=Terms of use type=42 value= selected=false
+VOROLE	expose start	label=Brightness type=33 value=60% selected=false
+VOROLE	expose tick1	label=Email updates type=48 value=1 selected=false
+VOROLE	speech tick1	Email updates Switch button on Double tap to toggle setting.
+VOROLE	expose tick2	label=Email updates type=48 value=0 selected=false
+VOROLE	speech tick2	Email updates Switch button off Double tap to toggle setting.

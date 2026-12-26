@@ -1,0 +1,128 @@
+{
+  "meta": {
+    "screenReader": "VoiceOver",
+    "app": "swiftui",
+    "toolkit": "SwiftUI (27.3 SDK)",
+    "method": "XCUIDevice.voiceOverService moveForward(), one call per step",
+    "date": "2026-12-26",
+    "device": "iPhone-17 (Simulator)",
+    "os": "iOS-27-2",
+    "xcode": "Xcode 27.3 Build version 27C47"
+  },
+  "launch": [
+    "RolesSwiftUI Roles check Heading"
+  ],
+  "top": [
+    "Roles check Heading"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "said": [
+        "Continue Button"
+      ]
+    },
+    {
+      "step": 2,
+      "said": [
+        "Email updates Switch button off Double tap to toggle setting."
+      ]
+    },
+    {
+      "step": 3,
+      "said": [
+        "Small Button 1 of 3"
+      ]
+    },
+    {
+      "step": 4,
+      "said": [
+        "selected Medium Button 2 of 3"
+      ]
+    },
+    {
+      "step": 5,
+      "said": [
+        "Large Button 3 of 3"
+      ]
+    },
+    {
+      "step": 6,
+      "said": [
+        "Wi-Fi Switch button on Double tap to toggle setting."
+      ]
+    },
+    {
+      "step": 7,
+      "said": [
+        "Bold Switch button off Double tap to toggle setting."
+      ]
+    },
+    {
+      "step": 8,
+      "said": [
+        "Colour , Red Button Pop up button Double tap to activate the picker"
+      ]
+    },
+    {
+      "step": 9,
+      "said": [
+        "Read the  privacy policy Link . Use the rotor to access Links"
+      ]
+    },
+    {
+      "step": 10,
+      "said": [
+        "Terms of use Link"
+      ]
+    },
+    {
+      "step": 11,
+      "said": [
+        "selected Standard shipping Button"
+      ]
+    },
+    {
+      "step": 12,
+      "said": [
+        "selected Express shipping Button"
+      ]
+    },
+    {
+      "step": 13,
+      "said": [
+        "Pickup Button"
+      ]
+    },
+    {
+      "step": 14,
+      "said": [
+        "Brightness 60% adjustable Swipe up or down with one finger to adjust the value."
+      ]
+    },
+    {
+      "step": 15,
+      "said": [
+        "Show password Switch button on Double tap to toggle setting."
+      ]
+    },
+    {
+      "step": 16,
+      "said": [
+        "End of list"
+      ]
+    },
+    {
+      "step": 17,
+      "said": [
+        "Tab Bar selected Home Tab 1 of 2"
+      ]
+    },
+    {
+      "step": 18,
+      "said": [
+        "Search Tab 2 of 2"
+      ]
+    }
+  ]
+}

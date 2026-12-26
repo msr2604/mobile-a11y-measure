@@ -23,6 +23,8 @@ Each script installs a small test app ([iOS](ios-app/), [Android](android-app/))
 
 To test iPhone Display Zoom, turn it on by hand first and add `SETTING=larger-text`; the files are tagged with it.
 
+Both scripts name their files by setting, not by platform, so give each phone its own run folder.
+
 ## Result
 
 Native, web view and browser gave the same size in every row.
@@ -48,7 +50,7 @@ Native, web view and browser gave the same size in every row.
 | <img src="../../results/boxes/2026-12-19/default-app.png" width="180" alt="Test app on iPhone 16e: red, blue and green squares drawn natively at 24, 44 and 48 pt, and below them the same squares in a web view at 24, 44 and 48 CSS px. Both rows are the same size."> | <img src="../../results/boxes/2026-12-20/default-app.png" width="180" alt="Test app on Pixel 10 Pro XL: red, blue and green squares drawn natively at 24, 44 and 48 dp, and below them the same squares in a WebView at 24, 44 and 48 CSS px. Both rows are the same size."> | <img src="../../results/boxes/2026-12-20/default-chrome.png" width="180" alt="Chrome on Pixel 10 Pro XL showing the same red, blue and green squares at 24, 44 and 48 CSS px, the same size as in the app."> |
 
 - **A box in pt or dp and a box in CSS px are the same size** on both phones, natively, in a web view and in the browser.
-- **The Pixel's scale is not a whole number** (2.4375), so 24 dp is 58.5 pixels and has to be rounded. The app rounds to 59; Chrome drew 59 wide and 58 high. That's 0.06 mm.
+- **The Pixel's scale is not a whole number** (2.4375), so 24 dp is 58.5 pixels and has to be rounded. The app rounds to 59; Chrome drew 59 wide and 58 high. That's under 0.1 mm.
 - **Both phones can draw a smaller frame and stretch it to the panel.** iPhone does it with Display Zoom; the Pixel does it at its default "High" resolution (1080 px drawn, 1344 px panel). It changes the mm, not the match.
 - **The same number is not the same mm on every phone.** 44 is 7.3 mm on the iPhone, 8.9 mm zoomed and 7.0 mm on the Pixel.
 

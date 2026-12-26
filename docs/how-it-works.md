@@ -24,14 +24,17 @@ sequenceDiagram
 ## One way to run every check
 
 ```bash
-checks/<check>/<platform>.sh <run-folder>          # units, fontscale, reflow, contrast, cases
+checks/<check>/<platform>.sh <run-folder>          # units, fontscale, reflow, contrast, cases, boxes
 checks/roles/<platform>.sh <run-folder> <app>      # roles: one app per run; add "state" to tick the checkbox
+checks/roles/ios-system.sh <run-folder> <name> <bundle-id> ["Label|Label"]   # roles: an app already on the Simulator
+python3 checks/<check>/summarize.py <run-folder>   # make the summary table from the raw files
 ```
 
 - `<run-folder>` is where results go. Use a new dated folder, like `results/units/2026-12-18`.
 - **Android:** the script uses the one connected device. With more than one, set `ANDROID_SERIAL=emulator-5554`.
 - **iOS:** the script uses the one booted Simulator. With more than one, set `IOS_DEVICE="iPhone 17"` (a name or UDID).
 - Run a script with no arguments to see its usage (exit code 2). A failed measurement stops the run with a message (exit code 1).
+- The boxes check needs a real phone, so it always wants `ANDROID_SERIAL` or `IOS_DEVICE`.
 
 ## What each script promises
 
@@ -39,31 +42,44 @@ checks/roles/<platform>.sh <run-folder> <app>      # roles: one app per run; add
 |---|---|
 | 🔍 **Checks the setting took** | After changing a setting, the script reads it back. If it didn't stick, it stops. |
 | 🧹 **Leaves the device as it found it** | An `EXIT` trap resets settings and removes the test app, even when the run fails. |
-| 💾 **Never damages saved results** | A result file is written under a temporary name and renamed only when the whole run worked. |
-| 🧾 **Says what it ran on** | Device, OS build, browser or screen-reader version and tool versions are saved inside the result file. |
+| 💾 **Keeps saved results safe** | A result file is written under a temporary name and renamed only when the whole run worked. |
+| 🧾 **Says what it ran on** | Device, OS, and browser or screen-reader version are saved next to the results, in `android-device.json`, `ios-device.json` or `iphone-device.json`, once the run has worked. |
+| 🛑 **Fails instead of guessing** | A screen-reader walk that stops before the last control is an error, not a shorter result. |
 
 ## Where things are
 
+```text
+lib/       shared helpers: no check reaches into another check
+checks/    one folder per check: README, scripts, test page or app, summarize.py
+results/   what the scripts saved: results/<check>/<date>/
+tools/     work on saved results only: figures, doc and result checks
+docs/      this page, related work, and the images the READMEs show
+```
+
 | Path | What it is |
 |---|---|
-| `checks/<check>/` | One folder per check: a README, the scripts, and the test page or app |
-| `checks/<check>/summarize.py` | Turns a run's raw files into the table the README quotes |
-| `results/<check>/<date>/` | Raw results of one run: JSON lines, screenshots, summary. Folder names are UTC dates |
-| `lib/common.sh` | `die`, `usage`, `json_row`, `start_server`, `wait_for_report` |
-| `lib/android.sh` | `adb`, `dev`, `wait_boot`, `install_app`, `launch_and_read`, `max_density`, `reset_display` |
-| `lib/ios.sh` | `ios_device`, `sim_lookup`, `phone_lookup` |
+| `lib/common.sh` | `die`, `usage`, `json_row`, `save_device`, `start_server`, `wait_for_report` |
+| `lib/android.sh` | `adb`, `dev`, `wait_boot`, `install_app`, `launch_and_read`, `save_android_device`, `pkg_version`, `nodes`, `require_talkover`, `reset_display` |
+| `lib/ios.sh` | `ios_device`, `sim_lookup`, `phone_lookup`, `save_ios_device`, `xcode_test` |
+| `lib/talkback.mjs` | The one place that talks to [mweb-talkover](https://github.com/msr2604/mweb-talkover), which drives TalkBack |
+| `lib/android-nodes/` | Reads what every control on screen exposes, from outside the app |
 | `lib/build-apk.sh` | Builds a check's `android-app/` with plain SDK tools (no Gradle) |
-| `tools/serve.py` | Serves the test pages and saves what they report |
+| `lib/serve.py` | Serves the test pages and saves what they report |
+| `checks/<check>/summarize.py` | Turns a run's raw files into the table the README quotes. Reads files only; no device |
+| `tools/test.sh` | Everything CI checks, in one command |
+| `tools/rebuild.sh` | Makes every summary and figure again, and fails if one changes |
 | `tools/figures.py` | Draws `docs/images/*.svg` from the newest results |
+| `tools/check_results.py` | Checks that result folders keep [the rules](../results/README.md) |
 | `tools/check_docs.py` | Checks that links work and that quoted speech matches the results |
 
-## Three kinds of check
+## Four kinds of check
 
 | Kind | Checks | How it measures | Raw result |
 |---|---|---|---|
-| 🌐 Web page | units, contrast | `page.html` in Chrome or Safari reports to `tools/serve.py` | `web-reports.jsonl` |
+| 🌐 Web page | units, contrast | `page.html` in Chrome or Safari reports to `lib/serve.py` | `web-reports.jsonl` |
 | 🤖 Small Android app | fontscale, reflow | the app logs one JSON line to logcat | `android-*.jsonl` |
-| 🗣️ Screen reader | roles | TalkBack through [mweb-talkover](https://github.com/msr2604/mweb-talkover); VoiceOver through an Xcode UI test | `<app>-talkback.json`, `<app>-voiceover.json`; with `state`, also what the app exposes (`<app>-nodes-*.jsonl`, `<app>-events.txt`) |
+| 📱 Real phone | boxes | an app draws boxes natively and in a web view; the script counts their pixels in a screenshot | `<setting>-*.json`, `<setting>-*.png` |
+| 🗣️ Screen reader | roles, cases | TalkBack through [mweb-talkover](https://github.com/msr2604/mweb-talkover); VoiceOver through an Xcode UI test | `<app>-talkback.json`, `<app>-voiceover.json`; with `state`, also what the app exposes (`<app>-nodes-*.jsonl`, `<app>-events.txt`) |
 
 ## Add a check
 
@@ -71,11 +87,10 @@ checks/roles/<platform>.sh <run-folder> <app>      # roles: one app per run; add
 2. Copy the closest script, for example `checks/fontscale/android.sh` (app) or `checks/contrast/ios.sh` (page). Keep the four promises above.
 3. Run it into `results/<name>/<date>/`.
 4. Write `checks/<name>/README.md`: the question, how to run, the result, the limits. Keep it under 60 lines.
-5. Run the same checks CI runs:
+5. Run the same checks CI runs. They need no phone or emulator:
 
 ```bash
-git ls-files '*.sh' | xargs shellcheck -x
-python3 tools/figures.py && python3 tools/check_docs.py
+tools/test.sh
 ```
 
-CI also re-makes every summary and figure from the raw data and fails if any of them changes.
+It lints the scripts, checks the result folders, makes every summary and figure again from the raw data and fails if one changes, and checks the docs.

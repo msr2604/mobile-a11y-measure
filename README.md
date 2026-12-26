@@ -4,11 +4,14 @@
 
 **Small, repeatable measurements of how Android and iOS really behave for accessibility.**
 
-WCAG gives sizes in CSS pixels. Phones use dp and points. Screen readers say whatever the toolkit hands them. This repo measures those things on an Android emulator and an iOS Simulator, and keeps the scripts, the test apps and the raw results together so anyone can run them again.
+Android measures in dp, iOS in points, and the web in CSS pixels. An app reports each control's name, role and state to the phone (it *exposes* them), and a screen reader turns that into speech by its own rules. This repo measures the sizes and records the speech, on an Android emulator, an iOS Simulator and two real phones. The scripts, the test apps and the raw results are kept together, so anyone can run them again.
 
-It is for people who build, test or write guidance for accessible mobile apps.
+## 👥 Who this is for
 
-<p align="center"><img src="docs/images/roles.svg" width="720" alt="What TalkBack says for an unchecked checkbox, an unselected radio button and a link in Android Views, Jetpack Compose, Flutter and React Native. Only Views says not checked."></p>
+- **App developers:** see what your toolkit really tells TalkBack and VoiceOver, and copy the sample controls.
+- **Testers:** see what listening, inspecting and automated checks each miss.
+- **Toolkit maintainers:** run one script to reproduce a gap or confirm a fix.
+- **Standards writers and researchers:** use the raw data, and cite it by DOI.
 
 ## ✅ What was found
 
@@ -17,22 +20,25 @@ It is for people who build, test or write guidance for accessible mobile apps.
 | 📐 | How big is 1 dp or 1 pt on the web? | **1 CSS px**, in Android Chrome and iOS Safari | [units](checks/units/) |
 | 🟥 | On a real phone, is a 44 pt or 44 dp box as big as a 44 CSS px box? | **Yes**, on an iPhone 16e and a Pixel 10 Pro XL. But 44 is 7.0 to 8.9 mm, depending on phone and zoom | [boxes](checks/boxes/) |
 | ↔️ | Can a phone screen be only 320 px wide? | **Yes**, at the largest Display size (Android) or Display Zoom (iPhone) | [reflow](checks/reflow/) |
-| 🔠 | Does the system text size change web text? | iOS: **only text in the system font**. Android Chrome: **no** | [units](checks/units/) |
-| 🔠 | Does Android's 200% font size double all text? | **No.** 12 sp doubles to 24 dp, but 57 sp only reaches 62 dp | [fontscale](checks/fontscale/) |
-| 🎨 | Do iOS system colors pass 4.5 to 1 on white? | **Not by default**: blue 3.52, red 3.57, gray 3.26 | [contrast](checks/contrast/) |
-| 🗣️ | Do Compose, Flutter and React Native sound like native? | **No.** On Android, none of the three says "not checked" for an empty checkbox | [roles](checks/roles/) |
-| 🧪 | Which way of testing finds a broken control? | **It depends.** For 10 planted faults, automated checks reported errors on 2 | [cases](checks/cases/) |
+| 🔠 | Does the system text size change web text? | iOS Safari: **only text that uses Apple's text styles**. Android Chrome 145: **no** | [units](checks/units/) |
+| 🔠 | Does Android's largest Font size double all text? | **No.** 12 sp doubles to 24 dp, but 57 sp only reaches 62 dp | [fontscale](checks/fontscale/) |
+| 🔠 | Does the end of iPhone's text size slider give the largest text? | **No.** Body text reaches 135% there, and 312% with Larger Accessibility Sizes on | [fontscale](checks/fontscale/) |
+| 🎨 | Do iOS system colors pass 4.5 to 1 on white? | **Most don't** by default: blue 3.52, red 3.57, gray 3.26. Indigo does (5.09) | [contrast](checks/contrast/) |
+| 🗣️ | Does the same control sound the same in every toolkit? | **No.** All four Android toolkits expose an unchecked checkbox's state. On reaching it, TalkBack 17.0 said "not checked" only for Android Views | [roles](checks/roles/) |
+| 🧪 | Which way of testing finds a faulty control? | **No single one.** Of 10 planted faults, automated checks flagged 2 as errors, and listening alone missed 2 on Android and 3 on iOS | [cases](checks/cases/) |
+
+<p align="center"><img src="docs/images/roles.svg" width="720" alt="What TalkBack says on reaching an unchecked checkbox and an unselected radio button in Android Views, Jetpack Compose, Flutter and React Native. Only Views says not checked."></p>
 
 > [!NOTE]
-> **Tested on:** an Android 17 emulator (Chrome 145, TalkBack 17.0), an iPhone 17 Simulator (iOS 27.2), and for a few checks a real iPhone 16e and Pixel 10 Pro XL. Each setting was run once. Other devices and versions can differ, and nothing here says whether an app passes WCAG.
+> **Tested on:** an Android 17 emulator (Chrome 145, TalkBack 17.0), an iPhone 17 Simulator (iOS 27.2), and for a few checks a real iPhone 16e and Pixel 10 Pro XL. Other devices and versions can differ. See [Limits](#️-limits).
 
 ## 🚀 Try it
 
-**No phone or emulator needed.** Rebuild every table and chart from the saved results:
+**No phone or emulator needed.** Make every table and chart again from the saved results:
 
 ```bash
 git clone https://github.com/msr2604/mobile-a11y-measure && cd mobile-a11y-measure
-python3 tools/figures.py
+tools/rebuild.sh
 ```
 
 **With an Android emulator running**, the quickest real check takes about a minute:
@@ -41,35 +47,49 @@ python3 tools/figures.py
 checks/fontscale/android.sh results/fontscale/$(date -u +%F)
 ```
 
-Every check runs the same way: `checks/<check>/<platform>.sh <new-results-folder>`. The script checks each setting took, saves the results, then puts the device back and removes its test app.
+Every check runs the same way: `checks/<check>/<platform>.sh <new-results-folder>`. The roles check takes an app name too, and the boxes check needs a real phone. The script checks each setting took, saves the results and what it ran on, then puts the device back and removes its test app.
+
+## ♻️ What you can reuse
+
+- **Six like-for-like sample apps:** the same 16 controls in Android Views, Jetpack Compose, UIKit, SwiftUI, Flutter and React Native ([checks/roles](checks/roles/)).
+- **15 sample controls**, for Android and iOS: 10 with one planted fault, 4 correct and 1 open case ([checks/cases](checks/cases/)).
+- **[`Nodes.java`](lib/android-nodes/Nodes.java):** prints what every control on an Android screen exposes, for any app, without its source code.
+- **Shell helpers** for driving an emulator or Simulator and putting it back as it was ([lib](lib/)).
+- **All raw results**, under CC BY 4.0 ([results](results/)).
 
 ## 🧰 What you need
 
 | To run | You need |
 |---|---|
 | Charts and tables from saved results | Python 3.9+ |
-| Android checks (units, fontscale, reflow) | macOS or Linux, a JDK, the Android SDK (platform 36 and build-tools), a running emulator |
-| iOS checks (units, contrast) | macOS, Xcode, a booted Simulator |
+| Android checks (units, fontscale, reflow) | macOS or Linux, a JDK, the Android SDK (platform 36 and build-tools), a running emulator. On Linux set `ANDROID_HOME` |
+| iOS checks (units, contrast, fontscale) | macOS, Xcode, a booted Simulator |
 | Boxes on a real phone ([boxes](checks/boxes/)) | iPhone: macOS, Xcode, a paired iPhone on the same Wi-Fi, an Apple team. Android: a phone with USB debugging, plus the Android tools above |
-| Screen-reader walks ([roles](checks/roles/)) | Android: Node 20+ and [mweb-talkover](https://github.com/msr2604/mweb-talkover). iOS: Xcode 27+ |
-| The Flutter and React Native test apps | Flutter; Node and CocoaPods. Compose brings its own Gradle and needs SDK platform 37 |
+| Screen-reader walks ([roles](checks/roles/), [cases](checks/cases/)) | Android: Node 22+ and [mweb-talkover](https://github.com/msr2604/mweb-talkover) 0.3.0 or newer. iOS: Xcode 27+ |
+| The Flutter and React Native test apps | Flutter; Node and CocoaPods. The Compose and cases apps bring their own Gradle and need SDK platform 37 and a network connection for the first build |
 
 ## ⚙️ How it works
 
-```mermaid
-flowchart LR
-    accTitle: How a check runs
-    accDescr: A script changes a setting on the emulator or Simulator, opens a test page or app, and saves what it reports to a results folder. Summaries and charts are made from those files.
-    S["🧪 Script<br/>checks/units/android.sh"] -->|"1 set a setting,<br/>read it back"| D["📱 Emulator or<br/>Simulator"]
-    S -->|"2 open"| T["Test page<br/>or small app"]
-    T -->|"3 reports what<br/>it measured"| R[("💾 results/units/<br/>2026-12-18/")]
-    R -->|"summarize.py<br/>figures.py"| F["📊 Tables<br/>and charts"]
-```
+Each check is one script. It changes a setting on the emulator or Simulator, reads it back, opens a small test page or app, and saves what that reports. Tables and charts are made from the saved files.
 
 More in [docs/how-it-works.md](docs/how-it-works.md): the rules every script follows, where things are, and how to add a check.
 
+## ⚠️ Limits
+
+- **Few devices.** One Android emulator and one iOS Simulator, with one version of each OS and screen reader. Three checks also use real phones.
+- **Few runs.** Most checks were run on two or more days, and each README says what matched. The boxes check and the iPhone text sizes were run once.
+- **Speech is read, not heard.** It comes from TalkBack's log and Apple's VoiceOver automation, not from recorded audio.
+- **Small sample apps.** They show what a toolkit does with one control. They don't show how often real apps get it wrong.
+- **No pass or fail.** Nothing here says whether an app meets WCAG.
+
+Each check's README lists its own limits. Earlier work is in [docs/related-work.md](docs/related-work.md).
+
+## 🤝 Help improve it
+
+Got a different result on another device or version? That's useful. [CONTRIBUTING.md](CONTRIBUTING.md) says what to include.
+
 ## 📝 Cite and license
 
-> Raut, M. (2026). *mobile-a11y-measure: repeatable Android and iOS measurements for applying WCAG 2.2 to mobile apps* [Software and data]. Zenodo. https://doi.org/10.5281/zenodo.24919426
+> Raut, M. (2026). *mobile-a11y-measure: repeatable measurements of Android and iOS accessibility behaviour* [Software and data]. Zenodo. https://doi.org/10.5281/zenodo.24919426
 
-GitHub's **"Cite this repository"** button gives BibTeX. Code is [MIT](LICENSE); results and images are [CC BY 4.0](LICENSE-DATA).
+GitHub's **"Cite this repository"** button gives BibTeX. To cite one finding, name the check and the run date, for example "roles, 2026-12-26". Code is [MIT](LICENSE); results and images are [CC BY 4.0](LICENSE-DATA).

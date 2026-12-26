@@ -1,0 +1,30 @@
+{
+  "meta": {
+    "screenReader": "TalkBack",
+    "version": "17.0.0.889642762",
+    "device": "sdk_gphone64_arm64 (emulator)",
+    "os": "Android 17 (CE2A.260420.051.A2)",
+    "tool": "mweb-talkover v0.3.0-2-g6a91475",
+    "date": "2026-12-26",
+    "app": "views"
+  },
+  "control": "Email updates",
+  "arrive": [
+    "not checked. Email updates. Check box",
+    "Double-tap to toggle"
+  ],
+  "doubleTap1": [
+    "checked"
+  ],
+  "backAfter1": [
+    "checked. Email updates. Check box",
+    "Double-tap to toggle"
+  ],
+  "doubleTap2": [
+    "not checked"
+  ],
+  "backAfter2": [
+    "not checked. Email updates. Check box",
+    "Double-tap to toggle"
+  ]
+}

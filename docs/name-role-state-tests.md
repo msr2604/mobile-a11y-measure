@@ -1,18 +1,14 @@
 # Testing name, role, state and value in mobile apps
 
-Mayuresh Raut, December 2026
+Three common ways to test a control can disagree: listening to a screen reader, reading the properties the app exposes, and running an automated check. This page compares them on 15 small sample controls, built for both Android and iOS, and gives test steps that follow from it.
 
-Three common ways to test an app can disagree about the same control: listening to a screen reader, reading the properties the app exposes, and running an automated check. I built 15 small sample controls for both Android and iOS, then checked each one all three ways.
+## What each way found
 
-**A checkbox built the wrong way can sound better than one built correctly.** On Android, a custom checkbox with its state typed into its name said “Email updates, not checked. Check box”. A custom checkbox that exposes its state correctly said only “Email updates. Check box”. (Android's own checkbox does say “not checked”.)
-
-## Results
-
-Four controls are correct. Ten have one planted fault each, and one needs a ruling on Android.
+Four controls are correct, ten have one planted fault each, and one is an open case on Android.
 
 | How the 10 faults were checked | Android | iOS |
 |---|---|---|
-| Listening: heard on reaching the control | 4 | 4 |
+| Listening: heard on arrival | 4 | 4 |
 | Listening: heard only after using the control | 4 | 2 |
 | Listening: not heard | 2 | 3 |
 | Listening: not tested | 0 | 1 |
@@ -20,18 +16,18 @@ Four controls are correct. Ten have one planted fault each, and one needs a ruli
 | Automated check: warning only | 2 | 0 |
 | Automated check: nothing reported | 6 | 8 |
 
-Inspecting the exposed properties, before and after using the control, shows all ten. That is how the faults were defined, so it isn't a score.
+Reading the exposed properties, before and after using the control, shows all ten. That is how the faults were defined, so it isn't a score.
 
-The two faults that neither screen reader gave away:
+**Listening can mislead both ways.**
 
-- **A role typed into the name.** Text with the word "button" in its name said “Sign out, button”. A real button said “Delete. Button”.
-- **A state typed into the name.** It kept up with every change, so it sounded right each time.
+- **Sounds right, isn't.** Text with the word "button" in its name said “Sign out, button”, where a real button said “Delete. Button”. A checkbox with its state typed into its name kept up with every change. The first exposes no role, and the second no state.
+- **Sounds incomplete, is right.** On Android, a custom checkbox that sets the checked flag said only “Email updates. Check box”. Android's own checkbox also adds a state text and said “not checked. Email updates. Check box”. Compose, Flutter and React Native checkboxes set only the flag too ([roles check](../checks/roles/README.md)).
 
-Both count as faults here because the role and state aren't exposed as a role and a state. If you accept words in the name instead, they aren't faults.
+Words typed into a name are counted as faults here, because the role and state aren't exposed as a role and a state. Read less strictly, those two are not faults.
 
-[The full table](../results/cases/2026-12-23/cases.md) shows what each control exposes and what was said.
+[The full table](../results/cases/2026-12-26/cases.md) shows what each control exposes and what was said.
 
-## Test steps
+## How to test a control
 
 A control means the element a screen reader stops on, together with the smaller elements inside it. In Jetpack Compose, for example, the name is often on an inner element.
 
@@ -52,31 +48,30 @@ First, find every control a person can operate, by looking and trying. Include t
 
 1. Inspect the control. Check that its state is exposed as a state or value. Words typed into the name are not a state.
 2. Use the control and check the state again. On iOS, "not selected" may be exposed only by the selected trait being absent, so compare both.
-3. With the screen reader on the control, change it. Note whether the change is spoken. If it isn't, see the open question below.
+3. With the screen reader on the control, change it. Note whether the change is spoken. If it isn't, see the open case below.
 
 ### Value
 
 1. Check that the value is exposed and correct.
 2. Change the value through the accessibility action for that kind of control, such as adjust for a slider or entering text in a field. Check that the new value is exposed.
 
-## The case that needs a ruling
+## An open case: right state, no change event
 
 Cases 11 and 12 are the same Android checkbox, with one difference. When ticked, case 11 also sends the "checked changed" event that Android's own checkbox sends. TalkBack said “checked” for case 11 and nothing for case 12, although both expose the right state.
 
-[WCAG 2.0 success criterion 4.1.2](https://www.w3.org/TR/WCAG20/#ensure-compat-rsv) says "notification of changes to these items is available". Case 12 still sends a click event. Is that enough?
+[WCAG success criterion 4.1.2](https://www.w3.org/TR/WCAG22/#name-role-value) asks that "notification of changes to these items is available to user agents, including assistive technologies". [Android's documentation](https://developer.android.com/reference/android/view/accessibility/AccessibilityEvent#CONTENT_CHANGE_TYPE_CHECKED) says a view that changes its checked state should send the "checked changed" event (Android 16 and later). For apps, W3C's [guidance for software](https://www.w3.org/TR/wcag2ict-22/) reads that as available to assistive technologies and the platform's accessibility features. Case 12 sends only a click event. This page doesn't settle whether a click alone counts, so case 12 is recorded as an open case, not as a fault.
 
 ## Limits
 
-- The faults are planted. The numbers show what each method can miss, not how often apps have these faults.
-- "Heard" and "not heard" are my judgement. Case 4 is heard only if you compare the speech with the picture. The speech is in the full table so you can judge for yourself.
-- I used one Android emulator (Android 17, TalkBack 17.0) and one iPhone simulator (iOS 27.2), with one recorded run of each. Other versions can speak differently.
-- The automated checks are Google's Accessibility Test Framework 4.1.1 and Apple's `performAccessibilityAudit`. Each ran once, before any control was used. Other tools may find more.
-- On iOS, I didn't test speech at the moment of change.
-- The samples use Android Views and UIKit. I didn't build them in Compose, SwiftUI, Flutter or React Native.
+- The faults are planted. The numbers show what each way of testing can miss, not how often apps have these faults.
+- "Heard" and "not heard" are one person's judgement. Case 4 is heard only if you compare the speech with the picture. The speech is in the full table so you can judge for yourself.
+- One Android emulator (Android 17, TalkBack 17.0) and one iPhone Simulator (iOS 27.2). The samples were run on 2026-12-23 and again on 2026-12-26, with the same result. Other versions can speak differently.
+- The automated checks are Google's Accessibility Test Framework 4.1.1 and Apple's `performAccessibilityAudit`. Each ran once per run, before any control was used. Other tools may find more.
+- On iOS, speech at the moment of change wasn't tested, and the properties are read by the app itself.
+- The samples use Android Views and UIKit. They weren't built in Compose, SwiftUI, Flutter or React Native.
 
 ## Try it
 
 - [How to run the 15 samples](../checks/cases/README.md)
 - [What six app toolkits say for 16 common controls](../checks/roles/README.md)
-
-An earlier version of this page, also from 23 December 2026, called a Compose slider, a Flutter link and a React Native checkbox failures. The evidence didn't support that, so those examples are gone.
+- [Earlier work on testing with screen readers](related-work.md)

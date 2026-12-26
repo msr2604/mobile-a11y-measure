@@ -1,0 +1,57 @@
+device	iPhone-17 (Simulator), iOS-27-2
+before	Cases Case 1
+before	Delete Button
+before	Case 2
+before	Button
+before	Case 3
+before	Deletes the message Button
+before	Case 4
+before	Mute Button
+before	Case 5
+before	Sign out
+before	Case 6
+before	Sign out, button
+before	Case 7
+before	Email updates Switch button off Double tap to toggle setting.
+before	Case 8
+before	Email updates Switch button Double tap to toggle setting.
+before	Case 9
+before	Email updates, not checked Switch button Double tap to toggle setting.
+before	Case 10
+before	Email updates Switch button off Double tap to toggle setting.
+before	Case 11
+before	Email updates Switch button off Double tap to toggle setting.
+before	Case 12
+before	Email updates Switch button off Double tap to toggle setting.
+before	Case 13
+before	Brightness 60% adjustable Swipe up or down with one finger to adjust the value.
+before	Case 14
+before	Brightness adjustable Swipe up or down with one finger to adjust the value.
+before	Case 15
+before	Brightness 60% adjustable Swipe up or down with one finger to adjust the value.
+before	End of list
+after	Cases Case 4
+after	Mute Button
+after	Case 5
+after	Sign out
+after	Case 6
+after	Sign out, button
+after	Case 7
+after	Email updates Switch button on Double tap to toggle setting.
+after	Case 8
+after	Email updates Switch button Double tap to toggle setting.
+after	Case 9
+after	Email updates, checked Switch button Double tap to toggle setting.
+after	Case 10
+after	Email updates Switch button off Double tap to toggle setting.
+after	Case 11
+after	Email updates Switch button on Double tap to toggle setting.
+after	Case 12
+after	Email updates Switch button on Double tap to toggle setting.
+after	Case 13
+after	Brightness 60% adjustable Swipe up or down with one finger to adjust the value.
+after	Case 14
+after	Brightness adjustable Swipe up or down with one finger to adjust the value.
+after	Case 15
+after	Brightness 60% adjustable Swipe up or down with one finger to adjust the value.
+after	End of list

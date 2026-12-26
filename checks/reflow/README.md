@@ -1,6 +1,6 @@
 # ↔️ Reflow check: how small can the screen get?
 
-**Question:** WCAG's reflow rule (1.4.10) is tested at 320 CSS px wide, or 256 CSS px high. Can a phone really end up that small? (1 dp = 1 CSS px, see [units](../units/).)
+**Question:** WCAG's reflow rule (1.4.10) is tested at 320 CSS px wide for content that scrolls up and down, and at 256 CSS px high for content that scrolls sideways. Can a phone really end up that small? (1 dp = 1 CSS px, see [units](../units/).)
 
 <p align="center"><img src="../../results/reflow/2026-12-18/android-reflow-largest-portrait.png" width="150" alt="Test app at the largest Display size in portrait: the usable space is 320 by 663 dp"> &nbsp; <img src="../../results/reflow/2026-12-18/android-reflow-largest-landscape.png" width="330" alt="Test app at the largest Display size in landscape: the usable space is 711 by 272 dp"></p>
 
@@ -43,6 +43,7 @@ With Display Zoom set to Larger Text, Safari gives a page exactly 320 px wide up
 ## Limits
 
 - One emulator and one iPhone. Other phones have other Display size steps and screen sizes.
+- The iPhone's model and iOS version were noted by hand. Its result file holds only what Safari reports.
 - This is not WCAG's 400% zoom test. It shows that the 320 and 256 px sizes do happen on phones at the largest display settings.
 - Android: space inside the system bars. An app's own toolbar takes more. An earlier run (2026-12-07) reported no bottom bar and so 296 dp sideways.
 - iPhone: Safari's page with Safari's bars showing, not a native app. Display Zoom and rotation were set by hand, and each reading is the [units](../units/) page. At Larger Text, Safari's default body text was 19 px instead of 17.

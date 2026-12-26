@@ -1,0 +1,4 @@
+click Email updates: true
+event TYPE_WINDOW_CONTENT_CHANGED changes=8192 class=android.widget.CheckBox checked=true text=[]
+event TYPE_VIEW_CLICKED changes=0 class=android.widget.CheckBox checked=true text=[Email updates]
+event TYPE_WINDOW_CONTENT_CHANGED changes=64 class=android.widget.CheckBox checked=true text=[]
