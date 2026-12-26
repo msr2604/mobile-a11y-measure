@@ -49,6 +49,37 @@ max_density() {
   echo $(( d < $3 * 3 / 2 ? d : $3 * 3 / 2 ))
 }
 
+# Version name of an installed package, e.g. pkg_version com.android.chrome
+pkg_version() { dev dumpsys package "$1" | awk -F= '/versionName/ && !v {v=$2} END {print v}'; }
+
+# Save what the run was made on to <run-folder>/android-device.json. Call it after the results are in place.
+# Args: run-folder [key value]...   The extra pairs name the tools used, e.g. chrome 145.0.7632.26
+save_android_device() {
+  local kind=phone
+  case "$(dev getprop ro.hardware)" in ranchu | goldfish*) kind=emulator ;; esac
+  save_device "$1" android device "$(dev getprop ro.product.model)" kind "$kind" \
+    os "Android $(dev getprop ro.build.version.release)" sdk "$(dev getprop ro.build.version.sdk)" \
+    build "$(dev getprop ro.build.id)" "${@:2}"
+}
+
+# Find mweb-talkover, which drives TalkBack: next to this repo, or where TALKOVER points. Exports TALKOVER.
+require_talkover() {
+  export TALKOVER="${TALKOVER:-$ROOT/../mweb-talkover}"
+  [ -f "$TALKOVER/src/android/backend.js" ] \
+    || die "mweb-talkover not found at $TALKOVER (git clone https://github.com/msr2604/mweb-talkover next to this repo, or set TALKOVER)"
+}
+talkover_version() { git -C "$TALKOVER" describe --tags --always; }
+talkback_version() { pkg_version com.google.android.marvin.talkback; }
+
+# Nodes (lib/android-nodes) reads what every control on screen exposes, from outside the app.
+#   nodes_install            build it and put it on the device
+#   nodes [click <name>|...] run it; see Nodes.java for the commands
+#   nodes_remove             take it off the device; safe in an EXIT trap
+export NODES_DEX=/data/local/tmp/nodes.dex
+nodes_install() { adb push "$("$ROOT/lib/android-nodes/build.sh")" "$NODES_DEX" >/dev/null; }
+nodes() { adb shell "CLASSPATH=$NODES_DEX app_process / Nodes $*"; }
+nodes_remove() { adb shell rm -f "$NODES_DEX" >/dev/null 2>&1 || true; }
+
 # Device facts for result rows: "model sdk build-id".
 device_info() { echo "$(dev getprop ro.product.model | tr ' ' '-') $(dev getprop ro.build.version.sdk) $(dev getprop ro.build.id)"; }
 

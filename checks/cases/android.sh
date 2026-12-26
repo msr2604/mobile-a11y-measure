@@ -11,18 +11,16 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/../../lib/android.sh"
 [ $# -eq 1 ] || usage "checks/cases/android.sh <run-folder>"
 RUN=$1
-export TALKOVER="${TALKOVER:-$ROOT/../mweb-talkover}"
-[ -f "$TALKOVER/src/android/backend.js" ] || die "mweb-talkover not found at $TALKOVER (see checks/roles/README.md)"
+require_talkover
 export ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
 CHANGING="4 7 8 9 10 11 12"
 
 (cd "$HERE/android-app" && ./gradlew --quiet assembleDebug)
 wait_boot
-trap 'adb uninstall measure.cases >/dev/null 2>&1 || true; adb shell rm -f /data/local/tmp/nodes.dex >/dev/null 2>&1 || true' EXIT
+trap 'adb uninstall measure.cases >/dev/null 2>&1 || true; nodes_remove' EXIT
 adb install -r "$HERE/android-app/app/build/outputs/apk/debug/app-debug.apk" >/dev/null
-adb push "$("$ROOT/checks/roles/android-nodes/build.sh")" /data/local/tmp/nodes.dex >/dev/null
+nodes_install
 mkdir -p "$RUN"
-nodes() { adb shell "CLASSPATH=/data/local/tmp/nodes.dex app_process / Nodes $*"; }
 open_app() { adb shell am force-stop measure.cases; adb shell am start -W -n measure.cases/.MainActivity "$@" >/dev/null; sleep 3; }
 
 adb logcat -c
@@ -36,11 +34,15 @@ grep -q '"done"' "$RUN/android-scan.jsonl" || die "FAILED: the automated scan di
 
 open_app
 nodes > "$RUN/android-nodes-before.jsonl"
-for n in $CHANGING; do nodes click "id:case$n" >/dev/null 2>&1; done
+for n in $CHANGING; do
+  clicked=$(nodes click "id:case$n" 2>&1 >/dev/null) || true
+  grep -q "^click id:case$n: true" <<< "$clicked" || die "FAILED: could not click case $n"
+done
 nodes > "$RUN/android-nodes-after.jsonl"
 # The same screen as Android's own command line tool shows it, for testers without source code.
 adb shell 'uiautomator dump /data/local/tmp/ui.xml >/dev/null; cat /data/local/tmp/ui.xml; rm /data/local/tmp/ui.xml' > "$RUN/android-uiautomator.xml"
 for n in 13 14 15; do nodes increase "case$n"; done > "$RUN/android-sliders.jsonl"
 
 node "$HERE/walk.mjs" "$RUN/android-talkback.json" "${CHANGING// /,}"
+save_android_device "$RUN" talkback "$(talkback_version)" talkover "$(talkover_version)"
 echo "saved $RUN/android-*"

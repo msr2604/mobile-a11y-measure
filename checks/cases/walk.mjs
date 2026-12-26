@@ -1,32 +1,27 @@
 // Walks the test cases with TalkBack. At each control it saves what TalkBack says. On cases that change,
 // it double-taps, then saves what is said at that moment, the events the app sent, and what is said on return.
 // Usage: TALKOVER=<mweb-talkover checkout> node walk.mjs <out.json> <changing case numbers, e.g. 4,8,9>
-import { execFileSync, spawn } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
-import path from 'node:path';
+import { openTalkBack, sleep as wait } from '../../lib/talkback.mjs';
 const [out, changing] = process.argv.slice(2);
+if (!changing) { console.error('usage: walk.mjs <out.json> <changing case numbers, e.g. 4,8,9>'); process.exit(2); }
 const change = new Set(changing.split(',').map(Number));
-const { AndroidBackend, adbPath } = await import(path.resolve(process.env.TALKOVER, 'src/android/backend.js'));
-const serial = process.env.ANDROID_SERIAL || execFileSync(adbPath(), ['get-serialno'], { encoding: 'utf8' }).trim();
-const adb = (...a) => execFileSync(adbPath(), ['-s', serial, ...a], { encoding: 'utf8' }).trim();
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const backend = new AndroidBackend({ serial });
+const { backend, adb, adbPath, serial, meta } = await openTalkBack();
+const nodes = `CLASSPATH=${process.env.NODES_DEX ?? '/data/local/tmp/nodes.dex'} app_process / Nodes`; // see lib/android.sh
 let said = [], events = [];
 backend.on('output', ({ data }) => said.push(data));
 const does = async (g, settleMs) => { said = []; events = []; await backend.gesture(g, settleMs ? { settleMs } : {}); return [...said]; };
-const result = {
-  meta: { screenReader: 'TalkBack', version: (await backend.capabilities()).atVersion,
-    os: `Android ${adb('shell', 'getprop', 'ro.build.version.release')}`, device: 'emulator', date: new Date().toISOString().slice(0, 10) },
-  cases: {},
-};
+const result = { meta, cases: {} };
 const own = (es) => es.filter((e) => !/HOVER|TOUCH|GESTURE|ACCESSIBILITY_FOCUS|ANNOUNCE/.test(e)); // sent by the app
 let listen;
+process.once('exit', () => listen?.kill());
 await backend.start();
 try {
   adb('shell', 'am', 'force-stop', 'measure.cases');
   adb('shell', 'am', 'start', '-W', '-n', 'measure.cases/.MainActivity');
   await wait(3000);
-  listen = spawn(adbPath(), ['-s', serial, 'shell', 'CLASSPATH=/data/local/tmp/nodes.dex app_process / Nodes listen 240']);
+  listen = spawn(adbPath, ['-s', serial, 'shell', `${nodes} listen 240`]);
   listen.stdout.on('data', (d) => events.push(...String(d).split('\n').filter((l) => l.startsWith('event '))));
   await wait(3000);
   let now = 1; // TalkBack starts on the first title, so the first swipe lands on control 1
@@ -50,7 +45,7 @@ try {
     }
   }
   listen.kill();
-  result.valuesAfterAdjust = Object.fromEntries(adb('shell', 'CLASSPATH=/data/local/tmp/nodes.dex app_process / Nodes').split('\n')
+  result.valuesAfterAdjust = Object.fromEntries(adb('shell', nodes).split('\n')
     .map((l) => JSON.parse(l)).filter((n) => /case1[345]$/.test(n.id ?? '')).map((n) => [n.id.match(/\d+$/)[0], n.range]));
 } finally { listen?.kill(); await backend.stop(); adb('shell', 'am', 'force-stop', 'measure.cases'); }
 if (Object.keys(result.cases).length !== 15) throw new Error(`reached ${Object.keys(result.cases).length} of 15 cases`);

@@ -165,15 +165,14 @@ def roles_svg() -> str:
     walks = [(title, json.loads((run / f"{app}-talkback.json").read_text())) for app, title in roles.APPS["talkback"]]
     said = [(title, roles.spoken(w)) for title, w in walks]
     # control, the word a blind user needs to hear, and what to call it when it's missing
-    rows = [("Checkbox, unchecked", "not checked", "no state"),
-            ("Radio, not selected", "not selected", "no state"),
-            ("Link on its own", "link", "no “Link”")]
+    rows = [("Checkbox, unchecked", "not checked", "state not spoken"),
+            ("Radio, not selected", "not selected", "state not spoken")]
     w, left, col, row_h, top = 760, 150, 150, 86, 96
     h = top + len(rows) * row_h + 14
     meta = walks[0][1]["meta"]
     out = [text(20, 30, "The same control in four Android toolkits: what TalkBack says", 17, weight="bold"),
            text(20, 52, f"TalkBack {meta['version'].split('.')[0]}, {meta['os'].split(' (')[0]} emulator. "
-                        "Orange = the state or role is not spoken.", 13, MUTED)]
+                        "Every app exposes the state. Orange = it is not spoken.", 13, MUTED)]
     for i, (title, _) in enumerate(said):
         out.append(text(left + i * col, top - 14, title, 13, ACCENT, "bold"))
     for r, (control, need, missing) in enumerate(rows):
@@ -188,7 +187,7 @@ def roles_svg() -> str:
                 out.append(text(left + i * col, y + 24 + n * 17, line, 12.5, INK if ok else BAD))
             if not ok:
                 out.append(text(left + i * col, y + row_h - 12, missing, 11.5, BAD, "bold"))
-    return svg(w, h, "".join(out), "What TalkBack says for an unchecked checkbox, an unselected radio button and a link "
+    return svg(w, h, "".join(out), "What TalkBack says for an unchecked checkbox and an unselected radio button "
                                    "in Android Views, Jetpack Compose, Flutter and React Native")
 
 

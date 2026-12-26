@@ -26,15 +26,14 @@ def heard() -> str:
     """Everything the screen readers said in the newest roles walk, as one text."""
     run = sorted(p for p in (ROOT / "results/roles").iterdir() if (p / "talkback.md").exists())[-1]
     said = []
-    for f in run.glob("*.json"):
+    apple = sorted((ROOT / "results/roles").glob("*/apple-*-voiceover.json"))  # walks of Apple's own apps, any run
+    for f in {*run.glob("*-talkback.json"), *run.glob("*-voiceover.json"), *apple}:
         walk = json.loads(f.read_text())
-        for stop in [walk["launch"], walk["top"]] + [s["said"] for s in walk["steps"]]:
-            said += stop
+        if "steps" in walk:  # a walk; the state check's files are added below
+            for stop in [walk["launch"], walk.get("top", [])] + [s["said"] for s in walk["steps"]]:
+                said += stop
     # ... and in the runs that tick the checkbox (checks/roles/<platform>.sh <run-folder> <app> state).
     said += [f.read_text() for f in sorted((ROOT / "results/roles").glob("*/*-state-*"))]
-    # ... and in the walks of Apple's own apps (checks/roles/ios-system.sh).
-    for f in sorted((ROOT / "results/roles").glob("*/apple-*-voiceover.json")):
-        said += [line for stop in json.loads(f.read_text())["steps"] for line in stop["said"]]
     # ... and in the runs of the 15 test cases.
     said += [f.read_text() for name in ("*/android-talkback.json", "*/ios-voiceover.tsv") for f in sorted((ROOT / "results/cases").glob(name))]
     return "\n".join(said).replace("\n", " ")

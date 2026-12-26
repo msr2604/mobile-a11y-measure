@@ -32,6 +32,24 @@ for rt, ds in json.load(sys.stdin)["devices"].items():
   echo "$found"
 }
 
+# Save what the run was made on to <run-folder>/ios-device.json (Simulator) or iphone-device.json (a real iPhone).
+# Call it after the results are in place. Args: run-folder device-type runtime kind [key value]...
+#   e.g. save_ios_device "$RUN" iPhone-17 iOS-27-2 Simulator
+save_ios_device() {
+  local platform=ios
+  [ "$4" = Simulator ] || platform=iphone
+  save_device "$1" "$platform" device "${2//-/ }" kind "$4" os "$(sed -E 's/^([A-Za-z]+)-/\1 /; s/-/./g' <<< "$3")" \
+    xcode "$(xcodebuild -version | tr '\n' ' ' | sed 's/ *$//')" "${@:5}"
+}
+
+# Run a UI test on a Simulator or an iPhone. Everything xcodebuild prints is added to <log>.
+# TEST_RUNNER_* variables set by the caller reach the test without the prefix.
+# Args: project-folder scheme udid derived-data-folder log [more xcodebuild arguments]
+xcode_test() {
+  (cd "$1" && xcodebuild test -project "$2.xcodeproj" -scheme "$2" -destination "id=$3" \
+    -derivedDataPath "$4" "${@:6}") >> "$5" 2>&1
+}
+
 # Find a paired physical iPhone by name or UDID. Prints "UDID MODEL iOS-VERSION",
 # e.g. "00008140-… iPhone-16e iOS-27-2-1". Prints nothing if there's no match.
 phone_lookup() {

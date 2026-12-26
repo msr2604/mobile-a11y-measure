@@ -8,3 +8,9 @@ checks/roles/compose-app/build/
 checks/cases/android-app/.gradle/
 checks/cases/android-app/build/
 checks/cases/android-app/app/build/
+lib/build/
+local.properties
+xcuserdata/
+.idea/
+node_modules/
+*.log

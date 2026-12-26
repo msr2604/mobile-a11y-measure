@@ -63,8 +63,8 @@ echo "done chrome"
 # The panel's own resolution: the widest display mode (the screen may render smaller and scale up).
 PANEL=$(dev dumpsys display | grep -o 'width=[0-9]*' | cut -d= -f2 | sort -n | tail -1)
 read -r MODEL SDK BUILD <<< "$(device_info)"
-version() { dev dumpsys package "$1" | awk -F= '/versionName/ && !v {v=$2} END {print v}'; }
 json_row model "$MODEL" sdk "$SDK" build "$BUILD" panelPx "$PANEL" setting "$SETTING" \
-  chrome "$(version com.android.chrome)" webview "$(version com.google.android.webview)" \
+  chrome "$(pkg_version com.android.chrome)" webview "$(pkg_version com.google.android.webview)" \
   date "$(date -u +%FT%TZ)" > "$RUN/$SETTING-device.json"
+save_android_device "$RUN" chrome "$(pkg_version com.android.chrome)"
 echo "saved $RUN/$SETTING-*"

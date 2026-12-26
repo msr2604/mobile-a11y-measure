@@ -24,52 +24,11 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
 
-      - name: Shell scripts parse and pass shellcheck
-        run: |
-          git ls-files '*.sh' | while read -r f; do bash -n "$f"; done
-          git ls-files -z '*.sh' | xargs -0 shellcheck -x
-
-      - name: Shared helpers behave
-        run: |
-          . lib/android.sh
-          [ "$(json_row a x n 37 f 1.0 v 1.2.3)" = '{"a": "x", "n": 37, "f": 1.0, "v": "1.2.3"}' ]
-          [ "$(lines /nonexistent)" = 0 ]
-          [ "$(max_density 1080 2400 420)" = 540 ]
-          rc=0; (usage "x <y>") 2>/dev/null || rc=$?; [ "$rc" = 2 ]
-
-      - name: Python and Node parse
-        run: |
-          python -m py_compile tools/*.py checks/*/*.py
-          for f in checks/*/*.mjs; do node --check "$f"; done
-
-      - name: Result files are valid JSON
-        run: |
-          python - <<'PY'
-          import json, pathlib
-          for p in pathlib.Path("results").rglob("*.json*"):
-              text = p.read_text()
-              if p.suffix == ".jsonl":
-                  for line in text.splitlines():
-                      if line.strip():
-                          json.loads(line)
-              else:
-                  json.loads(text)
-          print("ok")
-          PY
-
-      - name: Summaries and figures rebuild unchanged from the raw data
-        run: |
-          for check in units contrast roles boxes cases; do
-            run=$(ls -d results/$check/20*/ | tail -1)
-            python checks/$check/summarize.py "$run"
-          done
-          python tools/figures.py
-          git diff --exit-code -- results/ docs/images/
-
-      - name: Docs match the repo (links, quoted speech)
-        run: python tools/check_docs.py
+      # The same command works on your own machine. It needs no phone, emulator or Simulator.
+      - name: Scripts, result folders, summaries and docs
+        run: tools/test.sh
 
       - name: CITATION.cff is valid
         run: |
-          pip install --quiet cffconvert
+          pip install --quiet cffconvert==2.0.0
           cffconvert --validate

@@ -28,7 +28,7 @@ WPX=${SIZE%x*}; HPX=${SIZE#*x}
 DENS=$(dev wm density | awk -F': ' '/Physical density/{print $2}')  # e.g. 420
 MAXDENS=$(max_density "$WPX" "$HPX" "$DENS")                        # largest Display size step
 read -r MODEL SDK BUILD < <(device_info)
-CHROME=$(dev dumpsys package com.android.chrome | awk -F= '/versionName/ && !v {v=$2} END {print v}')
+CHROME=$(pkg_version com.android.chrome)
 
 measure() { # label density font_scale
   local label=$1 dens=$2 fs=$3
@@ -68,3 +68,4 @@ measure displaymax       "$MAXDENS" 1.0
 measure displaymax-f200  "$MAXDENS" 2.0
 dev am force-stop com.android.chrome
 mv "$NATIVE.tmp" "$NATIVE"
+save_android_device "$RUN" chrome "$CHROME"

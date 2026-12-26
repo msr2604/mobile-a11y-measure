@@ -2,19 +2,14 @@
 // on arrival, at each change, and when moving away and back after each change.
 // Usage: node state-walk.mjs <out.json> <package> <app> <control name>
 import { writeFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
-import path from 'node:path';
+import { openTalkBack, sleep as wait } from '../../lib/talkback.mjs';
 const [out, pkg, app, name] = process.argv.slice(2);
-const TALKOVER = path.resolve(process.env.TALKOVER);
-const { AndroidBackend, adbPath } = await import(path.join(TALKOVER, 'src/android/backend.js'));
-const serial = process.env.ANDROID_SERIAL ?? 'emulator-5554';
-const adb = (...a) => execFileSync(adbPath(), ['-s', serial, ...a], { encoding: 'utf8' });
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+if (!name) { console.error('usage: state-walk.mjs <out.json> <package> <app> <control name>'); process.exit(2); }
+const { backend, adb, meta } = await openTalkBack();
 let said = [];
-const backend = new AndroidBackend({ serial });
 backend.on('output', ({ data }) => said.push(data));
 const did = async (g) => { said = []; await backend.gesture(g, { settleMs: 2500 }); return [...said]; };
-const result = { app, control: name, talkback: (await backend.capabilities()).atVersion };
+const result = { meta: { ...meta, app }, control: name };
 adb('shell', 'am', 'force-stop', pkg);
 await backend.start();
 try {

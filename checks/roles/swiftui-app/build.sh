@@ -30,5 +30,5 @@ cat > "$APP/Info.plist" <<PLIST
   <key>UILaunchScreen</key><dict/>
 </dict></plist>
 PLIST
-codesign -s - "$APP" 2>/dev/null
+codesign -s - "$APP"
 echo "$APP"

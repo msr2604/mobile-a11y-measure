@@ -1,13 +1,25 @@
 #!/usr/bin/env bash
-# Prints the size iOS gives each built-in text style at every text size setting.
-# Usage: IOS_DEVICE=<simulator UDID> checks/fontscale/ios.sh results/fontscale/<run>
-# It asks iOS directly, so no setting is changed. The simulator must be booted.
+# Font-scale check, iOS side: print the size iOS gives each built-in text style at every text size setting.
+# It asks iOS directly inside the Simulator, so no setting is changed.
+#
+# Usage: checks/fontscale/ios.sh <run-folder>
+#   IOS_DEVICE=<Simulator name or UDID> picks the Simulator (default: the booted one).
+#   Writes <run-folder>/ios-textsizes.jsonl.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
-RUN="${1:?usage: IOS_DEVICE=<udid> $0 <run-folder>}"
-: "${IOS_DEVICE:?set IOS_DEVICE to the UDID of a booted simulator}"
-mkdir -p "$RUN" "$HERE/build"
+# shellcheck source=../../lib/ios.sh
+. "$HERE/../../lib/ios.sh"
+[ $# -eq 1 ] || usage "checks/fontscale/ios.sh <run-folder>"
+RUN=$1
+OUT="$RUN/ios-textsizes.jsonl"
+read -r UDID TYPE RUNTIME < <(sim_lookup "$(ios_device)")
+xcrun simctl bootstatus "$UDID" -b >/dev/null
+mkdir -p "$HERE/build"
+trap 'rm -f "$OUT.tmp"' EXIT
+mkdir -p "$RUN"
 xcrun --sdk iphonesimulator swiftc -target "$(uname -m)-apple-ios18.0-simulator" -o "$HERE/build/textsizes" "$HERE/textsizes.swift"
-xcrun simctl spawn "$IOS_DEVICE" "$HERE/build/textsizes" > "$RUN/ios-textsizes.jsonl"
-[ "$(wc -l < "$RUN/ios-textsizes.jsonl")" -eq 12 ] || { echo "FAILED: expected 12 settings" >&2; exit 1; }
-echo "saved $RUN/ios-textsizes.jsonl"
+xcrun simctl spawn "$UDID" "$HERE/build/textsizes" > "$OUT.tmp"
+[ "$(lines "$OUT.tmp")" -eq 12 ] || die "FAILED: expected 12 text size settings, got $(lines "$OUT.tmp")"
+mv "$OUT.tmp" "$OUT"
+save_ios_device "$RUN" "$TYPE" "$RUNTIME" Simulator
+echo "saved $OUT"

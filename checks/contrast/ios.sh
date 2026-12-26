@@ -15,7 +15,7 @@ RUN=$1
 REPORTS="$RUN/web-reports.jsonl"
 mkdir -p "$RUN"
 
-read -r DEV _ _ < <(sim_lookup "$(ios_device)")
+read -r DEV TYPE RUNTIME < <(sim_lookup "$(ios_device)")
 xcrun simctl bootstatus "$DEV" -b >/dev/null
 trap 'xcrun simctl ui "$DEV" appearance light || true; xcrun simctl ui "$DEV" increase_contrast disabled || true; stop_server' EXIT
 start_server "$REPORTS"
@@ -39,3 +39,4 @@ for mode in light dark; do
   done
 done
 xcrun simctl terminate "$DEV" com.apple.mobilesafari 2>/dev/null || true
+save_ios_device "$RUN" "$TYPE" "$RUNTIME" Simulator

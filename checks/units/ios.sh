@@ -55,3 +55,4 @@ for size in extra-small large extra-extra-extra-large accessibility-extra-extra-
 done
 xcrun simctl terminate "$DEV" com.apple.mobilesafari 2>/dev/null || true
 mv "$NATIVE.tmp" "$NATIVE"
+save_ios_device "$RUN" "$TYPE" "$RUNTIME" Simulator

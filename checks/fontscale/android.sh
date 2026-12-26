@@ -26,3 +26,4 @@ for s in 0.85 1.0 1.15 1.3 1.5 1.8 2.0; do
   echo "$line" >> "$OUT.tmp"; echo "$s -> $line"
 done
 mv "$OUT.tmp" "$OUT"
+save_android_device "$1"

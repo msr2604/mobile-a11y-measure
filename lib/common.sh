@@ -15,14 +15,22 @@ num = lambda v: (float(v) if "." in v else int(v)) if re.fullmatch(r"-?\d+(\.\d+
 print(json.dumps({k: num(v) for k, v in zip(a[::2], a[1::2])}))' "$@"
 }
 
-# Start tools/serve.py in the background, saving page reports to <report-file>.
+# Save what a run was made on, as <run-folder>/<platform>-device.json. Scripts call this last, so a
+# failed run can't relabel results that are already in the folder.
+# Args: run-folder platform key value...   Use save_android_device or save_ios_device.
+save_device() {
+  mkdir -p "$1"
+  json_row platform "$2" "${@:3}" date "$(date -u +%FT%TZ)" > "$1/$2-device.json"
+}
+
+# Start lib/serve.py in the background, saving page reports to <report-file>.
 # Sets SERVER_PID; the caller's EXIT trap must call stop_server.
 PORT="${PORT:-8791}"
 start_server() { # report-file
-  python3 "$ROOT/tools/serve.py" "$1" "$PORT" >/dev/null 2>&1 &
+  python3 "$ROOT/lib/serve.py" "$1" "$PORT" >/dev/null 2>&1 &
   SERVER_PID=$!
   sleep 1
-  kill -0 "$SERVER_PID" 2>/dev/null || die "tools/serve.py did not start (is port $PORT in use? set PORT=)"
+  kill -0 "$SERVER_PID" 2>/dev/null || die "lib/serve.py did not start (is port $PORT in use? set PORT=)"
 }
 stop_server() {
   [ -n "${SERVER_PID:-}" ] || return 0

@@ -15,7 +15,7 @@ import org.json.JSONObject;
 
 /**
  * Draws 24, 44 and 48 dp squares natively, and below them a WebView showing the same sizes in
- * CSS px (checks/boxes/page.html, served by tools/serve.py). Logs what it measured under the
+ * CSS px (checks/boxes/page.html, served by lib/serve.py). Logs what it measured under the
  * tag "Boxes"; checks/boxes/android.sh reads it.
  */
 public class MainActivity extends Activity {

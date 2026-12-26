@@ -47,3 +47,4 @@ for label in default largest; do
   done
 done
 mv "$OUT.tmp" "$OUT"
+save_android_device "$RUN"

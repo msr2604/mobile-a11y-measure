@@ -16,9 +16,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 USAGE="checks/roles/android.sh <run-folder> views|compose|flutter|flutter-linkurl|flutter-heading|rn [state]"
 [ $# -eq 2 ] || { [ $# -eq 3 ] && [ "$3" = state ]; } || usage "$USAGE"
 RUN=$1 APP=$2 MODE=${3:-walk}
-export TALKOVER="${TALKOVER:-$ROOT/../mweb-talkover}"
-[ -f "$TALKOVER/src/android/backend.js" ] \
-  || die "mweb-talkover not found at $TALKOVER (git clone https://github.com/msr2604/mweb-talkover next to this repo, or set TALKOVER)"
+require_talkover
 
 case "$APP" in
   views)           PKG=measure.roles ;;
@@ -31,7 +29,7 @@ case "$APP" in
 esac
 
 wait_boot
-trap 'adb uninstall "$PKG" >/dev/null 2>&1 || true; adb shell rm -f /data/local/tmp/nodes.dex >/dev/null 2>&1 || true' EXIT
+trap 'adb uninstall "$PKG" >/dev/null 2>&1 || true; nodes_remove' EXIT
 if [ "$APP" = views ]; then
   TOOLKIT="Android Views"
   install_app "$HERE" roles
@@ -40,11 +38,11 @@ else
   adb install -r "$("$BUILD" apk | tail -1)" >/dev/null
 fi
 mkdir -p "$RUN"
+saved() { save_android_device "$RUN" talkback "$(talkback_version)" talkover "$(talkover_version)"; echo "saved $1"; }
 
 if [ "$MODE" = state ]; then
   NAME="Email updates"
-  adb push "$("$HERE/android-nodes/build.sh")" /data/local/tmp/nodes.dex >/dev/null
-  nodes() { adb shell "CLASSPATH=/data/local/tmp/nodes.dex app_process / Nodes $*"; }
+  nodes_install
   adb shell am force-stop "$PKG"
   adb shell am start -W -n "$PKG/.MainActivity" >/dev/null
   sleep 4
@@ -56,11 +54,11 @@ if [ "$MODE" = state ]; then
   OUT="$RUN/$APP-state-talkback.json"
   node "$HERE/state-walk.mjs" "$OUT.tmp" "$PKG" "$APP" "$NAME" || { rm -f "$OUT.tmp"; die "FAILED: TalkBack state walk of $APP"; }
   mv "$OUT.tmp" "$OUT"
-  echo "saved $OUT"
+  saved "$OUT"
   exit
 fi
 
 node "$HERE/talkback-walk.mjs" "$RUN/$APP-talkback.json.tmp" "$PKG" "$APP" "$TOOLKIT" \
   || { rm -f "$RUN/$APP-talkback.json.tmp"; die "FAILED: TalkBack walk of $APP"; }
 mv "$RUN/$APP-talkback.json.tmp" "$RUN/$APP-talkback.json"
-echo "saved $RUN/$APP-talkback.json"
+saved "$RUN/$APP-talkback.json"

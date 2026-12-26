@@ -1,6 +1,6 @@
 """Serve the checks/ folder and save what test pages report.
 
-Usage: python3 tools/serve.py <report-file.jsonl> [port]
+Usage: python3 lib/serve.py <report-file.jsonl> [port]
 
 Pages POST a JSON object to /report; each one is appended as a line to <report-file.jsonl>.
 The Android emulator reaches this server at http://10.0.2.2:<port>/,

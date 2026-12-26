@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="measure.boxes">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36" />
-    <!-- The WebView loads page.html from tools/serve.py through adb reverse (http://localhost). -->
+    <!-- The WebView loads page.html from lib/serve.py through adb reverse (http://localhost). -->
     <uses-permission android:name="android.permission.INTERNET" />
     <application android:label="Boxes" android:usesCleartextTraffic="true"
         android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">

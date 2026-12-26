@@ -76,4 +76,5 @@ echo "done safari"
 
 json_row model "$MODEL" runtime "$RUNTIME" setting "$SETTING" \
   xcode "$(xcodebuild -version | head -1)" date "$(date -u +%FT%TZ)" > "$RUN/$SETTING-device.json"
+save_ios_device "$RUN" "$MODEL" "$RUNTIME" iPhone
 echo "saved $RUN/$SETTING-*"

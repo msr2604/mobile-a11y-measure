@@ -67,14 +67,14 @@ LOG="$HERE/build/ios-$MODE-$APP.log"
 mkdir -p "$HERE/build" "$RUN"
 printf 'VOMETA\t%s (%s)\t%s\t%s\n' "$TYPE" "$KIND" "$RUNTIME" "$(xcodebuild -version | tr '\n' ' ' | sed 's/ *$//')" > "$LOG"
 # xcodebuild hands TEST_RUNNER_* variables to the UI test (without the prefix).
-(cd "$HERE/ios-app" && TEST_RUNNER_TARGET_APP="$TARGET" xcodebuild test -project Roles.xcodeproj -scheme Roles \
-  -only-testing:"RolesUITests/RolesUITests/$TEST" \
-  -destination "id=$UDID" -derivedDataPath "$HERE/build/ios-uikit" "${SIGN[@]}") >> "$LOG" 2>&1 \
-  || die "FAILED: VoiceOver walk of $APP (log: $LOG)"
+TEST_RUNNER_TARGET_APP="$TARGET" xcode_test "$HERE/ios-app" Roles "$UDID" "$HERE/build/ios-uikit" "$LOG" \
+  -only-testing:"RolesUITests/RolesUITests/$TEST" "${SIGN[@]}" || die "FAILED: VoiceOver walk of $APP (log: $LOG)"
 if [ "$MODE" = state ]; then
   grep -a '^VOROLE' "$LOG" > "$OUT" || die "FAILED: no state lines in $LOG"
+  save_ios_device "$RUN" "$TYPE" "$RUNTIME" "$KIND"
   echo "saved $OUT"
   exit
 fi
 python3 -I "$HERE/parse-voiceover.py" "$LOG" "$OUT" "$APP" "$TOOLKIT"
+save_ios_device "$RUN" "$TYPE" "$RUNTIME" "$KIND"
 echo "saved $OUT"

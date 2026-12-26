@@ -27,9 +27,8 @@ LOG="$HERE/build/ios-path-$NAME.log"
 mkdir -p "$HERE/build" "$RUN"
 printf 'VOMETA\t%s (Simulator)\t%s\t%s\n' "$TYPE" "$RUNTIME" "$(xcodebuild -version | tr '\n' ' ' | sed 's/ *$//')" > "$LOG"
 # xcodebuild hands TEST_RUNNER_* variables to the UI test (without the prefix).
-(cd "$HERE/ios-app" && TEST_RUNNER_TARGET_APP="$TARGET" TEST_RUNNER_TAPS="$TAPS" xcodebuild test -project Roles.xcodeproj \
-  -scheme Roles -only-testing:"RolesUITests/RolesUITests/testPath" \
-  -destination "id=$UDID" -derivedDataPath "$HERE/build/ios-uikit" CODE_SIGNING_ALLOWED=NO) >> "$LOG" 2>&1 \
-  || die "FAILED: VoiceOver walk of $NAME (log: $LOG)"
+TEST_RUNNER_TARGET_APP="$TARGET" TEST_RUNNER_TAPS="$TAPS" xcode_test "$HERE/ios-app" Roles "$UDID" "$HERE/build/ios-uikit" "$LOG" \
+  -only-testing:"RolesUITests/RolesUITests/testPath" CODE_SIGNING_ALLOWED=NO || die "FAILED: VoiceOver walk of $NAME (log: $LOG)"
 python3 -I "$HERE/parse-voiceover.py" "$LOG" "$RUN/$NAME-voiceover.json" "$NAME" "$TARGET, path: ${TAPS:-none}"
+save_ios_device "$RUN" "$TYPE" "$RUNTIME" Simulator
 echo "saved $RUN/$NAME-voiceover.json"

@@ -2,8 +2,9 @@
 
 Usage: python3 checks/cases/summarize.py results/cases/<run>
 
-Speech, exposed properties and scan results come from the raw files. What a tester could tell by
-listening alone ("listen" in cases.json) is a judgement; the speech is printed beside it.
+Speech, exposed properties and scan results come from the raw files. How each control was built
+("built" in cases.json: correct, planted fault or open case) is by design. What a tester could tell
+by listening alone ("listen") is one person's judgement; the speech is printed beside it.
 Exits with an error if a control doesn't expose what its case says it should.
 """
 from __future__ import annotations
@@ -99,11 +100,11 @@ def main(run: Path) -> None:
     q = lambda s: f"“{s}”" if s else "nothing"
     scan = lambda s: "error" if "error" in s else "warning" if s else "no result"
     out = ["# Fifteen sample controls, checked three ways", "",
-           f"Android: emulator, {meta['os']}, TalkBack {meta['version']}. iOS: {ios}.", "",
-           "| Case | Control | Expected | TalkBack says | VoiceOver says | By listening (Android / iOS) | Google's checks | Apple's audit |", "|---|---|---|---|---|---|---|---|"]
+           f"Android: {meta.get('device', 'emulator')}, {meta['os']}, TalkBack {meta['version']}. iOS: {ios}.", "",
+           "| Case | Control | Built as | TalkBack says | VoiceOver says | By listening (Android / iOS) | Google's checks | Apple's audit |", "|---|---|---|---|---|---|---|---|"]
     for c in cases:
         x, y = d[c["n"]]["android"], d[c["n"]]["ios"]
-        out.append(f"| {c['n']} | {c['control']} | {c['expected']} | {q(x['said'])} | {q(y['said'])} | {c['listen']['android']} / {c['listen']['ios']} | {scan(x['scan'])} | {scan(y['scan'])} |")
+        out.append(f"| {c['n']} | {c['control']} | {c['built']} | {q(x['said'])} | {q(y['said'])} | {c['listen']['android']} / {c['listen']['ios']} | {scan(x['scan'])} | {scan(y['scan'])} |")
     out += ["", "## When the control is used", "", "On Android the control was double-tapped with TalkBack on. On iOS it was tapped with VoiceOver off, then read, so speech at the moment of change wasn't tested there.", "",
             "| Case | TalkBack, at the change | TalkBack, coming back | VoiceOver, read afterwards |", "|---|---|---|---|"]
     out += [f"| {n} | {q(' / '.join(d[n]['android']['change']))} | {q(d[n]['android']['back'])} | {q(d[n]['ios']['back'])} |" for n in d if d[n]["android"]["change"] is not None]
@@ -111,14 +112,14 @@ def main(run: Path) -> None:
     out += ["", "For the sliders, TalkBack's own adjust gesture (swipe up) was used. On iOS the same action was called in code, so there is no speech to report.", "",
             "| Case | TalkBack, after the adjust gesture | Exposed value changed on Android | Exposed value changed on iOS |", "|---|---|---|---|"]
     out += [f"| {n} | {q(' / '.join(d[n]['android']['adjust']))} | {yes(d[n]['android']['moved'])} | {yes(d[n]['ios']['moved'])} |" for n in d if d[n]["android"]["adjust"] is not None]
-    faults = [c for c in cases if c["expected"] == "fail"]
+    faults = [c for c in cases if c["built"] == "planted fault"]
     count = lambda f: sum(1 for c in faults if f(c))
     out += ["", f"## Totals for the {len(faults)} planted faults", "", "| Method | Android | iOS |", "|---|---|---|"]
     for label, v in (("Listening: heard on arrival", "caught"), ("Listening: heard only after using the control", "after use"), ("Listening: not heard", "missed"), ("Listening: not tested", "not tested")):
         out.append(f"| {label} | {count(lambda c: c['listen']['android'] == v)} | {count(lambda c: c['listen']['ios'] == v)} |")
     for label, v in (("Automated: error", "error"), ("Automated: warning only", "warning"), ("Automated: no result", "no result")):
         out.append(f"| {label} | {count(lambda c: scan(d[c['n']]['android']['scan']) == v)} | {count(lambda c: scan(d[c['n']]['ios']['scan']) == v)} |")
-    out += ["", "\"By listening\" is my judgement of what a careful tester could tell from the speech, usage hints aside. The speech is next to it so you can judge for yourself. The automated checks ran once, before any control was used.", ""]
+    out += ["", "\"By listening\" is one person's judgement of what a careful tester could tell from the speech, usage hints aside. The speech is next to it so you can judge for yourself. The automated checks ran once, before any control was used.", ""]
     (run / "cases.md").write_text("\n".join(out))
     print(f"wrote {run / 'cases.md'}")
 

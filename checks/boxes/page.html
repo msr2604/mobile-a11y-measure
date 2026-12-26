@@ -33,7 +33,7 @@ window.addEventListener('load', () => setTimeout(() => {
     }),
     date: new Date().toISOString(),
   };
-  // Inside the test app a native handler takes the report; in Safari it goes to tools/serve.py.
+  // Inside the test app a native handler takes the report; in Safari it goes to lib/serve.py.
   const h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.report;
   if (h) h.postMessage(JSON.stringify(r));
   else fetch('/report', { method: 'POST', body: JSON.stringify(r) });

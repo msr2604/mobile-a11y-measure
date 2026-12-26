@@ -18,11 +18,12 @@ cleanup() { for id in measure.cases measure.cases.uitests.xctrunner; do xcrun si
 trap cleanup EXIT
 cleanup # a leftover app would keep old lines in exposed.jsonl
 LOG="$HERE/build/ios.log"
-mkdir -p "$RUN" "$HERE/build"
-(cd "$HERE/ios-app" && xcodebuild test -project Cases.xcodeproj -scheme Cases -destination "id=$UDID" \
-  -derivedDataPath "$HERE/build/ios" CODE_SIGNING_ALLOWED=NO) > "$LOG" 2>&1 || die "FAILED: iOS test cases (log: $LOG)"
+mkdir -p "$HERE/build" "$RUN"
+: > "$LOG"
+xcode_test "$HERE/ios-app" Cases "$UDID" "$HERE/build/ios" "$LOG" CODE_SIGNING_ALLOWED=NO || die "FAILED: iOS test cases (log: $LOG)"
 { printf 'device\t%s (Simulator), %s\n' "$TYPE" "$RUNTIME"; grep -aE '^CASES'$'\t''(before|after)' "$LOG" | cut -f2-; } > "$RUN/ios-voiceover.tsv"
 grep -a '^CASES'$'\t''audit' "$LOG" | cut -f3- > "$RUN/ios-audit.tsv"
 grep -q '^done' "$RUN/ios-audit.tsv" || die "FAILED: the automated audit did not finish"
 cp "$(xcrun simctl get_app_container "$UDID" measure.cases data)/Documents/exposed.jsonl" "$RUN/ios-exposed.jsonl"
+save_ios_device "$RUN" "$TYPE" "$RUNTIME" Simulator
 echo "saved $RUN/ios-*"

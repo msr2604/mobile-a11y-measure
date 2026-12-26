@@ -19,7 +19,10 @@ prepare() {
   cd "$OUT"
 }
 case "${1:-}" in
-  version) echo "React Native $RN_VERSION" ;;
+  # The version in the generated project if there is one, so a cached build can't be mislabelled.
+  version) if [ -f "$OUT/package.json" ]; then
+             echo "React Native $(sed -nE 's/.*"react-native": *"[^0-9]*([0-9.]+)".*/\1/p' "$OUT/package.json" | head -1)"
+           else echo "React Native $RN_VERSION"; fi ;;
   # Release build so the JS bundle is inside the APK (no Metro server); signed with the debug key.
   apk) prepare; (cd android && ./gradlew --quiet assembleRelease -PreactNativeArchitectures=arm64-v8a) >&2 \
        && echo "$OUT/android/app/build/outputs/apk/release/app-release.apk" ;;
