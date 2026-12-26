@@ -39,7 +39,7 @@ public class MainActivity extends Activity {
         int pad = (int) (16 * getResources().getDisplayMetrics().density);
         list.setPadding(pad, pad * 3, pad, pad * 3);
 
-        // 1. Pass: icon button with a name
+        // 1. Correct: icon button with a name
         icon(android.R.drawable.ic_menu_delete).setContentDescription("Delete");
         // 2. No name
         icon(android.R.drawable.ic_menu_delete);
@@ -64,7 +64,7 @@ public class MainActivity extends Activity {
         TextView typedRole = text("Sign out");
         typedRole.setContentDescription("Sign out, button");
         typedRole.setOnClickListener(MainActivity::respond);
-        // 7. Pass: stock checkbox
+        // 7. Correct: stock checkbox
         CheckBox box = add(new CheckBox(this));
         box.setText("Email updates");
         // 8. The tick is only drawn
@@ -73,11 +73,11 @@ public class MainActivity extends Activity {
         add(new Box(this, Box.TYPED));
         // 10. The exposed state never changes
         add(new Box(this, Box.STUCK));
-        // 11. Pass: custom checkbox that exposes its state and sends a "checked changed" event
+        // 11. Correct: custom checkbox that exposes its state and sends a "checked changed" event
         add(new Box(this, Box.CORRECT));
         // 12. The same, without that event
         add(new Box(this, Box.QUIET));
-        // 13. Pass: stock slider
+        // 13. Correct: stock slider
         SeekBar bar = add(new SeekBar(this));
         bar.setContentDescription("Brightness");
         bar.setProgress(60);

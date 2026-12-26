@@ -66,7 +66,9 @@ final class RolesViewController: UIViewController {
 
     @objc private func tick(_ tap: UITapGestureRecognizer) {
         guard let box = tap.view as? UILabel else { return }
-        box.text = box.text == "☐ Email updates" ? "☑ Email updates" : "☐ Email updates"
+        let ticked = box.accessibilityValue != "1"
+        box.text = ticked ? "☑ Email updates" : "☐ Email updates"
+        box.accessibilityValue = ticked ? "1" : "0"
     }
 
     private func build() {
@@ -84,9 +86,9 @@ final class RolesViewController: UIViewController {
         button.setTitle("Continue", for: .normal)
         stack.addArrangedSubview(button)
 
-        // 3. Checkbox, unchecked: custom, toggle-button trait (no checkbox in UIKit)
-        // Ticking it changes only what is drawn, which is the mistake being tested.
-        let email = custom("Email updates", traits: [.toggleButton])
+        // 3. Checkbox, unchecked: custom (no checkbox in UIKit). The toggle-button trait says what it
+        // is, and the value "0" or "1" is its state, the same way UISwitch reports on and off.
+        let email = custom("Email updates", traits: [.toggleButton], value: "0")
         email.accessibilityLabel = "Email updates"
         email.text = "☐ Email updates"
         email.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tick)))

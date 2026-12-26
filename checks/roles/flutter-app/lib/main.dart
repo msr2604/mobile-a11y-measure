@@ -1,6 +1,7 @@
 // One screen of Flutter's own widgets and common Semantics workarounds, in the same
 // order and with the same labels as the other roles apps, so a TalkBack or VoiceOver
 // walk records what each one is announced as.
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
@@ -17,21 +18,24 @@ class Roles extends StatelessWidget {
   const Roles({super.key});
 
   // A tappable line of text with only the Semantics flags given.
-  Widget custom(String label, {bool? checked, bool? toggled, bool group = false, bool link = false}) {
-    return Semantics(
+  Widget custom(String label, {bool? checked, bool group = false, bool link = false}) {
+    // On iOS, Flutter's own radio button also reports "selected", and gives "Not selected" as a hint.
+    final apple = defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.macOS;
+    return Builder(builder: (context) => Semantics(
       container: true,
       enabled: true,
       linkUrl: linkUrl && link ? Uri.parse('https://example.com/terms') : null,
       label: label,
       checked: checked,
-      toggled: toggled,
+      selected: group && apple ? checked : null,
+      hint: group && apple && checked == false ? WidgetsLocalizations.of(context).radioButtonUnselectedLabel : null,
       inMutuallyExclusiveGroup: group,
       link: link,
       onTap: () {},
       child: ExcludeSemantics(
         child: Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(label, style: const TextStyle(fontSize: 18))),
       ),
-    );
+    ));
   }
 
   @override
@@ -66,8 +70,11 @@ class Roles extends StatelessWidget {
                 ),
                 // 5. Switch, on
                 SwitchListTile(value: true, onChanged: (_) {}, title: const Text('Wi-Fi')),
-                // 6. Toggle with a fixed name, off
-                custom('Bold', toggled: false),
+                // 6. Toggle button, off
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: ToggleButtons(isSelected: const [false], onPressed: (_) {}, children: const [Text('Bold')]),
+                ),
                 // 7. Dropdown with a visible label
                 DropdownButtonFormField<String>(
                   initialValue: 'Red',

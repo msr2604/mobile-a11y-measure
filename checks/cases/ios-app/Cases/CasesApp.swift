@@ -35,7 +35,7 @@ final class CasesViewController: UIViewController {
             stack.leadingAnchor.constraint(equalTo: scroll.frameLayoutGuide.leadingAnchor, constant: 16),
         ])
 
-        // 1. Pass: icon button with a name
+        // 1. Correct: icon button with a name
         icon("🗑").accessibilityLabel = "Delete"
         // 2. No name
         icon("🗑")
@@ -54,7 +54,7 @@ final class CasesViewController: UIViewController {
         tappable("Sign out")
         // 6. No role; the word "button" is typed into the name
         tappable("Sign out").accessibilityLabel = "Sign out, button"
-        // 7. Pass: stock switch (UIKit has no checkbox)
+        // 7. Correct: stock switch (UIKit has no checkbox)
         add(UISwitch()).accessibilityLabel = "Email updates"
         // 8. The tick is only drawn
         add(Box(.drawn, changed))
@@ -62,11 +62,11 @@ final class CasesViewController: UIViewController {
         add(Box(.typed, changed))
         // 10. The exposed state never changes
         add(Box(.stuck, changed))
-        // 11. Pass: custom checkbox that exposes its state as a value
+        // 11. Correct: custom checkbox that exposes its state as a value
         add(Box(.correct, changed))
         // 12. The same as 11. The missing event is an Android fault
         add(Box(.correct, changed))
-        // 13. Pass: stock slider
+        // 13. Correct: stock slider
         let slider = add(UISlider())
         slider.accessibilityLabel = "Brightness"
         slider.value = 0.6

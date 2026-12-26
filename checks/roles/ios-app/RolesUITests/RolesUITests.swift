@@ -24,17 +24,20 @@ final class RolesUITests: XCTestCase {
         _ = try voiceOver.moveForward()
         emit("top", try voiceOver.moveBackward().utterance)
 
-        try walk(voiceOver)
+        // Every roles app has this line at the end of its list. A walk that never reaches it is a failure, not a result.
+        XCTAssertTrue(try walk(voiceOver).contains { $0.contains("End of list") }, "the walk never reached \"End of list\"")
     }
 
-    /// Moves forward up to 30 times, printing what VoiceOver says at each stop.
-    @MainActor
-    private func walk(_ voiceOver: XCUIVoiceOverService) throws {
+    /// Moves forward up to 30 times, printing what VoiceOver says at each stop. Returns everything it said.
+    @MainActor @discardableResult
+    private func walk(_ voiceOver: XCUIVoiceOverService) throws -> [String] {
+        var all: [String] = []
         var last = ""
         var repeats = 0
         for step in 1...30 {
             let said = try voiceOver.moveForward().utterance
             emit("\(step)", said)
+            all.append(said)
             // VoiceOver may add a hint after a pause; report it if the last speech changed.
             sleep(2)
             let later = try voiceOver.currentSpeech().utterance
@@ -43,6 +46,7 @@ final class RolesUITests: XCTestCase {
             if repeats >= 2 { break } // end of the screen
             last = said
         }
+        return all
     }
 
     /// Opens another app (TARGET_APP), taps a path of labels (TAPS, separated by "|") with VoiceOver off,
@@ -102,6 +106,7 @@ final class RolesUITests: XCTestCase {
             sleep(3)
             var said = try voiceOver.currentSpeech().utterance
             for _ in 1...8 where !said.contains("Email updates") { said = try voiceOver.moveForward().utterance }
+            XCTAssertTrue(said.contains("Email updates"), "VoiceOver never reached the checkbox")
             emit("speech tick\(tick)", said)
             try voiceOver.disable()
             sleep(1)

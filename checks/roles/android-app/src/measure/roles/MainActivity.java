@@ -66,16 +66,15 @@ public class MainActivity extends Activity {
         wifi.setText("Wi-Fi");
         wifi.setChecked(true);
 
-        // 6. Toggle button, off
+        // 6. Toggle button, off. It keeps its own ON and OFF text, which is also its state;
+        // the name is a content description.
         ToggleButton bold = add(new ToggleButton(this));
-        bold.setTextOn("Bold");
-        bold.setTextOff("Bold");
+        bold.setContentDescription("Bold");
         bold.setChecked(false);
 
         // 6b. The same toggle button, on
         ToggleButton italic = add(new ToggleButton(this));
-        italic.setTextOn("Italic");
-        italic.setTextOff("Italic");
+        italic.setContentDescription("Italic");
         italic.setChecked(true);
 
         // 7. Dropdown (Spinner) with a visible label

@@ -61,7 +61,7 @@ export default function App() {
         accessibilityValue={{ min: 0, max: 100, now: 60 }}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]} onAccessibilityAction={() => {}}
         style={styles.row}>
-        <Text style={styles.text}>Brightness 60%</Text>
+        <Text style={styles.text} importantForAccessibility="no" accessibilityElementsHidden>Brightness 60%</Text>
       </View>
       {/* 15. Password visibility button, on */}
       <Item label="Show password" role="togglebutton" state={{ checked: true }} />
