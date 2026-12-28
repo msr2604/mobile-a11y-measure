@@ -2,6 +2,11 @@
 
 Each release is archived on Zenodo under the DOI in the README.
 
+## Unreleased
+
+- **Docs:** a one-page map of where name, role, state and value live on Android and iOS, and how to read them without source code.
+- **Citation files:** say what the 15 sample controls are.
+
 ## 0.5.0 (2026-12-26)
 
 - **Roles:** checkbox state check: what each app exposes and what is said when it is ticked.

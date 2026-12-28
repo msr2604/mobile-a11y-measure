@@ -74,6 +74,8 @@ Each check is one script. It changes a setting on the emulator or Simulator, rea
 
 More in [docs/how-it-works.md](docs/how-it-works.md): the rules every script follows, where things are, and how to add a check.
 
+Coming from web accessibility? [Where name, role, state and value live on Android and iOS](docs/name-role-state-map.md) maps the web terms to each platform's properties.
+
 ## ⚠️ Limits
 
 - **Few devices.** One Android emulator and one iOS Simulator, with one version of each OS and screen reader. Three checks also use real phones.

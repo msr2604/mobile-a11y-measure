@@ -72,6 +72,7 @@ Cases 11 and 12 are the same Android checkbox, with one difference. When ticked,
 
 ## Try it
 
+- [Where name, role, state and value live on Android and iOS](name-role-state-map.md)
 - [How to run the 15 samples](../checks/cases/README.md)
 - [What six app toolkits say for 16 common controls](../checks/roles/README.md)
 - [Earlier work on testing with screen readers](related-work.md)
