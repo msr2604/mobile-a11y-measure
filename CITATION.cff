@@ -9,8 +9,9 @@ abstract: >-
   or Safari gets at the largest Android Display size and iPhone Display Zoom; the contrast of iOS
   system colors; what TalkBack and VoiceOver say for the same 16 controls built with Android Views,
   Jetpack Compose, UIKit, SwiftUI, Flutter and React Native, and what each app exposes when a
-  checkbox is ticked; and 15 sample controls with known faults, checked by listening, by
-  reading exposed properties and by automated checks. A separate check draws the same boxes in pt or
+  checkbox is ticked; and 15 sample controls (10 with one planted fault, 4 correct and 1 open
+  case), checked by listening, by reading exposed properties and by automated checks. A separate
+  check draws the same boxes in pt or
   dp and in CSS px on a real iPhone 16e and a real Pixel 10 Pro XL, and works out their size in mm
   from each phone's published pixel density. Raw logs, screenshots and summaries are included for
   each run. Most results come from one Android emulator and iOS Simulators.
