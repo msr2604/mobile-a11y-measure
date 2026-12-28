@@ -6,7 +6,7 @@ Each release is archived on Zenodo under the DOI in the README.
 
 - **Docs:** a one-page map of where name, role, state and value live on Android and iOS, and how to read them without source code.
 - **Citation files:** say what the 15 sample controls are.
-- **Cases:** the iOS side now runs on a real iPhone too. Run on an iPhone 16e on 2026-12-28, with the same speech, properties and automated results as the Simulator. The Android side reads properties and runs Google's check on a real phone (Pixel 10 Pro XL, same results as the emulator), without the TalkBack walk. It also saves the events each changing control sends.
+- **Cases:** the iOS side now runs on a real iPhone too. Run on an iPhone 16e on 2026-12-28, with the same speech, properties and automated results as the Simulator. The Android side runs on a real phone too, moving TalkBack's focus through the accessibility API. On a Pixel 10 Pro XL the properties and Google's check matched the emulator, and TalkBack 17.2 said "not checked" for the custom checkboxes where 17.0 did not. The script also saves the events each changing control sends.
 
 ## 0.5.0 (2026-12-26)
 

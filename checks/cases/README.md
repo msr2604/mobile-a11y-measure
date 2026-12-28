@@ -28,7 +28,7 @@ python3 checks/cases/summarize.py results/cases/$(date -u +%F)   # makes cases.m
 
 On a real iPhone: `IOS_DEVICE=<iPhone name or UDID> TEAM=<Apple team ID> checks/cases/ios.sh <run-folder>`. It writes `iphone-*` files. A free Personal Team also needs a unique `BUNDLE_PREFIX`, such as `com.yourname.`, and room for two apps on the phone.
 
-On a real Android phone: `ANDROID_SERIAL=<serial> checks/cases/android.sh <run-folder>`. It reads the properties and runs Google's check, but doesn't walk TalkBack.
+On a real Android phone: `ANDROID_SERIAL=<serial> checks/cases/android.sh <run-folder>`. A phone can't be sent gestures, so the script moves TalkBack's focus through the accessibility API and saves the speech as `android-talkback-focus.json`. Set TalkBack's Log output level to Verbose first (TalkBack settings → Advanced settings → Developer settings), and keep the phone awake.
 
 | Way of testing | Android | iOS |
 |---|---|---|
@@ -49,9 +49,10 @@ You need the same tools as for the [roles check](../roles/README.md#run-it).
 
 - The faults are planted, in Android Views and UIKit only. The numbers show what each way of testing can miss, not how often apps have these faults.
 - "By listening" is one person's judgement. The speech is printed beside it.
-- The correct custom checkbox (case 11) sets the checked flag but not the state text that Android's own checkbox adds, so TalkBack 17.0 doesn't say "not checked" for it. Compose, Flutter and React Native checkboxes behave the same way ([roles](../roles/)).
+- The correct custom checkbox (case 11) sets the checked flag but not the state text that Android's own checkbox adds, so TalkBack 17.0 doesn't say "not checked" for it. Compose, Flutter and React Native checkboxes behave the same way ([roles](../roles/)). TalkBack 17.2 on a real Pixel does say "not checked" for it.
 - The Android slider in case 15 also reports "60" where Android's own slider says "60%", and sends no event when dragged.
 - One emulator (Android 17, TalkBack 17.0) and one Simulator (iOS 27.2). The 2026-12-23 and 2026-12-26 runs gave the same speech, properties and automated results on both.
 - The iOS side was also run on a real iPhone 16e (iOS 27.2.1) on 2026-12-28. Speech, properties and automated results were the same as on the Simulator ([files](../../results/cases/2026-12-28/)).
-- On a real Pixel 10 Pro XL (Android 17) on 2026-12-28, the exposed properties, the events at each change and Google's check were the same as on the emulator. TalkBack's speech wasn't recorded there: mweb-talkover drives emulators only, and that phone has TalkBack 17.2.
+- On a real Pixel 10 Pro XL (Android 17, TalkBack 17.2) on 2026-12-28, the exposed properties, the events at each change and Google's check were the same as on the emulator. TalkBack's speech was the same in two runs, with three differences from the emulator's TalkBack 17.0: the unticked custom checkboxes (cases 10, 11 and 12) said "not checked", Android's own checkbox said "checked" twice when ticked, and after case 15 refused to go up TalkBack read the first title again.
+- The phone and the emulator differ in more than the TalkBack version, and on the phone the focus was moved through the accessibility API. TalkBack 17.2 wasn't run on the emulator.
 - On iOS the properties are read by the app itself, and speech at the moment of change wasn't tested.

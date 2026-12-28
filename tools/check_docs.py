@@ -35,7 +35,7 @@ def heard() -> str:
     # ... and in the runs that tick the checkbox (checks/roles/<platform>.sh <run-folder> <app> state).
     said += [f.read_text() for f in sorted((ROOT / "results/roles").glob("*/*-state-*"))]
     # ... and in the runs of the 15 test cases.
-    said += [f.read_text() for name in ("*/android-talkback.json", "*/ios-voiceover.tsv") for f in sorted((ROOT / "results/cases").glob(name))]
+    said += [f.read_text() for name in ("*/android-talkback.json", "*/android-talkback-focus.json", "*/ios-voiceover.tsv", "*/iphone-voiceover.tsv") for f in sorted((ROOT / "results/cases").glob(name))]
     return "\n".join(said).replace("\n", " ")
 
 

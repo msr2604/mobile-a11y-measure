@@ -78,7 +78,7 @@ Coming from web accessibility? [Where name, role, state and value live on Androi
 
 ## ⚠️ Limits
 
-- **Few devices.** One Android emulator and one iOS Simulator, with one version of each OS and screen reader. Four checks also use real phones.
+- **Few devices.** One Android emulator and one iOS Simulator, with one version of each OS and screen reader. Four checks also use real phones. TalkBack 17.2 on a real Pixel spoke an unchecked state that 17.0 on the emulator left out ([cases](checks/cases/#limits)).
 - **Few runs.** Most checks were run on two or more days, and each README says what matched. The boxes check and the iPhone text sizes were run once.
 - **Speech is read, not heard.** It comes from TalkBack's log and Apple's VoiceOver automation, not from recorded audio.
 - **Small sample apps.** They show what a toolkit does with one control. They don't show how often real apps get it wrong.

@@ -10,6 +10,7 @@ import java.lang.reflect.Constructor;
 //   Nodes                 every element on screen
 //   Nodes click <name>    (or id:<view id>) activates the control with that name, prints the events the app sends, then everything again
 //   Nodes increase <id>   asks the slider with that view id to go up one step, and prints its value before and after
+//   Nodes focus <id>      moves the screen reader's focus to the control with that view id, so that it is spoken
 //   Nodes listen <sec>    prints every event for that long
 public class Nodes {
     static String only = null;
@@ -33,6 +34,11 @@ public class Nodes {
             ui.setOnAccessibilityEventListener(e -> System.out.println(event(e)));
             System.out.println("listening");
             Thread.sleep(1000L * Integer.parseInt(args[1]));
+            System.exit(0);
+        }
+        if (args.length == 2 && args[0].equals("focus")) {
+            AccessibilityNodeInfo n = byId(ui.getRootInActiveWindow(), args[1]);
+            System.out.println("focus " + args[1] + ": " + (n != null && n.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)));
             System.exit(0);
         }
         if (args.length == 2 && args[0].equals("increase")) {

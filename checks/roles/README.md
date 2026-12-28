@@ -65,7 +65,7 @@ The Flutter and React Native apps also need those toolkits installed. See [what 
 
 ## Limits
 
-- One emulator (TalkBack 17.0, Android 17) and one Simulator (iOS 27.2), default screen-reader settings. Other versions can speak differently, and nothing here was run on a second TalkBack or iOS version.
+- One emulator (TalkBack 17.0, Android 17) and one Simulator (iOS 27.2), default screen-reader settings. Other versions can speak differently, and nothing here was run on a second TalkBack or iOS version. In the [cases check](../cases/), TalkBack 17.2 on a real Pixel said "not checked" for a Views checkbox that sets only the checked flag, so the unchecked rows above may read differently on 17.2.
 - The Flutter and Compose apps are debug builds; the React Native app is a release build.
 - The speech is read from TalkBack's log and from Apple's automation, not recorded audio.
 - A screen reader's wording differs by platform, so compare within one table, not across the two.

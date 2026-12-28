@@ -24,7 +24,7 @@ The exact names are at the end of this page.
 
 **3. On iOS, "off" is often something missing.** "Not selected" is exposed by the selected trait being absent. Apple's own Settings app reads a pick-one list as “selected Gregorian”, and the other choices by name only. To test a state, read the control in both states and compare.
 
-**4. A state can be exposed and still not be spoken.** An unticked custom checkbox on Android exposes that it is not checked. TalkBack 17.0 says “Email updates. Check box”. Android's own checkbox also sets a state description, and TalkBack says “not checked. Email updates. Check box”. Both expose the same state. So read the property, and don't judge by the words alone.
+**4. A state can be exposed and still not be spoken.** An unticked custom checkbox on Android exposes that it is not checked. TalkBack 17.0 says “Email updates. Check box”. Android's own checkbox also sets a state description, and TalkBack says “not checked. Email updates. Check box”. Both expose the same state. On a Pixel with TalkBack 17.2, the custom checkbox says “not checked. Email updates. Check box” too. The app and its properties are the same, and only the TalkBack version differs. So read the property, and don't judge by the words alone.
 
 **5. One phone speaks several vocabularies.** A native iOS checkbox says "Switch button". The same checkbox in React Native says “Email updates checkbox, unchecked”, because React Native adds the words to the value. A web page in a browser or web view uses web roles ([recordings](https://github.com/msr2604/uswds-mobile-a11y/tree/main/results/2026-12-06)). So the words to expect depend on how the app was built. [What six toolkits say](../checks/roles/README.md) has the full tables.
 
@@ -70,6 +70,6 @@ Checked on 2026-12-28.
 
 ## Limits
 
-- The speech quoted here is from one Android emulator (Android 17, TalkBack 17.0) and one iOS Simulator (iOS 27.2). The sample controls said the same on a real iPhone 16e (iOS 27.2.1). Other versions may say other words.
+- The speech quoted here is from one Android emulator (Android 17, TalkBack 17.0) and one iOS Simulator (iOS 27.2). The sample controls said the same on a real iPhone 16e (iOS 27.2.1). On a real Pixel 10 Pro XL with TalkBack 17.2, the unticked custom checkboxes said "not checked", and the rest was the same. Other versions may say other words.
 - The map covers the properties used by common controls. It isn't a full list of either platform's accessibility API.
 - Toolkits such as Compose, Flutter and React Native fill these same properties. How each one does it is in [the roles check](../checks/roles/README.md).

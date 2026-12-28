@@ -21,7 +21,7 @@ Reading the exposed properties, before and after using the control, shows all te
 **Listening can mislead both ways.**
 
 - **Sounds right, isn't.** Text with the word "button" in its name said “Sign out, button”, where a real button said “Delete. Button”. A checkbox with its state typed into its name kept up with every change. The first exposes no role, and the second no state.
-- **Sounds incomplete, is right.** On Android, a custom checkbox that sets the checked flag said only “Email updates. Check box”. Android's own checkbox also adds a state text and said “not checked. Email updates. Check box”. Compose, Flutter and React Native checkboxes set only the flag too ([roles check](../checks/roles/README.md)).
+- **Sounds incomplete, is right.** On Android, a custom checkbox that sets the checked flag said only “Email updates. Check box”. Android's own checkbox also adds a state text and said “not checked. Email updates. Check box”. Compose, Flutter and React Native checkboxes set only the flag too ([roles check](../checks/roles/README.md)). That was TalkBack 17.0. On a Pixel with TalkBack 17.2, the same custom checkbox said “not checked. Email updates. Check box”, so what is spoken also depends on the TalkBack version.
 
 Words typed into a name are counted as faults here, because the role and state aren't exposed as a role and a state. Read less strictly, those two are not faults.
 
@@ -65,7 +65,7 @@ Cases 11 and 12 are the same Android checkbox, with one difference. When ticked,
 
 - The faults are planted. The numbers show what each way of testing can miss, not how often apps have these faults.
 - "Heard" and "not heard" are one person's judgement. Case 4 is heard only if you compare the speech with the picture. The speech is in the full table so you can judge for yourself.
-- One Android emulator (Android 17, TalkBack 17.0) and one iPhone Simulator (iOS 27.2). The samples were run on 2026-12-23 and again on 2026-12-26, with the same result. On 2026-12-28 the iOS samples were also run on a real iPhone 16e (iOS 27.2.1), with the same result as the Simulator. On a real Pixel 10 Pro XL (Android 17) the exposed properties and Google's check were the same as on the emulator, and TalkBack's speech wasn't recorded. Other versions can speak differently.
+- One Android emulator (Android 17, TalkBack 17.0) and one iPhone Simulator (iOS 27.2). The samples were run on 2026-12-23 and again on 2026-12-26, with the same result. On 2026-12-28 the iOS samples were also run on a real iPhone 16e (iOS 27.2.1), with the same result as the Simulator. On a real Pixel 10 Pro XL (Android 17, TalkBack 17.2) the exposed properties and Google's check were the same as on the emulator. TalkBack's speech was the same too, except that the unticked custom checkboxes said "not checked". On the phone the focus was moved through the accessibility API, not by gestures. Other versions can speak differently.
 - The automated checks are Google's Accessibility Test Framework 4.1.1 and Apple's `performAccessibilityAudit`. Each ran once per run, before any control was used. Other tools may find more.
 - On iOS, speech at the moment of change wasn't tested, and the properties are read by the app itself.
 - The samples use Android Views and UIKit. They weren't built in Compose, SwiftUI, Flutter or React Native.

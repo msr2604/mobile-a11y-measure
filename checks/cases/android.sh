@@ -4,7 +4,8 @@
 #   2. inspect:    <run-folder>/android-nodes-before.jsonl, -after.jsonl, android-sliders.jsonl, android-click-events.txt
 #   3. automated:  <run-folder>/android-scan.jsonl (Google's Accessibility Test Framework)
 # Usage: checks/cases/android.sh <run-folder>
-# On a real phone (ANDROID_SERIAL=<serial>) only 2 and 3 run: mweb-talkover drives TalkBack on emulators only.
+# On a real phone (ANDROID_SERIAL=<serial>) TalkBack is read without gestures, into android-talkback-focus.json.
+#   It needs TalkBack's Log output level set to VERBOSE, and an unlocked phone.
 # Needs: the same as checks/roles/android.sh. The app is removed at the end.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -50,7 +51,8 @@ if is_emulator; then
   node "$HERE/walk.mjs" "$RUN/android-talkback.json" "${CHANGING// /,}"
   save_android_device "$RUN" talkback "$(talkback_version)" talkover "$(talkover_version)"
 else
-  echo "real phone: TalkBack was not walked, so there is no android-talkback.json"
-  save_android_device "$RUN" talkback "$(talkback_version)"
+  # A real phone can't be sent gestures, so the focus is moved through the accessibility API instead.
+  node "$HERE/walk-phone.mjs" "$RUN/android-talkback-focus.json" "${CHANGING// /,}"
+  save_android_device "$RUN" talkback "$(talkback_version)" talkover "$(talkover_version)"
 fi
 echo "saved $RUN/android-*"
