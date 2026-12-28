@@ -6,6 +6,7 @@ Each release is archived on Zenodo under the DOI in the README.
 
 - **Docs:** a one-page map of where name, role, state and value live on Android and iOS, and how to read them without source code.
 - **Citation files:** say what the 15 sample controls are.
+- **Cases:** the iOS side now runs on a real iPhone too. Run on an iPhone 16e on 2026-12-28, with the same speech, properties and automated results as the Simulator.
 
 ## 0.5.0 (2026-12-26)
 

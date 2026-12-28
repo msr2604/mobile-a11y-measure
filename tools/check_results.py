@@ -19,10 +19,15 @@ ROOT = Path(__file__).resolve().parent.parent
 CONTRACT_SINCE = "2026-12-26"
 NAME = re.compile(r"[a-z0-9][a-z0-9.+-]*")
 DEVICE_KEYS = {"platform", "device", "kind", "os", "date"}
-# Which platform a result file belongs to, from its name.
+# Which platform a result file belongs to, from its name. The first pattern that matches wins,
+# so iphone-voiceover.tsv belongs to the iPhone and not to the Simulator.
 PLATFORM = [(re.compile(r"^android-|-talkback\.json$|-nodes-(before|after)\.jsonl$|-events\.txt$"), "android"),
-            (re.compile(r"^ios-|-voiceover\.(json|tsv)$"), "ios"),
-            (re.compile(r"^iphone-|-iphone\.json$"), "iphone")]
+            (re.compile(r"^iphone-|-iphone\.json$"), "iphone"),
+            (re.compile(r"^ios-|-voiceover\.(json|tsv)$"), "ios")]
+
+
+def platform_of(name: str) -> str | None:
+    return next((plat for pattern, plat in PLATFORM if pattern.search(name)), None)
 
 
 def problems(run: Path) -> list[str]:
@@ -39,7 +44,7 @@ def problems(run: Path) -> list[str]:
             bad.append(f"{f}: not valid JSON ({e})")
     if run.name >= CONTRACT_SINCE:
         names = [p.name for p in run.iterdir()]
-        platforms = sorted({plat for name in names for pattern, plat in PLATFORM if pattern.search(name)})
+        platforms = sorted({plat for plat in map(platform_of, names) if plat})
         devices = sorted(run.glob("*-device.json"))
         if not any(d.name in {"android-device.json", "ios-device.json", "iphone-device.json"} for d in devices):
             bad.append(f"{run}: no android-device.json, ios-device.json or iphone-device.json")

@@ -70,6 +70,6 @@ Checked on 2026-12-28.
 
 ## Limits
 
-- The speech quoted here is from one Android emulator (Android 17, TalkBack 17.0) and one iOS Simulator (iOS 27.2). Other versions may say other words.
+- The speech quoted here is from one Android emulator (Android 17, TalkBack 17.0) and one iOS Simulator (iOS 27.2). The sample controls said the same on a real iPhone 16e (iOS 27.2.1). Other versions may say other words.
 - The map covers the properties used by common controls. It isn't a full list of either platform's accessibility API.
 - Toolkits such as Compose, Flutter and React Native fill these same properties. How each one does it is in [the roles check](../checks/roles/README.md).
