@@ -7,7 +7,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 # Runs made with earlier versions of the scripts are kept as they were (see results/README.md).
 LEGACY=" units/2026-12-06 contrast/2026-12-07 roles/2026-12-17 roles/2026-12-23 "
-SUMMARIES="units-summary.csv contrast.md boxes.md cases.md talkback.md voiceover.md state.md"
+SUMMARIES="units-summary.csv contrast.md boxes.md cases.md speech.md talkback.md voiceover.md state.md"
 made() { find results docs/images -type f \( -name '*.md' -o -name '*.csv' -o -name '*.svg' \) -exec shasum {} + | sort -k2; }
 
 before=$(made)

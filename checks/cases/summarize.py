@@ -2,9 +2,9 @@
 
 Usage: python3 checks/cases/summarize.py [--check] results/cases/<run>
 
-With --check it only checks the planted faults and writes nothing. That also works on a run made on
-real phones (iphone-* files) or with TalkBack walked by focus (android-talkback-focus.json), and on a
-run that covers one platform only.
+A run on an emulator and a Simulator gets cases.md. Any other run (real phones, TalkBack walked by
+focus, one platform only) gets speech.md: what was said, without the listening judgement, which was
+made for the emulator and Simulator pair. With --check it only checks the planted faults and writes nothing.
 
 Speech, exposed properties and scan results come from the raw files. How each control was built
 ("built" in cases.json: correct, planted fault or open case) is by design. What a tester could tell
@@ -22,6 +22,7 @@ HERE = Path(__file__).resolve().parent
 IOS_HINT = re.compile(r"\s*(Double tap to .*|Swipe up or down .*)$")
 # Every checkbox in the app has the same name, so this warning is about the test screen, not the case.
 SCREEN_ONLY = {"DuplicateSpeakableTextCheck"}
+CHANGING = {4, 7, 8, 9, 10, 11, 12}  # the cases the scripts press or tick (CHANGING in android.sh)
 
 
 def rows(path: Path) -> list[dict]:
@@ -134,6 +135,46 @@ def check(d: dict[int, dict]) -> None:
         sys.exit("not as planted: " + "; ".join(bad))
 
 
+def device_line(text: str) -> str:
+    """ "iPhone-16e (iPhone), iOS-27-2-1" -> "iPhone 16e (iPhone), iOS 27.2.1" """
+    return re.sub(r"(?<=\d)-(?=\d)", ".", text).replace("-", " ")
+
+
+def write_speech(run: Path, d: dict[int, dict], cases: list[dict]) -> None:
+    """speech.md: what the screen readers said in this run, with no judgement of it."""
+    q = lambda s: f"“{s}”" if s else "nothing"
+    several = lambda said: " / ".join(q(s) for s in said) if said else "nothing"
+    out = ["# Fifteen sample controls: what was said in this run", ""]
+    walk = first(run, "android-talkback.json", "android-talkback-focus.json")
+    voiceover = first(run, "ios-voiceover.tsv", "iphone-voiceover.tsv")
+    if walk:
+        meta = json.loads(walk.read_text())["meta"]
+        out += [f"Android: {meta['device']}, {meta['os']}, TalkBack {meta['version']}."
+                + (f" The walk: {meta['method']}." if meta.get("method") else ""), ""]
+    if voiceover:
+        out += [f"iOS: {device_line(voiceover.read_text().splitlines()[0].split(chr(9))[1])}.", ""]
+    head, rule = ["Case", "Control", "Built as"], 3
+    if walk:
+        head += ["TalkBack, on arriving", "TalkBack, when used", "TalkBack, coming back"]
+    if voiceover:
+        head += ["VoiceOver, on arriving", "VoiceOver, read after use"]
+    out += ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
+    for c in cases:
+        x, y = d[c["n"]]["android"], d[c["n"]]["ios"]
+        row = [str(c["n"]), c["control"], c["built"]]
+        if walk:
+            used = x["change"] if x["change"] is not None else x["adjust"]
+            row += [q(x["said"]), "–" if used is None else several(used), q(x["back"]) if x["back"] else "–"]
+        if voiceover:
+            row += [q(y.get("said")), q(y["back"]) if c["n"] in CHANGING and y.get("back") else "–"]
+        out.append("| " + " | ".join(row) + " |")
+    out += ["", "\"When used\" is the press or tick for cases 4 and 7 to 12, and one step up for the sliders, cases 13 to 15. "
+            "On iOS those controls were tapped with VoiceOver off and then read; the sliders' step was checked "
+            "in the exposed properties, not in speech. Usage hints are left out.", ""]
+    (run / "speech.md").write_text("\n".join(out))
+    print(f"wrote {run / 'speech.md'}")
+
+
 def main(run: Path, check_only: bool) -> None:
     cases = json.loads((HERE / "cases.json").read_text())
     d = load(run)
@@ -141,9 +182,10 @@ def main(run: Path, check_only: bool) -> None:
     if check_only:
         print(f"{run}: as planted")
         return
-    # "By listening" in cases.json was judged from a gesture walk on an emulator and a Simulator, so only that pair is tabled.
+    # "By listening" in cases.json was judged from a gesture walk on an emulator and a Simulator, so only that pair gets it.
     if not ((run / "android-talkback.json").exists() and (run / "ios-voiceover.tsv").exists()):
-        sys.exit(f"{run} has no emulator and Simulator pair to table; use --check")
+        write_speech(run, d, cases)
+        return
     meta = json.loads((run / "android-talkback.json").read_text())["meta"]
     ios = re.sub(r"(?<=\d)-(?=\d)", ".", (run / "ios-voiceover.tsv").read_text().splitlines()[0].split("\t")[1]).replace("-", " ")
     q = lambda s: f"“{s}”" if s else "nothing"

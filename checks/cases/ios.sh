@@ -6,7 +6,8 @@
 # The tap is made with VoiceOver off, because its automation can't double-tap.
 # Usage: checks/cases/ios.sh <run-folder>     IOS_DEVICE=<Simulator name or UDID> (default: the booted one)
 # Real iPhone: IOS_DEVICE=<iPhone name or UDID> TEAM=<Apple team ID>, plus a unique BUNDLE_PREFIX
-#   (e.g. com.yourname.) with a free Personal Team. Needs Developer Mode and an unlocked phone.
+#   (e.g. com.yourname.) with a free Personal Team, which also needs room for two apps on the phone
+#   (it allows three at a time). Needs Developer Mode and an unlocked phone.
 #   Writes <run-folder>/iphone-*, so a phone run can sit beside a Simulator run.
 # Needs: Xcode 27 or newer. The app is removed at the end.
 set -euo pipefail
