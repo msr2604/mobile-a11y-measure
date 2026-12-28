@@ -1,4 +1,4 @@
-# 🟥 Boxes check: is 44 pt or 44 dp the same size as 44 CSS px?
+# Boxes check: is 44 pt or 44 dp the same size as 44 CSS px?
 
 **Question:** on the same phone, does a box sized in points (iOS) or dp (Android) in a native app come out the same physical size as a box sized in CSS px on a web page?
 
@@ -6,7 +6,7 @@ The [units check](../units/) answers this by asking the browser. This check draw
 
 ## Run it
 
-Needs a real phone. See [what you need](../../README.md#-what-you-need).
+Needs a real phone. See [what you need](../../README.md#what-you-need).
 
 ```bash
 # iPhone: paired with this Mac, same Wi-Fi, an Apple team to sign the app

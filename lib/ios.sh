@@ -1,6 +1,6 @@
 # shellcheck shell=bash
 # Shared helpers for the iOS checks. Source it: . "$HERE/../../lib/ios.sh"
-# Env: IOS_DEVICE picks the Simulator (name or UDID). Default: the one booted Simulator.
+# Env: IOS_DEVICE picks the Simulator or a paired iPhone (name or UDID). Default: the one booted Simulator.
 
 # shellcheck source=common.sh
 . "$(dirname "${BASH_SOURCE[0]}")/common.sh"
@@ -40,6 +40,16 @@ save_ios_device() {
   [ "$4" = Simulator ] || platform=iphone
   save_device "$1" "$platform" device "${2//-/ }" kind "$4" os "$(sed -E 's/^([A-Za-z]+)-/\1 /; s/-/./g' <<< "$3")" \
     xcode "$(xcodebuild -version | tr '\n' ' ' | sed 's/ *$//')" "${@:5}"
+}
+
+# Remove apps from a Simulator or an iPhone. Safe in an EXIT trap. Args: Simulator|iPhone udid bundle-id...
+ios_uninstall() {
+  local kind=$1 udid=$2 id
+  for id in "${@:3}"; do
+    [ -n "$id" ] || continue
+    if [ "$kind" = iPhone ]; then xcrun devicectl device uninstall app --device "$udid" "$id" >/dev/null 2>&1 || true
+    else xcrun simctl uninstall "$udid" "$id" >/dev/null 2>&1 || true; fi
+  done
 }
 
 # Run a UI test on a Simulator or an iPhone. Everything xcodebuild prints is added to <log>.

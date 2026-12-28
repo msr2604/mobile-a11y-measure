@@ -42,7 +42,8 @@ stop_server() {
 # Args: report-file label lines-already-there. Older lines can't match.
 wait_for_report() {
   for _ in $(seq 1 30); do
-    tail -n +"$(( $3 + 1 ))" "$1" 2>/dev/null | grep -Eq "\"label\": ?\"$2\"" && return 0
+    # awk reads to the end, so a long file can't end the pipe early and look like "no report"
+    awk -v skip="$3" -v want="\"label\": ?\"$2\"" 'NR > skip && $0 ~ want { found = 1 } END { exit !found }' "$1" 2>/dev/null && return 0
     sleep 1
   done
   return 1

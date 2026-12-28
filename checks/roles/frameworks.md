@@ -1,6 +1,6 @@
-# 🧩 Roles: six toolkits compared
+# Roles: six toolkits compared
 
-The same 16 controls built with Android Views, Jetpack Compose, UIKit, SwiftUI, Flutter and React Native, then read by TalkBack and VoiceOver. How to run it: [README](README.md).
+The same screen built with Android Views, Jetpack Compose, UIKit, SwiftUI, Flutter and React Native, then read by TalkBack and VoiceOver. How to run it: [README](README.md).
 
 Everything the screen readers said: **[TalkBack table](../../results/roles/2026-12-26/talkback.md)** · **[VoiceOver table](../../results/roles/2026-12-26/voiceover.md)**. Both are made from the raw walks by `summarize.py`.
 
@@ -8,26 +8,26 @@ Everything the screen readers said: **[TalkBack table](../../results/roles/2026-
 
 **On Android (TalkBack 17.0)**
 
-- 🔇 **The "off" state is exposed but not spoken.** For an unchecked checkbox, only Views says “not checked. Email updates. Check box”. Compose, Flutter and React Native all say “Email updates. Check box”. For an unselected radio button, Views and Compose say it; Flutter and React Native say only “Small. Radio button”.
-- 🧐 **Why (from reading the toolkits' source code):** the Views widgets attach a state description ("not checked"). The other toolkits set the checked flag to false, and this TalkBack version does not speak that on arrival. Flutter tracks it as a regression: [flutter/flutter#191818](https://github.com/flutter/flutter/issues/191818).
-- 🔗 **A link on its own has no common form.** Android has no link role for a whole control; links are marked inside text. Flutter's `Semantics(link: true)` is read as “Terms of use. Button”, and with a `linkUrl` as “Terms of use”. Compose's link is read as “Terms of use”, with a usage hint that says it opens a link.
-- 🔘 **Toggle buttons:** a Views `ToggleButton` says “OFF. Bold. Switch”. Compose's `toggleable` with the Button role says “Bold. Button”. Flutter's `ToggleButtons` says “Bold. Check box”. React Native says “off. Bold. Switch”.
-- 🎚️ **Sliders:** Compose reads the value as “0.6. Slider. Out of list” and the name as a second stop. React Native reads “60. Brightness. Slider”, where the others say 60%.
+- **The "off" state is exposed but not spoken.** For an unchecked checkbox, only Views says “not checked. Email updates. Check box”. Compose, Flutter and React Native all say “Email updates. Check box”. For an unselected radio button, Views and Compose say it; Flutter and React Native say only “Small. Radio button”.
+- **Why:** in the saved properties, the Views widgets carry a state description ("not checked"). The other toolkits set only the checked flag to false, and TalkBack 17.0 did not speak that on arrival for a checkbox or a radio button. Flutter tracks it as a regression: [flutter/flutter#191818](https://github.com/flutter/flutter/issues/191818).
+- **A link on its own has no common form.** Android has no link role for a whole control; links are marked inside text. Flutter's `Semantics(link: true)` is read as “Terms of use. Button”, and with a `linkUrl` as “Terms of use”. Compose's link is read as “Terms of use”, with a usage hint that says it opens a link.
+- **Toggle buttons:** a Views `ToggleButton` says “OFF. Bold. Switch”. Compose's `toggleable` with the Button role says “Bold. Button”. Flutter's `ToggleButtons` says “Bold. Check box”. React Native says “off. Bold. Switch”.
+- **Sliders:** Compose reads the value as “0.6. Slider. Out of list” and the name as a second stop. React Native reads “60. Brightness. Slider”, where the others say 60%.
 
 **On iOS (VoiceOver, iOS 27.2)**
 
-- ✅ **All four speak the "off" state** (“Email updates Switch button off”, “Email updates checkbox, unchecked”). UIKit and SwiftUI have no checkbox, so both use a toggle.
-- 🔘 **UIKit's own toggle button says nothing extra when off:** “Bold Button”. When on it says “selected Show password Button”.
-- 🏷️ **React Native adds its own words** (“Small radio button, unchecked”) and leaves some out: its tabs are “selected Home” with no "Tab", its dropdown “Colour collapsed, Red” with no role.
+- **All four speak the "off" state** (“Email updates Switch button off”, “Email updates checkbox, unchecked”). UIKit and SwiftUI have no checkbox, so both use a toggle.
+- **UIKit's own toggle button says nothing extra when off:** “Bold Button”. When on it says “selected Show password Button”.
+- **React Native adds its own words** (“Small radio button, unchecked”) and leaves some out: its tabs are “selected Home” with no "Tab", its dropdown “Colour collapsed, Red” with no role.
 
 **On both**
 
-- 🪧 **Flutter headings need `headingLevel`.** A line marked with the older `Semantics(header: true)` is read as plain text: “Header flag”. So is the title of Flutter's own `AppBar`: “App bar title”. A line marked `headingLevel: 1` is read as “Heading level one. Heading” by TalkBack and “Heading level one Heading” by VoiceOver. Flutter replaced the flag on purpose; its `AppBar` still uses it, tracked as [flutter/flutter#198123](https://github.com/flutter/flutter/issues/198123). The probe screen is [`heading_probe.dart`](flutter-app/lib/heading_probe.dart), walked as the `flutter-heading` app.
-- 🔀 **The same code sounds different on each platform.** Flutter's link is a "Button" on Android and “Terms of use Link” on iOS. Its unselected radio is “Small. Radio button” on Android and “Small Button Not selected” on iOS.
+- **Flutter headings need `headingLevel`.** A line marked with the older `Semantics(header: true)` is read as plain text: “Header flag”. So is the title of Flutter's own `AppBar`: “App bar title”. A line marked `headingLevel: 1` is read as “Heading level one. Heading” by TalkBack and “Heading level one Heading” by VoiceOver. Flutter replaced the flag on purpose; its `AppBar` still uses it, tracked as [flutter/flutter#198123](https://github.com/flutter/flutter/issues/198123). The probe screen is [`heading_probe.dart`](flutter-app/lib/heading_probe.dart), walked as the `flutter-heading` app.
+- **The same code sounds different on each platform.** Flutter's link is a "Button" on Android and “Terms of use Link” on iOS. Its unselected radio is “Small. Radio button” on Android and “Small Button Not selected” on iOS.
 
-## The 16 controls, and how each app builds them
+## The 16 rows, and how each app builds them
 
-Same labels, same order, in a plain scrolling column. Each app uses the stock control where its toolkit has one. Where it has none, the cell says "custom" and names the properties set. A custom control here is one reasonable way to build it, not the only one.
+Same labels, same order, in a plain scrolling column: a heading, 14 controls and an end marker. The Views app has 12 of the controls. Each app uses the stock control where its toolkit has one. Where it has none, the cell says "custom" and names the properties set. A custom control here is one reasonable way to build it, not the only one.
 
 | # | Control (label) | Android Views | Jetpack Compose | UIKit | SwiftUI | Flutter | React Native |
 |---|---|---|---|---|---|---|---|
@@ -67,6 +67,7 @@ The apps were run on 2026-12-18 and again on 2026-12-26. Five controls were rebu
 ## Limits
 
 - One emulator, one Simulator, two walks per app eight days apart, default screen-reader settings.
+- Everything under "On Android" is TalkBack 17.0. In the [cases check](../cases/README.md#limits), TalkBack 17.2 on a real Pixel said "not checked" for a Views checkbox that sets only the checked flag. These six apps weren't walked on 17.2.
 - Versions: TalkBack 17.0, Android 17, iOS 27.2, Xcode 27.3, Compose BOM 2026.09.00, Flutter 3.50.3, React Native 0.89.1. Each result file records its own. Compose BOM 2026.12.00 needs a newer compile SDK than this app uses, so it wasn't tried.
 - Builds: Flutter and Compose debug, React Native release, SwiftUI `swiftc -O`.
 - An earlier run (2026-12-17) used a first version of these apps and is kept in [`results/roles/2026-12-17/`](../../results/roles/2026-12-17/).

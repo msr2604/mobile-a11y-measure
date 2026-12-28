@@ -1,4 +1,4 @@
-# ↔️ Reflow check: how small can the screen get?
+# Reflow check: how small can the screen get?
 
 **Question:** WCAG's reflow rule (1.4.10) is tested at 320 CSS px wide for content that scrolls up and down, and at 256 CSS px high for content that scrolls sideways. Can a phone really end up that small? (1 dp = 1 CSS px, see [units](../units/).)
 
@@ -6,7 +6,7 @@
 
 ## Run it
 
-Needs a running Android emulator. See [what you need](../../README.md#-what-you-need).
+Needs a running Android emulator. See [what you need](../../README.md#what-you-need).
 
 ```bash
 checks/reflow/android.sh results/reflow/$(date -u +%F)

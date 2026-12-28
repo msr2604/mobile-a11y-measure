@@ -1,22 +1,22 @@
-# 🗣️ Roles check: what screen readers say
+# Roles check: what screen readers say
 
 **Question:** a blind user needs to hear what a control is (its role) and how it is set (its state). Do TalkBack and VoiceOver say both, and does it depend on the toolkit the app was built with?
 
-<p align="center"><img src="../../docs/images/roles.svg" width="720" alt="What TalkBack says on reaching an unchecked checkbox and an unselected radio button in Android Views, Jetpack Compose, Flutter and React Native. Only Views says not checked."></p>
+<p align="center"><img src="../../docs/images/roles.svg" width="720" alt="What TalkBack says on reaching an unchecked checkbox and an unselected radio button in Android Views, Jetpack Compose, Flutter and React Native, with TalkBack 17.0. Only Views says not checked."></p>
 
-One screen of 16 common controls was built six times: **Android Views, Jetpack Compose, UIKit, SwiftUI, Flutter, React Native**. Each build was walked with the screen reader, one swipe per control, and every word was saved. A second check ticks the checkbox and reads what the app exposes.
+One screen of common controls was built six times: in Android Views, Jetpack Compose, UIKit, SwiftUI, Flutter and React Native. Each build was walked with the screen reader, one swipe per control, and every word was saved. A second check ticks the checkbox and reads what the app exposes.
 
 ## Result
 
-**TalkBack** ([full table](../../results/roles/2026-12-26/talkback.md))
+**TalkBack 17.0** ([full table](../../results/roles/2026-12-26/talkback.md))
 
 | Control | Views | Compose | Flutter | React Native |
 |---|---|---|---|---|
-| Checkbox, unchecked | “not checked. Email updates. Check box” | ⚠️ state not spoken | ⚠️ state not spoken | ⚠️ state not spoken |
-| Radio, not selected | “not selected. Small. Radio button” | says it | ⚠️ state not spoken | ⚠️ state not spoken |
+| Checkbox, unchecked | “not checked. Email updates. Check box” | “Email updates. Check box” | “Email updates. Check box” | “Email updates. Check box” |
+| Radio, not selected | “not selected. Small. Radio button” | “Not selected. Small. Radio button. 1 of 3. In list. 3 items” | “Small. Radio button” | “Small. Radio button” |
 | Link on its own | “Terms of use. Link” | “Terms of use” | “Terms of use. Button” | “Terms of use. Link” |
 
-- **The state is exposed in all four.** Each app reports checked = false. Views also adds a state description, the text "not checked". On reaching a control, TalkBack 17.0 said an unchecked or unselected state only where that text was present. Flutter tracks this as a regression: [flutter/flutter#191818](https://github.com/flutter/flutter/issues/191818).
+- **The state is exposed in all four.** Each app reports checked = false. Views also adds a state description, the text "not checked". On reaching a checkbox or a radio button, TalkBack 17.0 said an unchecked or unselected state only where that text was present. Flutter tracks this as a regression: [flutter/flutter#191818](https://github.com/flutter/flutter/issues/191818).
 - **Android has no link role for a whole control.** Links are marked inside text. For a link on its own, each toolkit does something different, and the Views one here is hand-made.
 
 **VoiceOver** ([full table](../../results/roles/2026-12-26/voiceover.md))
@@ -32,12 +32,12 @@ One screen of 16 common controls was built six times: **Android Views, Jetpack C
 
 **Ticking the checkbox** ([full table](../../results/roles/2026-12-26/state.md))
 
-- All eight apps expose the right state before and after the tick.
+- All eight builds (four per platform) expose the right state before and after the tick.
 - On Android, TalkBack said “checked” and “not checked” at the moment of change for Views, Compose and Flutter.
-- For React Native on Android, TalkBack said nothing at the change, in both runs. In the saved event logs, React Native's custom checkbox sent only a click, where the other three also sent a "checked changed" event. That log was made without screen-reader focus on the checkbox, so it doesn't settle the cause.
+- For React Native on Android, TalkBack said nothing at the change, in both runs of this check (2026-12-23 and 2026-12-26). In the saved event logs, React Native's custom checkbox sent only a click, where the other three also sent a "checked changed" event. That log was made without screen-reader focus on the checkbox, so it doesn't settle the cause.
 - On iOS, all four apps were read with the right state after each tap.
 
-**Run twice.** The walks were run on 2026-12-18 and again on 2026-12-26. Every line was the same, apart from the controls rebuilt in between ([frameworks.md](frameworks.md#what-changed-between-the-two-runs)).
+The walks were run on 2026-12-18 and again on 2026-12-26. Every line was the same, apart from the controls rebuilt in between ([frameworks.md](frameworks.md#what-changed-between-the-two-runs)).
 
 What each control is made of, and everything that stands out: **[frameworks.md](frameworks.md)**. How this compares with other ways of testing: **[Testing name, role, state and value in mobile apps](../../docs/name-role-state-tests.md)**.
 
@@ -61,11 +61,12 @@ Each run builds the app, installs it, walks it, saves `<app>-talkback.json` or `
 
 **Android needs** a Google Play emulator image, Node 22+, and [mweb-talkover](https://github.com/msr2604/mweb-talkover) 0.3.0 or newer cloned next to this repo. Each result file records the version used. Do that repo's short [emulator setup](https://github.com/msr2604/mweb-talkover/blob/main/docs/setup.md) once (it sets TalkBack's log level to Verbose).
 **iOS needs** Xcode 27 or newer; the walk uses Apple's VoiceOver automation inside a UI test.
-The Flutter and React Native apps also need those toolkits installed. See [what you need](../../README.md#-what-you-need).
+The Flutter and React Native apps also need those toolkits installed. See [what you need](../../README.md#what-you-need).
 
 ## Limits
 
-- One emulator (TalkBack 17.0, Android 17) and one Simulator (iOS 27.2), default screen-reader settings. Other versions can speak differently, and nothing here was run on a second TalkBack or iOS version. In the [cases check](../cases/), TalkBack 17.2 on a real Pixel said "not checked" for a Views checkbox that sets only the checked flag, so the unchecked rows above may read differently on 17.2.
+- One emulator (TalkBack 17.0, Android 17) and one Simulator (iOS 27.2), default screen-reader settings. These apps weren't walked on any other TalkBack version.
+- The unchecked rows above may read differently on newer TalkBack. In the [cases check](../cases/README.md#limits), TalkBack 17.2 on a real Pixel said "not checked" for a Views checkbox that sets only the checked flag.
 - The Flutter and Compose apps are debug builds; the React Native app is a release build.
 - The speech is read from TalkBack's log and from Apple's automation, not recorded audio.
 - A screen reader's wording differs by platform, so compare within one table, not across the two.

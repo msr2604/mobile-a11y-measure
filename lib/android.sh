@@ -52,6 +52,9 @@ max_density() {
 # Version name of an installed package, e.g. pkg_version com.android.chrome
 pkg_version() { dev dumpsys package "$1" | awk -F= '/versionName/ && !v {v=$2} END {print v}'; }
 
+# Keep the screen on: a phone left alone goes to sleep, and a sleeping phone shows no app to read.
+wake() { dev input keyevent KEYCODE_WAKEUP >/dev/null; }
+
 # True on an emulator, false on a real phone.
 is_emulator() { case "$(dev getprop ro.hardware)" in ranchu | goldfish*) return 0 ;; *) return 1 ;; esac; }
 

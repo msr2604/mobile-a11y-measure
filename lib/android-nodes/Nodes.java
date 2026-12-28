@@ -13,8 +13,13 @@ import java.lang.reflect.Constructor;
 //   Nodes focus <id>      moves the screen reader's focus to the control with that view id, so that it is spoken
 //   Nodes listen <sec>    prints every event for that long
 public class Nodes {
-    static String only = null;
+    static final java.util.List<String> COMMANDS = java.util.Arrays.asList("click", "increase", "focus", "listen");
     public static void main(String[] args) throws Exception {
+        // A mistyped command must not pass for a screen dump.
+        if (args.length != 0 && (args.length != 2 || !COMMANDS.contains(args[0]))) {
+            System.err.println("usage: Nodes [click <name>|id:<view id>] [increase <view id>] [focus <view id>] [listen <seconds>]");
+            System.exit(2);
+        }
         android.os.Looper.class.getMethod("prepareMainLooper").invoke(null);
         HandlerThread t = new HandlerThread("nodes");
         t.start();
@@ -43,6 +48,7 @@ public class Nodes {
         }
         if (args.length == 2 && args[0].equals("increase")) {
             AccessibilityNodeInfo n = byId(ui.getRootInActiveWindow(), args[1]);
+            if (n == null) { System.err.println("increase " + args[1] + ": no control with that view id"); System.exit(1); }
             String before = value(n);
             boolean accepted = n.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD);
             Thread.sleep(500);
@@ -80,20 +86,18 @@ public class Nodes {
     static String q(CharSequence s) { return s == null ? "null" : org.json.JSONObject.quote(s.toString()); }
     static void print(AccessibilityNodeInfo n, int depth) {
         if (n == null) return;
-        {
-            Rect r = new Rect(); n.getBoundsInScreen(r);
-            AccessibilityNodeInfo.RangeInfo g = n.getRangeInfo();
-            StringBuilder actions = new StringBuilder();
-            for (AccessibilityNodeInfo.AccessibilityAction a : n.getActionList())
-                if (a.getLabel() != null) actions.append(actions.length() == 0 ? "" : ", ").append(a.getLabel());
-            AccessibilityNodeInfo label = n.getLabeledBy();
-            System.out.println("{\"depth\":" + depth + ",\"id\":" + q(n.getViewIdResourceName()) + ",\"labeledBy\":" + q(label == null ? null : label.getText())
-                + ",\"hint\":" + q(n.getHintText()) + ",\"tooltip\":" + q(n.getTooltipText()) + ",\"actionLabels\":" + q(actions.length() == 0 ? null : actions) + ",\"text\":" + q(n.getText()) + ",\"description\":" + q(n.getContentDescription())
-                + ",\"class\":" + q(n.getClassName()) + ",\"roleDescription\":" + q(n.getExtras().getCharSequence("AccessibilityNodeInfo.roleDescription"))
-                + ",\"stateDescription\":" + q(n.getStateDescription()) + ",\"checkable\":" + n.isCheckable() + ",\"checked\":" + n.isChecked()
-                + ",\"selected\":" + n.isSelected() + ",\"clickable\":" + n.isClickable() + ",\"heading\":" + n.isHeading()
-                + ",\"range\":" + (g == null ? "null" : "" + g.getCurrent()) + ",\"bounds\":" + q(r.toShortString()) + "}");
-        }
+        Rect r = new Rect(); n.getBoundsInScreen(r);
+        AccessibilityNodeInfo.RangeInfo g = n.getRangeInfo();
+        StringBuilder actions = new StringBuilder();
+        for (AccessibilityNodeInfo.AccessibilityAction a : n.getActionList())
+            if (a.getLabel() != null) actions.append(actions.length() == 0 ? "" : ", ").append(a.getLabel());
+        AccessibilityNodeInfo label = n.getLabeledBy();
+        System.out.println("{\"depth\":" + depth + ",\"id\":" + q(n.getViewIdResourceName()) + ",\"labeledBy\":" + q(label == null ? null : label.getText())
+            + ",\"hint\":" + q(n.getHintText()) + ",\"tooltip\":" + q(n.getTooltipText()) + ",\"actionLabels\":" + q(actions.length() == 0 ? null : actions) + ",\"text\":" + q(n.getText()) + ",\"description\":" + q(n.getContentDescription())
+            + ",\"class\":" + q(n.getClassName()) + ",\"roleDescription\":" + q(n.getExtras().getCharSequence("AccessibilityNodeInfo.roleDescription"))
+            + ",\"stateDescription\":" + q(n.getStateDescription()) + ",\"checkable\":" + n.isCheckable() + ",\"checked\":" + n.isChecked()
+            + ",\"selected\":" + n.isSelected() + ",\"clickable\":" + n.isClickable() + ",\"heading\":" + n.isHeading()
+            + ",\"range\":" + (g == null ? "null" : "" + g.getCurrent()) + ",\"bounds\":" + q(r.toShortString()) + "}");
         for (int i = 0; i < n.getChildCount(); i++) print(n.getChild(i), depth + 1);
     }
 }

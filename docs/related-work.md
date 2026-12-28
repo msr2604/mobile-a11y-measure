@@ -1,6 +1,6 @@
 # Related work
 
-This repo measures what phones and screen readers do. It doesn't replace guidance or testing tools. These are the closest sources found, and how the checks here relate to them.
+This repo measures what phones and screen readers do. These are the closest sources found, and how the checks here relate to them.
 
 ## Guidance
 
@@ -24,10 +24,10 @@ This repo measures what phones and screen readers do. It doesn't replace guidanc
 | Zhong, Chen, Chen, Fogarty, Wobbrock. [ScreenAudit](https://doi.org/10.1145/3706598.3713797). CHI 2025 | Screen-reader transcripts, read by a language model, found more errors than a common checker. | [cases](../checks/cases/) |
 | [Accessibility Test Framework for Android](https://github.com/google/Accessibility-Test-Framework-for-Android) (Google) | The automated checks the cases check runs on Android. | [cases](../checks/cases/) |
 
-## What this repo adds
+## How this differs
 
-- **Word-for-word speech** for the same 16 controls in six toolkits, with the screen reader, OS and toolkit version of each run.
-- **Sample controls with known faults**, checked three ways.
-- **Scripts and raw files**, so each number can be made again or checked on another device.
+- Word-for-word speech for the same screen of controls in six toolkits, with the screen reader, OS and toolkit version of each run.
+- Sample controls with known faults, checked three ways.
+- Scripts and raw files, so each number can be made again or checked on another device.
 
 No published comparison of what TalkBack and VoiceOver say across these six toolkits was found (December 2026). If you know one, please open an issue so it can be listed here.

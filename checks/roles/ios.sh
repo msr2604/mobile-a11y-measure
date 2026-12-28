@@ -55,12 +55,10 @@ if [ -n "$BUILD" ]; then
   TARGET=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$BUNDLE/Info.plist")
   xcrun simctl install "$UDID" "$BUNDLE"
 fi
-cleanup() { # remove the walked app, the host app and the UI test runner from the Simulator
-  [ "$KIND" = Simulator ] || return 0
-  for id in "$TARGET" measure.roles measure.roles.uitests.xctrunner; do
-    [ -z "$id" ] || xcrun simctl uninstall "$UDID" "$id" >/dev/null 2>&1 || true
-  done
-}
+# Remove the walked app, the host app and the UI test runner. Only an iPhone build carries the bundle prefix.
+HOST_ID=measure.roles
+[ "$KIND" = Simulator ] || HOST_ID="${BUNDLE_PREFIX:-}measure.roles"
+cleanup() { ios_uninstall "$KIND" "$UDID" "$TARGET" "$HOST_ID" "$HOST_ID.uitests.xctrunner"; }
 trap cleanup EXIT
 
 LOG="$HERE/build/ios-$MODE-$APP.log"

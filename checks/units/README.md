@@ -1,4 +1,4 @@
-# 📐 Units check: CSS px vs dp and points
+# Units check: CSS px vs dp and points
 
 **Question:** the web measures in CSS pixels. Android uses dp and iOS uses points. How do they line up? And when someone changes Display size, Font size or Dynamic Type, what happens to a web page?
 
@@ -6,7 +6,7 @@
 
 ## Run it
 
-Needs a running Android emulator or a booted iOS Simulator. See [what you need](../../README.md#-what-you-need).
+Needs a running Android emulator or a booted iOS Simulator. See [what you need](../../README.md#what-you-need).
 
 ```bash
 checks/units/android.sh results/units/$(date -u +%F)        # Chrome, 5 settings

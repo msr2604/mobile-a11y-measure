@@ -1,6 +1,6 @@
 # Where name, role, state and value live on Android and iOS
 
-On the web, a tester reads a control's name, role, state and value from HTML and ARIA. A phone app has none of those. This page shows which platform property holds each one, how that differs from the web, and how to read it without the app's source code.
+On the web, a tester reads a control's name, role, state and value from HTML and ARIA. A phone app has no HTML or ARIA; each platform keeps the same facts in its own properties. This page shows which property holds each one, how that differs from the web, and how to read it without the app's source code.
 
 ## The map
 
@@ -20,13 +20,13 @@ The exact names are at the end of this page.
 
 **1. Android has no role field.** TalkBack works out the role from the class name the control reports ([TalkBack's source](https://github.com/google/talkback/blob/master/utils/src/main/java/com/google/android/accessibility/utils/Role.java)). A custom control gets a role only by reporting a platform class name. Some toolkits also send a role as free text, the role description. In [these recordings](../checks/roles/README.md), Compose sends "Switch" and "Tab" that way, and React Native sends "Link", "Tab" and "Combo Box".
 
-**2. iOS roles are a short fixed list.** The iOS 27.3 SDK lists 19 traits. None is a checkbox, a radio button or a combo box. The toggle trait came with iOS 17 and the expanded status with iOS 18. So a native checkbox built the usual way says “Email updates Switch button off”.
+**2. iOS roles are a short fixed list.** The iOS 27.3 SDK lists 19 traits. None is a checkbox, a radio button or a combo box. The toggle trait came with iOS 17 and the expanded status with iOS 18. So the closest thing to a checkbox, a control with the toggle trait, says “Email updates Switch button off”.
 
 **3. On iOS, "off" is often something missing.** "Not selected" is exposed by the selected trait being absent. Apple's own Settings app reads a pick-one list as “selected Gregorian”, and the other choices by name only. To test a state, read the control in both states and compare.
 
-**4. A state can be exposed and still not be spoken.** An unticked custom checkbox on Android exposes that it is not checked. TalkBack 17.0 says “Email updates. Check box”. Android's own checkbox also sets a state description, and TalkBack says “not checked. Email updates. Check box”. Both expose the same state. On a Pixel with TalkBack 17.2, the custom checkbox says “not checked. Email updates. Check box” too. The app and its properties are the same, and only the TalkBack version differs. So read the property, and don't judge by the words alone.
+**4. A state can be exposed and still not be spoken.** An unticked custom checkbox on Android exposes that it is not checked. TalkBack 17.0 says “Email updates. Check box”. Android's own checkbox also sets a state description, and TalkBack says “not checked. Email updates. Check box”. Both expose the same state. On a real Pixel with TalkBack 17.2, the same custom checkbox said “not checked. Email updates. Check box” too. The exposed properties were identical, but the device, Android build and TalkBack version all differed, so the cause isn't isolated. Either way, read the property, and don't judge by the words alone.
 
-**5. One phone speaks several vocabularies.** A native iOS checkbox says "Switch button". The same checkbox in React Native says “Email updates checkbox, unchecked”, because React Native adds the words to the value. A web page in a browser or web view uses web roles ([recordings](https://github.com/msr2604/uswds-mobile-a11y/tree/main/results/2026-12-06)). So the words to expect depend on how the app was built. [What six toolkits say](../checks/roles/README.md) has the full tables.
+**5. One phone speaks several vocabularies.** On iOS, a toggle built with UIKit or SwiftUI says "Switch button". The same checkbox in React Native says “Email updates checkbox, unchecked”, because React Native adds the words to the value. A web page in a browser or web view uses web roles ([recordings](https://github.com/msr2604/uswds-mobile-a11y/tree/main/results/2026-12-06)). So the words to expect depend on how the app was built. [What six toolkits say](../checks/roles/README.md) has the full tables.
 
 ## How to read the properties without source code
 
@@ -70,6 +70,7 @@ Checked on 2026-12-28.
 
 ## Limits
 
-- The speech quoted here is from one Android emulator (Android 17, TalkBack 17.0) and one iOS Simulator (iOS 27.2). The sample controls said the same on a real iPhone 16e (iOS 27.2.1). On a real Pixel 10 Pro XL with TalkBack 17.2, the unticked custom checkboxes said "not checked", and the rest was the same. Other versions may say other words.
+- The speech quoted here is from one Android emulator (Android 17, TalkBack 17.0) and one iOS Simulator (iOS 27.2), unless a line says otherwise. It is read from TalkBack's log and from Apple's VoiceOver automation, not from audio.
+- The sample controls said the same on a real iPhone 16e (iOS 27.2.1). On a real Pixel 10 Pro XL with TalkBack 17.2 there were three differences, listed in [the cases check](../checks/cases/README.md#limits). Other versions may say other words.
 - The map covers the properties used by common controls. It isn't a full list of either platform's accessibility API.
 - Toolkits such as Compose, Flutter and React Native fill these same properties. How each one does it is in [the roles check](../checks/roles/README.md).

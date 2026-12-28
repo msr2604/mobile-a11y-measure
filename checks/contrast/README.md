@@ -1,4 +1,4 @@
-# 🎨 Contrast check: iOS system colors
+# Contrast check: iOS system colors
 
 **Question:** do the colors iOS gives apps by default have enough contrast for text on white?
 
@@ -6,7 +6,7 @@
 
 ## Run it
 
-Needs a booted iOS Simulator. See [what you need](../../README.md#-what-you-need).
+Needs a booted iOS Simulator. See [what you need](../../README.md#what-you-need).
 
 ```bash
 checks/contrast/ios.sh results/contrast/$(date -u +%F)

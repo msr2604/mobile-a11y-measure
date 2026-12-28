@@ -171,7 +171,7 @@ def roles_svg() -> str:
     h = top + len(rows) * row_h + 14
     meta = walks[0][1]["meta"]
     out = [text(20, 30, "The same control in four Android toolkits: what TalkBack says", 17, weight="bold"),
-           text(20, 52, f"TalkBack {meta['version'].split('.')[0]}, {meta['os'].split(' (')[0]} emulator. "
+           text(20, 52, f"TalkBack {'.'.join(meta['version'].split('.')[:2])}, {meta['os'].split(' (')[0]} emulator. "
                         "Every app exposes the state. Orange = it is not spoken.", 13, MUTED)]
     for i, (title, _) in enumerate(said):
         out.append(text(left + i * col, top - 14, title, 13, ACCENT, "bold"))

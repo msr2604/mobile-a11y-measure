@@ -1,4 +1,4 @@
-# 🔠 Font-scale check: how big does text really get?
+# Font-scale check: how big does text really get?
 
 **Question:** when someone raises the text size setting, how big does an app's text become? On Android that is *Font size* and text set in sp. On iPhone it is *Larger Text* and the built-in text styles.
 
@@ -6,7 +6,7 @@
 
 ## Run it
 
-Needs a running Android emulator or a booted iOS Simulator. See [what you need](../../README.md#-what-you-need).
+Needs a running Android emulator or a booted iOS Simulator. See [what you need](../../README.md#what-you-need).
 
 ```bash
 checks/fontscale/android.sh results/fontscale/$(date -u +%F)

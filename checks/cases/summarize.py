@@ -1,6 +1,10 @@
 """Build cases.md for one run of the test cases, and check that every planted fault is really there.
 
-Usage: python3 checks/cases/summarize.py results/cases/<run>
+Usage: python3 checks/cases/summarize.py [--check] results/cases/<run>
+
+With --check it only checks the planted faults and writes nothing. That also works on a run made on
+real phones (iphone-* files) or with TalkBack walked by focus (android-talkback-focus.json), and on a
+run that covers one platform only.
 
 Speech, exposed properties and scan results come from the raw files. How each control was built
 ("built" in cases.json: correct, planted fault or open case) is by design. What a tester could tell
@@ -24,14 +28,32 @@ def rows(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
 
 
+def first(run: Path, *names: str) -> Path | None:
+    """The first of these files that the run has: a walk by gesture or by focus, a Simulator or an iPhone."""
+    return next((run / name for name in names if (run / name).exists()), None)
+
+
 def load(run: Path) -> dict[int, dict]:
-    talkback = json.loads((run / "android-talkback.json").read_text())["cases"]
-    out = {n: {"android": {"said": talkback[str(n)]["arrive"][0], "change": talkback[str(n)].get("doubleTap"),
-                           "adjust": talkback[str(n)].get("adjust"),
-                           # 8192 is Android's CONTENT_CHANGE_TYPE_CHECKED
-                           "checked event": any("changes=8192" in e for e in talkback[str(n)].get("events", [])),
-                           "back": (talkback[str(n)].get("back") or [None])[0], "scan": []},
-               "ios": {"scan": []}} for n in range(1, 16)}
+    """What each case said and exposed, per platform. A platform the run doesn't cover stays empty."""
+    out = {n: {"android": {}, "ios": {}} for n in range(1, 16)}
+    walk = first(run, "android-talkback.json", "android-talkback-focus.json")
+    if walk:
+        load_android(run, walk, out)
+    if first(run, "ios-exposed.jsonl", "iphone-exposed.jsonl"):
+        load_ios(run, out)
+    return out
+
+
+def load_android(run: Path, walk: Path, out: dict[int, dict]) -> None:
+    talkback = json.loads(walk.read_text())["cases"]
+    for n in out:
+        c = talkback[str(n)]
+        # A walk by gesture saves "doubleTap" and "adjust"; a walk by focus saves "activate" and "afterIncrease".
+        out[n]["android"] = {"said": c["arrive"][0], "change": c.get("doubleTap", c.get("activate")),
+                             "adjust": c.get("adjust", c.get("afterIncrease")),
+                             # 8192 is Android's CONTENT_CHANGE_TYPE_CHECKED
+                             "checked event": any("changes=8192" in e for e in c.get("events", [])),
+                             "back": (c.get("back") or [None])[0], "scan": []}
     for when in ("before", "after"):
         for node in rows(run / f"android-nodes-{when}.jsonl"):
             m = re.search(r"/case(\d+)$", node["id"] or "")
@@ -42,59 +64,86 @@ def load(run: Path) -> dict[int, dict]:
     for s in rows(run / "android-scan.jsonl"):
         if s.get("id") and s["check"] not in SCREEN_ONLY:
             out[int(s["id"].rsplit("case", 1)[1])]["android"]["scan"].append(s["type"].lower())
-    exposed = rows(run / "ios-exposed.jsonl")
-    for e in exposed:
+
+
+def load_ios(run: Path, out: dict[int, dict]) -> None:
+    for n in out:
+        out[n]["ios"] = {"scan": []}
+    for e in rows(first(run, "ios-exposed.jsonl", "iphone-exposed.jsonl")):
         c = out[int(e["id"][4:])]["ios"]
         if e["when"] == "increase":
             c["moved"] = e["value"] != c["before"]["value"]
         else:
             c["before" if e["when"] == "start" else "after"] = e
     now = None
-    for line in (run / "ios-voiceover.tsv").read_text().splitlines()[1:]:
+    for line in first(run, "ios-voiceover.tsv", "iphone-voiceover.tsv").read_text().splitlines()[1:]:
         when, said = line.split("\t")
         m = re.search(r"\bCase (\d+)$", said)
         if m:
             now = int(m[1])
         elif now and "End of list" not in said:
             out[now]["ios"]["said" if when == "before" else "back"] = IOS_HINT.sub("", said)
-    for line in (run / "ios-audit.tsv").read_text().splitlines():
+    for line in first(run, "ios-audit.tsv", "iphone-audit.tsv").read_text().splitlines():
         f = line.split("\t")
         if len(f) == 3 and f[1].startswith("case"):
             out[int(f[1][4:])]["ios"]["scan"].append("error")
-    return out
 
 
 def check(d: dict[int, dict]) -> None:
-    """The planted fault, and nothing else, is what each control exposes."""
+    """The planted fault, and nothing else, is what each control exposes, on each platform the run covers."""
     a = {n: d[n]["android"] for n in d}
     i = {n: d[n]["ios"] for n in d}
     name = lambda x: x["description"] or x["text"]
     kind = lambda x: x["class"].rsplit(".", 1)[1]
     state = lambda x: (x["checkable"], x["checked"])
-    want = {
-        "1 named": name(a[1]["before"]) == i[1]["before"]["label"] == "Delete",
-        "2 no name": not name(a[2]["before"]) and not i[2]["before"]["label"],
-        "3 hint, no name": not name(a[3]["before"]) and a[3]["before"]["actionLabels"] and not i[3]["before"]["label"] and i[3]["before"]["hint"],
-        "4 name stays": name(a[4]["after"]) == i[4]["after"]["label"] == "Mute",
-        "5, 6 no role": all(kind(a[n]["before"]) == "TextView" and a[n]["before"]["clickable"] and i[n]["before"]["traits"] == ["staticText"] for n in (5, 6)),
-        "7 state changes": i[7]["before"]["value"] == "0" and i[7]["after"]["value"] == "1" and state(a[7]["before"]) == (True, False) and state(a[7]["after"]) == (True, True),
-        "8, 9 no state": all(not a[n][w]["checkable"] and not a[n][w]["stateDescription"] and not i[n][w]["value"] and "selected" not in i[n][w]["traits"] for n in (8, 9) for w in ("before", "after")),
-        "10 state stuck": state(a[10]["after"]) == (True, False) and i[10]["after"]["value"] == "0",
-        "11, 12 state right": all(state(a[n]["after"]) == (True, True) and i[n]["after"]["value"] == "1" for n in (11, 12)),
-        "11 sends the event, 12 doesn't": a[11]["checked event"] and not a[12]["checked event"],
-        "13 moves": a[13]["moved"] and i[13]["moved"],
-        "14 no value, but moves": a[14]["accepted"] and a[14]["before"]["range"] is None and not a[14]["before"]["stateDescription"] and not i[14]["before"]["value"],
-        "15 value, doesn't move": a[15]["before"]["range"] == 60 and i[15]["before"]["value"] == "60%" and not a[15]["moved"] and not i[15]["moved"],
+    both = ("before", "after")
+    android = {
+        "1 named": lambda: name(a[1]["before"]) == "Delete",
+        "2 no name": lambda: not name(a[2]["before"]),
+        "3 hint, no name": lambda: not name(a[3]["before"]) and a[3]["before"]["actionLabels"],
+        "4 name stays": lambda: name(a[4]["after"]) == "Mute",
+        "5, 6 no role": lambda: all(kind(a[n]["before"]) == "TextView" and a[n]["before"]["clickable"] for n in (5, 6)),
+        "7 state changes": lambda: state(a[7]["before"]) == (True, False) and state(a[7]["after"]) == (True, True),
+        "8, 9 no state": lambda: all(not a[n][w]["checkable"] and not a[n][w]["stateDescription"] for n in (8, 9) for w in both),
+        "10 state stuck": lambda: state(a[10]["after"]) == (True, False),
+        "11, 12 state right": lambda: all(state(a[n]["after"]) == (True, True) for n in (11, 12)),
+        "11 sends the event, 12 doesn't": lambda: a[11]["checked event"] and not a[12]["checked event"],
+        "13 moves": lambda: a[13]["moved"],
+        "14 no value, but moves": lambda: a[14]["accepted"] and a[14]["before"]["range"] is None and not a[14]["before"]["stateDescription"],
+        "15 value, doesn't move": lambda: a[15]["before"]["range"] == 60 and not a[15]["moved"],
     }
-    bad = [k for k, ok in want.items() if not ok]
+    ios = {
+        "1 named": lambda: i[1]["before"]["label"] == "Delete",
+        "2 no name": lambda: not i[2]["before"]["label"],
+        "3 hint, no name": lambda: not i[3]["before"]["label"] and i[3]["before"]["hint"],
+        "4 name stays": lambda: i[4]["after"]["label"] == "Mute",
+        "5, 6 no role": lambda: all(i[n]["before"]["traits"] == ["staticText"] for n in (5, 6)),
+        "7 state changes": lambda: i[7]["before"]["value"] == "0" and i[7]["after"]["value"] == "1",
+        "8, 9 no state": lambda: all(not i[n][w]["value"] and "selected" not in i[n][w]["traits"] for n in (8, 9) for w in both),
+        "10 state stuck": lambda: i[10]["after"]["value"] == "0",
+        "11, 12 state right": lambda: all(i[n]["after"]["value"] == "1" for n in (11, 12)),
+        "13 moves": lambda: i[13]["moved"],
+        "14 no value": lambda: not i[14]["before"]["value"],
+        "15 value, doesn't move": lambda: i[15]["before"]["value"] == "60%" and not i[15]["moved"],
+    }
+    covered = [(label, checks) for label, checks, data in (("Android", android, a[1]), ("iOS", ios, i[1])) if data]
+    if not covered:
+        sys.exit("no results for the cases in this folder")
+    bad = [f"{label} {k}" for label, checks in covered for k, ok in checks.items() if not ok()]
     if bad:
         sys.exit("not as planted: " + "; ".join(bad))
 
 
-def main(run: Path) -> None:
+def main(run: Path, check_only: bool) -> None:
     cases = json.loads((HERE / "cases.json").read_text())
     d = load(run)
     check(d)
+    if check_only:
+        print(f"{run}: as planted")
+        return
+    # "By listening" in cases.json was judged from a gesture walk on an emulator and a Simulator, so only that pair is tabled.
+    if not ((run / "android-talkback.json").exists() and (run / "ios-voiceover.tsv").exists()):
+        sys.exit(f"{run} has no emulator and Simulator pair to table; use --check")
     meta = json.loads((run / "android-talkback.json").read_text())["meta"]
     ios = re.sub(r"(?<=\d)-(?=\d)", ".", (run / "ios-voiceover.tsv").read_text().splitlines()[0].split("\t")[1]).replace("-", " ")
     q = lambda s: f"“{s}”" if s else "nothing"
@@ -125,6 +174,7 @@ def main(run: Path) -> None:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    args = [arg for arg in sys.argv[1:] if arg != "--check"]
+    if len(args) != 1:
         sys.exit(__doc__)
-    main(Path(sys.argv[1]))
+    main(Path(args[0]), check_only="--check" in sys.argv[1:])

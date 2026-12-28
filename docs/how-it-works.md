@@ -1,6 +1,6 @@
 # How the checks work
 
-Every check is one script. It changes a setting, opens a small test page or app, saves what it measured, and puts the setting back.
+Every check has one script per platform. It installs a small test page or app, changes a setting or walks the screen with the screen reader, saves what was reported, and puts the device back. The diagram shows a check that changes settings.
 
 ```mermaid
 sequenceDiagram
@@ -40,11 +40,11 @@ python3 checks/<check>/summarize.py <run-folder>   # make the summary table from
 
 | Promise | How |
 |---|---|
-| 🔍 **Checks the setting took** | After changing a setting, the script reads it back. If it didn't stick, it stops. |
-| 🧹 **Leaves the device as it found it** | An `EXIT` trap resets settings and removes the test app, even when the run fails. |
-| 💾 **Keeps saved results safe** | A result file is written under a temporary name and renamed only when the whole run worked. |
-| 🧾 **Says what it ran on** | Device, OS, and browser or screen-reader version are saved next to the results, in `android-device.json`, `ios-device.json` or `iphone-device.json`, once the run has worked. |
-| 🛑 **Fails instead of guessing** | A screen-reader walk that stops before the last control is an error, not a shorter result. |
+| **Checks the setting took** | After changing a setting, the script reads it back. If it didn't stick, it stops. |
+| **Leaves the device as it found it** | An `EXIT` trap resets settings and removes the test app, even when the run fails. |
+| **Keeps saved results safe** | Results are written to a temporary place and moved into the run folder only when the whole run worked. |
+| **Says what it ran on** | Device, OS, and browser or screen-reader version are saved next to the results, in `android-device.json`, `ios-device.json` or `iphone-device.json`, once the run has worked. |
+| **Fails instead of guessing** | A screen-reader walk that stops before the last control is an error, not a shorter result. |
 
 ## Where things are
 
@@ -53,15 +53,15 @@ lib/       shared helpers: no check reaches into another check
 checks/    one folder per check: README, scripts, test page or app, summarize.py
 results/   what the scripts saved: results/<check>/<date>/
 tools/     work on saved results only: figures, doc and result checks
-docs/      this page, related work, and the images the READMEs show
+docs/      this page, the name, role, state and value pages, related work, and the images
 ```
 
 | Path | What it is |
 |---|---|
 | `lib/common.sh` | `die`, `usage`, `json_row`, `save_device`, `start_server`, `wait_for_report` |
-| `lib/android.sh` | `adb`, `dev`, `wait_boot`, `install_app`, `launch_and_read`, `save_android_device`, `pkg_version`, `nodes`, `require_talkover`, `reset_display` |
-| `lib/ios.sh` | `ios_device`, `sim_lookup`, `phone_lookup`, `save_ios_device`, `xcode_test` |
-| `lib/talkback.mjs` | The one place that talks to [mweb-talkover](https://github.com/msr2604/mweb-talkover), which drives TalkBack |
+| `lib/android.sh` | `adb`, `dev`, `wait_boot`, `wake`, `is_emulator`, `install_app`, `launch_and_read`, `save_android_device`, `pkg_version`, `nodes`, `require_talkover`, `reset_display` |
+| `lib/ios.sh` | `ios_device`, `sim_lookup`, `phone_lookup`, `save_ios_device`, `ios_uninstall`, `xcode_test` |
+| `lib/talkback.mjs` | The one place that talks to [mweb-talkover](https://github.com/msr2604/mweb-talkover). `openTalkBack` walks by gestures on an emulator; `openTalkBackByFocus` walks without gestures on any device |
 | `lib/android-nodes/` | Reads what every control on screen exposes, from outside the app |
 | `lib/build-apk.sh` | Builds a check's `android-app/` with plain SDK tools (no Gradle) |
 | `lib/serve.py` | Serves the test pages and saves what they report |
@@ -72,21 +72,21 @@ docs/      this page, related work, and the images the READMEs show
 | `tools/check_results.py` | Checks that result folders keep [the rules](../results/README.md) |
 | `tools/check_docs.py` | Checks that links work and that quoted speech matches the results |
 
-## Four kinds of check
+## Kinds of check
 
 | Kind | Checks | How it measures | Raw result |
 |---|---|---|---|
-| 🌐 Web page | units, contrast | `page.html` in Chrome or Safari reports to `lib/serve.py` | `web-reports.jsonl` |
-| 🤖 Small Android app | fontscale, reflow | the app logs one JSON line to logcat | `android-*.jsonl` |
-| 📱 Real phone | boxes | an app draws boxes natively and in a web view; the script counts their pixels in a screenshot | `<setting>-*.json`, `<setting>-*.png` |
-| 🗣️ Screen reader | roles, cases | TalkBack through [mweb-talkover](https://github.com/msr2604/mweb-talkover); VoiceOver through an Xcode UI test | `<app>-talkback.json`, `<app>-voiceover.json`; with `state`, also what the app exposes (`<app>-nodes-*.jsonl`, `<app>-events.txt`) |
+| Web page | units, contrast | `page.html` in Chrome or Safari reports to `lib/serve.py` | `web-reports.jsonl` |
+| Small app | fontscale, reflow | the app reports the sizes it measured, one JSON line each | `android-*.jsonl`, `ios-textsizes.jsonl` |
+| Screenshot of a real phone | boxes | an app draws boxes natively and in a web view; the script counts their pixels in a screenshot | `<setting>-*.json`, `<setting>-*.png` |
+| Screen reader | roles, cases | TalkBack through [mweb-talkover](https://github.com/msr2604/mweb-talkover), by gestures on an emulator or by moving the focus through the accessibility API on a phone; VoiceOver through an Xcode UI test | `<app>-talkback.json`, `<app>-voiceover.json`, `android-talkback-focus.json`; also what the app exposes (`*-nodes-*.jsonl`, `*-events.txt`) |
 
 ## Add a check
 
 1. Make `checks/<name>/` with a test page (`page.html`) or app (`android-app/`).
-2. Copy the closest script, for example `checks/fontscale/android.sh` (app) or `checks/contrast/ios.sh` (page). Keep the four promises above.
+2. Copy the closest script, for example `checks/fontscale/android.sh` (app) or `checks/contrast/ios.sh` (page). Keep the promises above.
 3. Run it into `results/<name>/<date>/`.
-4. Write `checks/<name>/README.md`: the question, how to run, the result, the limits. Keep it under 60 lines.
+4. Write `checks/<name>/README.md`: the question, how to run, the result, the limits. Keep it short.
 5. Run the same checks CI runs. They need no phone or emulator:
 
 ```bash
