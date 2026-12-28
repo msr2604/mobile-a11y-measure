@@ -88,4 +88,4 @@ Results from other devices and versions are welcome. [CONTRIBUTING.md](CONTRIBUT
 
 > Raut, M. (2026). *mobile-a11y-measure: repeatable measurements of Android and iOS accessibility behaviour* [Software and data]. Zenodo. https://doi.org/10.5281/zenodo.24919426
 
-GitHub's **"Cite this repository"** button gives BibTeX. The DOI is for the latest release, 0.5.0; later runs are on the main branch. To cite one finding, name the check and the run date, for example "roles, 2026-12-26". Code is [MIT](LICENSE); results and images are [CC BY 4.0](LICENSE-DATA).
+GitHub's **"Cite this repository"** button gives BibTeX. The DOI leads to the latest release; newer runs may be on the main branch. To cite one finding, name the check and the run date, for example "roles, 2026-12-26". Code is [MIT](LICENSE); results and images are [CC BY 4.0](LICENSE-DATA).

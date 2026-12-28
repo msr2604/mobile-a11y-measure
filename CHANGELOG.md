@@ -2,12 +2,13 @@
 
 Each release is archived on Zenodo under the DOI in the README.
 
-## Unreleased
+## 0.6.0 (2026-12-28)
 
 - **Docs:** a one-page map of where name, role, state and value live on Android and iOS. READMEs shortened, and each screen-reader result now names the TalkBack version it belongs to.
 - **Cases on real phones:** an iPhone 16e gave the same speech, properties and automated results as the Simulator. A Pixel 10 Pro XL gave the same properties and automated results as the emulator; with TalkBack 17.2 its speech differed in three places, among them "not checked" for checkboxes that TalkBack 17.0 left unsaid. The cause isn't isolated.
 - **Cases:** a TalkBack walk without gestures (`WALK=focus`), for devices that can't be sent gestures. The script also saves the events each changing control sends, and `summarize.py --check` verifies the planted faults in any run.
 - **Scripts:** the roles check now removes its apps from a real iPhone too. Results of the cases check are moved into the run folder only when the whole run worked.
+- **Cases, for phone runs:** `summarize.py` writes `speech.md`, a readable table of what was said.
 - **Citation files:** say what the 15 sample controls are.
 
 ## 0.5.0 (2026-12-26)
