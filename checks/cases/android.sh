@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Test cases, Android side: check 15 controls with planted faults in three ways.
 #   1. listen:     <run-folder>/android-talkback.json (TalkBack, one swipe per stop)
-#   2. inspect:    <run-folder>/android-nodes-before.jsonl, -after.jsonl, android-sliders.jsonl
+#   2. inspect:    <run-folder>/android-nodes-before.jsonl, -after.jsonl, android-sliders.jsonl, android-click-events.txt
 #   3. automated:  <run-folder>/android-scan.jsonl (Google's Accessibility Test Framework)
 # Usage: checks/cases/android.sh <run-folder>
+# On a real phone (ANDROID_SERIAL=<serial>) only 2 and 3 run: mweb-talkover drives TalkBack on emulators only.
 # Needs: the same as checks/roles/android.sh. The app is removed at the end.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -34,15 +35,22 @@ grep -q '"done"' "$RUN/android-scan.jsonl" || die "FAILED: the automated scan di
 
 open_app
 nodes > "$RUN/android-nodes-before.jsonl"
+: > "$RUN/android-click-events.txt" # the events each changing control sends when it is activated
 for n in $CHANGING; do
-  clicked=$(nodes click "id:case$n" 2>&1 >/dev/null) || true
+  clicked=$(nodes click "id:case$n" 2>&1 | tr -d '\r') || true
   grep -q "^click id:case$n: true" <<< "$clicked" || die "FAILED: could not click case $n"
+  { echo "case$n"; grep '^event ' <<< "$clicked" || true; } >> "$RUN/android-click-events.txt"
 done
 nodes > "$RUN/android-nodes-after.jsonl"
 # The same screen as Android's own command line tool shows it, for testers without source code.
 adb shell 'uiautomator dump /data/local/tmp/ui.xml >/dev/null; cat /data/local/tmp/ui.xml; rm /data/local/tmp/ui.xml' > "$RUN/android-uiautomator.xml"
 for n in 13 14 15; do nodes increase "case$n"; done > "$RUN/android-sliders.jsonl"
 
-node "$HERE/walk.mjs" "$RUN/android-talkback.json" "${CHANGING// /,}"
-save_android_device "$RUN" talkback "$(talkback_version)" talkover "$(talkover_version)"
+if is_emulator; then
+  node "$HERE/walk.mjs" "$RUN/android-talkback.json" "${CHANGING// /,}"
+  save_android_device "$RUN" talkback "$(talkback_version)" talkover "$(talkover_version)"
+else
+  echo "real phone: TalkBack was not walked, so there is no android-talkback.json"
+  save_android_device "$RUN" talkback "$(talkback_version)"
+fi
 echo "saved $RUN/android-*"

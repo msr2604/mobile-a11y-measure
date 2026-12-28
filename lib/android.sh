@@ -52,11 +52,14 @@ max_density() {
 # Version name of an installed package, e.g. pkg_version com.android.chrome
 pkg_version() { dev dumpsys package "$1" | awk -F= '/versionName/ && !v {v=$2} END {print v}'; }
 
+# True on an emulator, false on a real phone.
+is_emulator() { case "$(dev getprop ro.hardware)" in ranchu | goldfish*) return 0 ;; *) return 1 ;; esac; }
+
 # Save what the run was made on to <run-folder>/android-device.json. Call it after the results are in place.
 # Args: run-folder [key value]...   The extra pairs name the tools used, e.g. chrome 145.0.7632.26
 save_android_device() {
   local kind=phone
-  case "$(dev getprop ro.hardware)" in ranchu | goldfish*) kind=emulator ;; esac
+  ! is_emulator || kind=emulator
   save_device "$1" android device "$(dev getprop ro.product.model)" kind "$kind" \
     os "Android $(dev getprop ro.build.version.release)" sdk "$(dev getprop ro.build.version.sdk)" \
     build "$(dev getprop ro.build.id)" "${@:2}"

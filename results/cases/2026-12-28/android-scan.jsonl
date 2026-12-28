@@ -1,0 +1,6 @@
+{"check":"SpeakableTextPresentCheck","type":"ERROR","id":"measure.cases:id\/case2","message":"This item may not have a label readable by screen readers."}
+{"check":"SpeakableTextPresentCheck","type":"ERROR","id":"measure.cases:id\/case3","message":"This item may not have a label readable by screen readers."}
+{"check":"DuplicateSpeakableTextCheck","type":"WARNING","id":"measure.cases:id\/case8","message":"This clickable item's speakable text: \"Email updates\" is identical to that of 3 other item(s)."}
+{"check":"RedundantDescriptionCheck","type":"WARNING","id":"measure.cases:id\/case6","message":"This item's content description, \"Sign out, button\" contains the item type \"button\"."}
+{"check":"RedundantDescriptionCheck","type":"WARNING","id":"measure.cases:id\/case9","message":"This item's content description, \"Email updates, not checked\", contains the state \"checked\"."}
+{"done":true}

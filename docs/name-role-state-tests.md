@@ -65,7 +65,7 @@ Cases 11 and 12 are the same Android checkbox, with one difference. When ticked,
 
 - The faults are planted. The numbers show what each way of testing can miss, not how often apps have these faults.
 - "Heard" and "not heard" are one person's judgement. Case 4 is heard only if you compare the speech with the picture. The speech is in the full table so you can judge for yourself.
-- One Android emulator (Android 17, TalkBack 17.0) and one iPhone Simulator (iOS 27.2). The samples were run on 2026-12-23 and again on 2026-12-26, with the same result. The iOS samples were also run on a real iPhone 16e (iOS 27.2.1) on 2026-12-28, with the same result as the Simulator. Other versions can speak differently.
+- One Android emulator (Android 17, TalkBack 17.0) and one iPhone Simulator (iOS 27.2). The samples were run on 2026-12-23 and again on 2026-12-26, with the same result. On 2026-12-28 the iOS samples were also run on a real iPhone 16e (iOS 27.2.1), with the same result as the Simulator. On a real Pixel 10 Pro XL (Android 17) the exposed properties and Google's check were the same as on the emulator, and TalkBack's speech wasn't recorded. Other versions can speak differently.
 - The automated checks are Google's Accessibility Test Framework 4.1.1 and Apple's `performAccessibilityAudit`. Each ran once per run, before any control was used. Other tools may find more.
 - On iOS, speech at the moment of change wasn't tested, and the properties are read by the app itself.
 - The samples use Android Views and UIKit. They weren't built in Compose, SwiftUI, Flutter or React Native.

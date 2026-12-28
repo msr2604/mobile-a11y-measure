@@ -1,0 +1,18 @@
+case4
+event TYPE_VIEW_CLICKED changes=0 class=android.widget.ImageButton checked=false text=[Mute]
+case7
+event TYPE_WINDOW_CONTENT_CHANGED changes=8192 class=android.widget.CheckBox checked=true text=[]
+event TYPE_VIEW_CLICKED changes=0 class=android.widget.CheckBox checked=true text=[Email updates]
+event TYPE_WINDOW_CONTENT_CHANGED changes=64 class=android.widget.CheckBox checked=true text=[]
+case8
+event TYPE_VIEW_CLICKED changes=0 class=android.widget.CheckBox checked=false text=[Email updates]
+case9
+event TYPE_WINDOW_CONTENT_CHANGED changes=4 class=android.widget.CheckBox checked=false text=[]
+event TYPE_VIEW_CLICKED changes=0 class=android.widget.CheckBox checked=false text=[Email updates]
+case10
+event TYPE_VIEW_CLICKED changes=0 class=android.widget.CheckBox checked=false text=[Email updates]
+case11
+event TYPE_WINDOW_CONTENT_CHANGED changes=8192 class=android.widget.CheckBox checked=true text=[]
+event TYPE_VIEW_CLICKED changes=0 class=android.widget.CheckBox checked=true text=[Email updates]
+case12
+event TYPE_VIEW_CLICKED changes=0 class=android.widget.CheckBox checked=true text=[Email updates]

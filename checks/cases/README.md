@@ -28,6 +28,8 @@ python3 checks/cases/summarize.py results/cases/$(date -u +%F)   # makes cases.m
 
 On a real iPhone: `IOS_DEVICE=<iPhone name or UDID> TEAM=<Apple team ID> checks/cases/ios.sh <run-folder>`. It writes `iphone-*` files. A free Personal Team also needs a unique `BUNDLE_PREFIX`, such as `com.yourname.`, and room for two apps on the phone.
 
+On a real Android phone: `ANDROID_SERIAL=<serial> checks/cases/android.sh <run-folder>`. It reads the properties and runs Google's check, but doesn't walk TalkBack.
+
 | Way of testing | Android | iOS |
 |---|---|---|
 | Listening | TalkBack, through [mweb-talkover](https://github.com/msr2604/mweb-talkover) | VoiceOver, through a UI test |
@@ -50,5 +52,6 @@ You need the same tools as for the [roles check](../roles/README.md#run-it).
 - The correct custom checkbox (case 11) sets the checked flag but not the state text that Android's own checkbox adds, so TalkBack 17.0 doesn't say "not checked" for it. Compose, Flutter and React Native checkboxes behave the same way ([roles](../roles/)).
 - The Android slider in case 15 also reports "60" where Android's own slider says "60%", and sends no event when dragged.
 - One emulator (Android 17, TalkBack 17.0) and one Simulator (iOS 27.2). The 2026-12-23 and 2026-12-26 runs gave the same speech, properties and automated results on both.
-- The iOS side was also run on a real iPhone 16e (iOS 27.2.1) on 2026-12-28. Speech, properties and automated results were the same as on the Simulator ([files](../../results/cases/2026-12-28/)). The Android side hasn't been run on a real phone.
+- The iOS side was also run on a real iPhone 16e (iOS 27.2.1) on 2026-12-28. Speech, properties and automated results were the same as on the Simulator ([files](../../results/cases/2026-12-28/)).
+- On a real Pixel 10 Pro XL (Android 17) on 2026-12-28, the exposed properties, the events at each change and Google's check were the same as on the emulator. TalkBack's speech wasn't recorded there: mweb-talkover drives emulators only, and that phone has TalkBack 17.2.
 - On iOS the properties are read by the app itself, and speech at the moment of change wasn't tested.
