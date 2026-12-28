@@ -23,11 +23,11 @@ def docs() -> list[Path]:
 
 
 def heard() -> str:
-    """Everything the screen readers said in the newest roles walk, as one text."""
-    run = sorted(p for p in (ROOT / "results/roles").iterdir() if (p / "talkback.md").exists())[-1]
+    """Everything the screen readers said in the roles walks the docs quote (2026-12-26 and later), as one text."""
+    runs = [p for p in (ROOT / "results/roles").iterdir() if p.name >= "2026-12-26" and (p / "talkback.md").exists()]
     said = []
     apple = sorted((ROOT / "results/roles").glob("*/apple-*-voiceover.json"))  # walks of Apple's own apps, any run
-    for f in {*run.glob("*-talkback.json"), *run.glob("*-voiceover.json"), *apple}:
+    for f in {*(f for run in runs for reader in ("talkback", "voiceover") for f in run.glob(f"*-{reader}.json")), *apple}:
         walk = json.loads(f.read_text())
         if "steps" in walk:  # a walk; the state check's files are added below
             for stop in [walk["launch"], walk.get("top", [])] + [s["said"] for s in walk["steps"]]:

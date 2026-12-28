@@ -23,7 +23,7 @@ Reading the exposed properties, before and after using the control, shows all te
 Listening can mislead both ways.
 
 - **Sounds right, isn't.** Text with the word "button" in its name said “Sign out, button”, where a real button said “Delete. Button”. A checkbox with its state typed into its name kept up with every change. The first exposes no role, and the second no state.
-- **Sounds incomplete, is right.** On Android, a custom checkbox that sets the checked flag said only “Email updates. Check box”. Android's own checkbox also adds a state text and said “not checked. Email updates. Check box”. Compose, Flutter and React Native checkboxes set only the flag too ([roles check](../checks/roles/README.md)). That was TalkBack 17.0. On a real Pixel with TalkBack 17.2, the same custom checkbox said “not checked. Email updates. Check box”. So the words depend on the setup, not only on the app, and on that setup a checkbox that exposes no state at all (case 8) can be told apart on arrival.
+- **Sounds incomplete, is right.** On Android, a custom checkbox that sets the checked flag said only “Email updates. Check box”. Android's own checkbox also adds a state text and said “not checked. Email updates. Check box”. Compose, Flutter and React Native checkboxes set only the flag too ([roles check](../checks/roles/README.md)). That was TalkBack 17.0. On TalkBack 17.2 they all say “not checked. Email updates. Check box”, with the same apps on the same emulator. So the words depend on the screen reader's version, not only on the app. On 17.2 a checkbox that exposes no state at all (case 8) can be told apart on arrival.
 
 Words typed into a name are counted as faults here, because the role and state aren't exposed as a role and a state. Read less strictly, those two are not faults.
 
@@ -67,7 +67,7 @@ Cases 11 and 12 are the same Android checkbox, with one difference. When ticked,
 
 - The faults are planted. The numbers show what each way of testing can miss, not how often apps have these faults.
 - "Heard" and "not heard" are one person's judgement. Case 4 is heard only if you compare the speech with the picture. The speech is in the full table so you can judge for yourself.
-- One Android emulator (Android 17, TalkBack 17.0) and one iOS Simulator (iOS 27.2), run on 2026-12-23 and again on 2026-12-26 with the same result. On 2026-12-28 the samples were also run on a real iPhone 16e and a real Pixel 10 Pro XL. The iPhone matched the Simulator. The Pixel, with TalkBack 17.2, exposed the same properties and differed in three spoken lines ([details](../checks/cases/README.md#limits)). Other versions can speak differently.
+- One Android emulator (Android 17, TalkBack 17.0) and one iOS Simulator (iOS 27.2), run on 2026-12-23 and again on 2026-12-26 with the same result. On 2026-12-28 the samples were also run on a real iPhone 16e and a real Pixel 10 Pro XL. The iPhone matched the Simulator. The Pixel, and the emulator once updated to TalkBack 17.2, exposed the same properties and said a few lines differently ([details](../checks/cases/README.md#limits)). Other versions can speak differently.
 - The automated checks are Google's Accessibility Test Framework 4.1.1 and Apple's `performAccessibilityAudit`. Each ran once per run, before any control was used. Other tools may find more.
 - On iOS, speech at the moment of change wasn't tested, and the properties are read by the app itself.
 - The samples use Android Views and UIKit. They weren't built in Compose, SwiftUI, Flutter or React Native.

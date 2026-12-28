@@ -160,34 +160,44 @@ def units_svg() -> str:
 
 # ---------- roles ----------
 
+def roles_by_version() -> dict[str, list]:
+    """TalkBack version ("17.0") -> [(toolkit, what was said per control)], from the newest run on each version."""
+    out = {}
+    for run in sorted((ROOT / "results/roles").iterdir()):
+        files = [(title, run / f"{app}-talkback.json") for app, title in roles.APPS["talkback"]]
+        if re.fullmatch(r"\d{4}-\d\d-\d\d", run.name) and all(f.exists() for _, f in files):
+            walks = [(title, json.loads(f.read_text())) for title, f in files]
+            if "meta" in walks[0][1]:
+                version = ".".join(walks[0][1]["meta"]["version"].split(".")[:2])
+                out[version] = [(title, roles.spoken(w)) for title, w in walks]
+    return out
+
+
 def roles_svg() -> str:
-    run = newest("roles", "views-talkback.json")
-    walks = [(title, json.loads((run / f"{app}-talkback.json").read_text())) for app, title in roles.APPS["talkback"]]
-    said = [(title, roles.spoken(w)) for title, w in walks]
-    # control, the word a blind user needs to hear, and what to call it when it's missing
-    rows = [("Checkbox, unchecked", "not checked", "state not spoken"),
-            ("Radio, not selected", "not selected", "state not spoken")]
-    w, left, col, row_h, top = 760, 150, 150, 86, 96
+    versions = roles_by_version()
+    controls = [("Checkbox, unchecked", "Unchecked checkbox"), ("Radio, not selected", "Unselected radio button")]
+    rows = [(control, title, version) for control, title in controls for version in versions]
+    w, left, col, row_h, top = 760, 150, 150, 80, 96
     h = top + len(rows) * row_h + 14
-    meta = walks[0][1]["meta"]
-    out = [text(20, 30, "The same control in four Android toolkits: what TalkBack says", 17, weight="bold"),
-           text(20, 52, f"TalkBack {'.'.join(meta['version'].split('.')[:2])}, {meta['os'].split(' (')[0]} emulator. "
-                        "Every app exposes the state. Orange = it is not spoken.", 13, MUTED)]
-    for i, (title, _) in enumerate(said):
+    out = [text(20, 30, "The same control in four Android toolkits, on each TalkBack version", 17, weight="bold"),
+           text(20, 52, "Every app exposes the state on both versions. Orange = TalkBack doesn't say it on arrival.", 13, MUTED)]
+    for i, (title, _) in enumerate(next(iter(versions.values()))):
         out.append(text(left + i * col, top - 14, title, 13, ACCENT, "bold"))
-    for r, (control, need, missing) in enumerate(rows):
+    for r, (control, title, version) in enumerate(rows):
         y = top + r * row_h
         out.append(f"<line x1='20' y1='{y}' x2='{w - 20}' y2='{y}' stroke='{GRID}'/>")
-        out.append(text(20, y + 24, control.split(",")[0], 13, weight="bold"))
-        out.append(text(20, y + 42, control.split(", ")[1] if "," in control else "", 12, MUTED))
-        for i, (_, col_said) in enumerate(said):
-            speech = " / ".join(col_said[control]).replace("\n", " ")
-            ok = need in speech.lower()
-            for n, line in enumerate(textwrap.wrap(f"“{speech}”", 22)[:3]):
+        out.append(text(20, y + 24, f"TalkBack {version}", 13, weight="bold"))
+        for n, line in enumerate(textwrap.wrap(title, 16)):
+            out.append(text(20, y + 42 + n * 15, line, 12, MUTED))
+        for i, (_, said) in enumerate(versions[version]):
+            speech = " / ".join(said[control]).replace("\n", " ")
+            ok = re.search(r"\bnot (checked|selected)\b", speech.lower())
+            lines = textwrap.wrap(f"“{speech}”", 22)[:3]
+            for n, line in enumerate(lines):
                 out.append(text(left + i * col, y + 24 + n * 17, line, 12.5, INK if ok else BAD))
             if not ok:
-                out.append(text(left + i * col, y + row_h - 12, missing, 11.5, BAD, "bold"))
-    return svg(w, h, "".join(out), "What TalkBack says for an unchecked checkbox and an unselected radio button "
+                out.append(text(left + i * col, y + row_h - 10, "state not spoken", 11.5, BAD, "bold"))
+    return svg(w, h, "".join(out), "What TalkBack 17.0 and 17.2 say for an unchecked checkbox and an unselected radio button "
                                    "in Android Views, Jetpack Compose, Flutter and React Native")
 
 

@@ -20,7 +20,7 @@ prepare() {
   cd "$OUT"
 }
 case "${1:-}" in
-  version) "$FLUTTER" --version | awk 'NR==1{print $1, $2}' ;;
+  version) "$FLUTTER" --version | awk '/^Flutter /  && !seen++ {print $1, $2}' ;;
   apk) prepare; "$FLUTTER" build apk --debug -t "$FLUTTER_TARGET" "$DEFINE" >&2 && echo "$OUT/build/app/outputs/flutter-apk/app-debug.apk" ;;
   ios-sim) prepare; "$FLUTTER" build ios --simulator --debug -t "$FLUTTER_TARGET" "$DEFINE" >&2 && echo "$OUT/build/ios/iphonesimulator/Runner.app" ;;
   *) echo "usage: build.sh apk|ios-sim|version" >&2; exit 2 ;;

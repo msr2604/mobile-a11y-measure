@@ -19,13 +19,13 @@ It is for people who build or test mobile apps, maintain a UI toolkit, or write 
 | Does Android's largest Font size double all text? | **No.** 12 sp (Android's text unit) doubles to 24 dp, but 57 sp only reaches 62 dp | [fontscale](checks/fontscale/) |
 | Does the end of iPhone's text size slider give the largest text? | **No.** Body text reaches 135% there, and 312% with Larger Accessibility Sizes on | [fontscale](checks/fontscale/) |
 | Do iOS system colors reach 4.5 to 1 on white, the contrast WCAG asks of text? | **Most don't** by default: blue 3.52, red 3.57, gray 3.26. Indigo does (5.09) | [contrast](checks/contrast/) |
-| Does the same control sound the same in every toolkit? | **No.** All four Android toolkits expose an unchecked checkbox's state. On reaching it, TalkBack 17.0 said "not checked" only for Android Views. This is a 17.0 result: TalkBack 17.2 on a real Pixel said it for a checkbox that 17.0 left unsaid | [roles](checks/roles/) |
+| Does the same control sound the same in every toolkit? | **No, and it changes with the screen reader's version.** All four Android toolkits expose an unchecked checkbox's state. On reaching it, TalkBack 17.0 said "not checked" only for Android Views; TalkBack 17.2 says it for all four. A React Native checkbox is still silent when ticked, on both | [roles](checks/roles/) |
 | Which way of testing finds a faulty control? | **No single one.** Of 10 planted faults, automated checks flagged 2 as errors, and reading the screen reader's speech alone missed 2 on Android and 3 on iOS | [cases](checks/cases/) |
 
-<p align="center"><img src="docs/images/roles.svg" width="720" alt="What TalkBack 17.0 says on reaching an unchecked checkbox and an unselected radio button in Android Views, Jetpack Compose, Flutter and React Native. Only Views says not checked."></p>
+<p align="center"><img src="docs/images/roles.svg" width="720" alt="What TalkBack 17.0 and 17.2 say on reaching an unchecked checkbox and an unselected radio button in Android Views, Jetpack Compose, Flutter and React Native. On 17.0 only Views says not checked for the checkbox. On 17.2 all four do."></p>
 
 > [!NOTE]
-> **Tested on:** an Android 17 emulator (Chrome 145, TalkBack 17.0) and an iPhone 17 Simulator (iOS 27.2). Some checks were repeated on a real iPhone 16e (iOS 27.2.1) and a real Pixel 10 Pro XL (Android 17, TalkBack 17.2). Other devices and versions can differ. See [Limits](#limits).
+> **Tested on:** an Android 17 emulator (Chrome 145, TalkBack 17.0 and 17.2) and an iPhone 17 Simulator (iOS 27.2). Some checks were repeated on a real iPhone 16e (iOS 27.2.1) and a real Pixel 10 Pro XL (Android 17, TalkBack 17.2). Other devices and versions can differ. See [Limits](#limits).
 
 ## Run it
 
@@ -71,8 +71,8 @@ Each check has one script per platform. It installs a small test page or app, ch
 
 ## Limits
 
-- Few devices. Most results come from one Android 17 emulator (TalkBack 17.0) and one iOS 27.2 Simulator. Where a check was repeated on a real phone, its README says what matched and what didn't.
-- Screen-reader results belong to the version tested. TalkBack 17.2 on a real Pixel spoke an unchecked state that 17.0 on the emulator left out ([cases](checks/cases/#limits)). The six sample apps were walked on TalkBack 17.0 only.
+- Few devices. Most results come from one Android 17 emulator and one iOS 27.2 Simulator. Where a check was repeated on a real phone, its README says what matched and what didn't.
+- Screen-reader results belong to the version tested. On the same emulator, with the same apps, TalkBack 17.2 spoke unchecked states that 17.0 left out ([roles](checks/roles/)).
 - Few runs. Most checks were run on two or more days, and each README says what matched. The boxes check and the iPhone text sizes were run once.
 - Speech is read, not heard. It comes from TalkBack's log and Apple's VoiceOver automation, not from recorded audio.
 - Small sample apps. They show what a toolkit does with one control, not how often real apps get it wrong.

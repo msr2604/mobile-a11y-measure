@@ -1,0 +1,4 @@
+click Email updates: true
+event TYPE_VIEW_CLICKED changes=0 class=null checked=false text=[]
+event TYPE_WINDOW_CONTENT_CHANGED changes=1 class=null checked=false text=[]
+event TYPE_WINDOW_CONTENT_CHANGED changes=8192 class=null checked=false text=[]

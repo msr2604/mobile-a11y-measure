@@ -4,12 +4,12 @@
 
 **Answer, from 10 planted faults:** no single way finds them all. Automated checks reported 2 as errors. Speech alone missed 2 on Android and 3 on iOS. Reading the exposed properties before and after use showed all 10.
 
-- Every case, what it exposes and what was said: [emulator and Simulator, TalkBack 17.0](../../results/cases/2026-12-26/cases.md) · [real Pixel and iPhone, TalkBack 17.2](../../results/cases/2026-12-28/speech.md)
+- Every case, what it exposes and what was said: [emulator and Simulator, TalkBack 17.0](../../results/cases/2026-12-26/cases.md) · [the same emulator, TalkBack 17.2](../../results/cases/2026-12-28-emulator/speech.md) · [real Pixel and iPhone, TalkBack 17.2](../../results/cases/2026-12-28/speech.md)
 - What this means for test steps: [Testing name, role, state and value in mobile apps](../../docs/name-role-state-tests.md)
 
 ## Three cases to open first
 
-- **Case 15, a slider that ignores the adjust action.** It exposes its value, 60. TalkBack's swipe up on the emulator, the same action sent through the accessibility API on a Pixel, and the increment action on iOS all leave it at 60. Case 13, the platform's own slider, goes up. Raw: [Android](../../results/cases/2026-12-28/android-sliders.jsonl) · [iOS](../../results/cases/2026-12-28/iphone-exposed.jsonl#L28-L30)
+- **Case 15, a slider that ignores the adjust action.** It exposes its value, 60. TalkBack's swipe up on the emulator (17.0 and 17.2), the same action sent through the accessibility API on a Pixel, and the increment action on iOS all leave it at 60. Case 13, the platform's own slider, goes up. Raw: [Android](../../results/cases/2026-12-28/android-sliders.jsonl) · [iOS](../../results/cases/2026-12-28/iphone-exposed.jsonl#L28-L30)
 - **Case 12, a checkbox with the right state and no change event (Android).** Its checked flag is false before the tick and true after. It sends only a click event, and TalkBack 17.0 and 17.2 say nothing at the tick. Case 11 is the same checkbox plus the "checked changed" event, and TalkBack says “checked”. Raw: [events](../../results/cases/2026-12-28/android-click-events.txt) · properties [before](../../results/cases/2026-12-28/android-nodes-before.jsonl#L29) and [after](../../results/cases/2026-12-28/android-nodes-after.jsonl#L29)
 - **Case 11, a correct custom checkbox.** The exposed properties are the same on the emulator and the phone, but the words differ: VoiceOver “Email updates Switch button off”, TalkBack 17.0 “Email updates. Check box”, TalkBack 17.2 “not checked. Email updates. Check box”. Raw: TalkBack [17.0](../../results/cases/2026-12-26/android-talkback.json#L121) and [17.2](../../results/cases/2026-12-28/android-talkback-focus.json#L120) · properties on [Android](../../results/cases/2026-12-28/android-nodes-before.jsonl#L27) and [iOS](../../results/cases/2026-12-28/iphone-exposed.jsonl#L11)
 
@@ -52,7 +52,7 @@ A walk is one pass down the screen with the screen reader, stopping on each cont
 - The faults are planted, in Android Views and UIKit only. The numbers show what each way of testing can miss, not how often apps have these faults.
 - "By listening" is one person's judgement of speech read from a log, not heard. The speech is printed next to each judgement in the [full table](../../results/cases/2026-12-26/cases.md).
 - No run drags a slider. That cases 14 and 15 change by touch comes from their source ([Android](android-app/app/src/main/java/measure/cases/MainActivity.java), [iOS](ios-app/Cases/CasesApp.swift)), not from a result file.
-- The correct custom checkbox (case 11) sets the checked flag but not the state description, a free-text state that Android's own checkbox fills with "checked" or "not checked". TalkBack 17.0 doesn't say "not checked" for it. Compose, Flutter and React Native checkboxes behave the same way on 17.0 ([roles](../roles/)).
+- The correct custom checkbox (case 11) sets the checked flag but not the state description, a free-text state that Android's own checkbox fills with "checked" or "not checked". TalkBack 17.0 doesn't say "not checked" for it; 17.2 does. Compose, Flutter and React Native checkboxes behave the same way ([roles](../roles/)).
 - The Android slider in case 15 also reports "60" where Android's own slider says "60%".
 - On iOS the sample app reads its own controls, so the properties are what the app set, not what an outside tool saw. Speech at the moment of change wasn't tested on iOS.
 
@@ -61,8 +61,8 @@ A walk is one pass down the screen with the screen reader, stopping on each cont
 - Emulator and Simulator: Android 17 with TalkBack 17.0, and iOS 27.2. The 2026-12-23 and 2026-12-26 runs gave the same speech, properties and automated results on both.
 - Real iPhone 16e (iOS 27.2.1), 2026-12-28: speech, properties and automated results were the same as on the Simulator.
 - Real Pixel 10 Pro XL (Android 17, TalkBack 17.2), 2026-12-28: the exposed properties, each control's own events and Google's check were the same as on the emulator. Two walks gave the same speech as each other ([first](../../results/cases/2026-12-28/android-talkback-focus.json), [second](../../results/cases/2026-12-28/android-talkback-focus-2.json)).
-- That speech differs from the emulator's in three places. Unticked checkboxes that set only the checked flag (cases 10, 11 and 12) said "not checked". Android's own checkbox said "checked" twice when ticked. When case 15 refused the increase, TalkBack read the first line of the screen, “Case 1”.
-- Why isn't known. The phone had a newer TalkBack, a newer Android build and a walk without gestures, and 17.2 wasn't run on the emulator. The last two differences are at steps the script activated, so they may come from the method. TalkBack's settings on the phone weren't recorded.
+- The same emulator with TalkBack updated to 17.2, 2026-12-28, one walk by gestures ([speech](../../results/cases/2026-12-28-emulator/speech.md)): two things changed from 17.0, and the Pixel shows the same two. Unticked checkboxes that set only the checked flag (cases 10, 11 and 12) say "not checked". Android's own checkbox says "checked" twice when ticked. Nothing else on the emulator was changed, so these come from the TalkBack version.
+- One line was said only on the Pixel: when case 15 refused the increase, TalkBack read the first line of the screen, “Case 1”. The 17.2 emulator, walked by gestures, said nothing there, so it probably comes from walking without gestures.
 - On TalkBack 17.2 the listening totals would change: case 8, which exposes no state, can be told apart as soon as the screen reader lands on it, because the correct checkboxes say "not checked" and it doesn't. The totals above are for 17.0.
 
 ## Run it

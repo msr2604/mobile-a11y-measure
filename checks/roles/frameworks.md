@@ -6,12 +6,12 @@ Everything the screen readers said: **[TalkBack table](../../results/roles/2026-
 
 ## What stands out
 
-**On Android (TalkBack 17.0)**
+**On Android (TalkBack 17.0, and 17.2 where it differs)**
 
-- **The "off" state is exposed but not spoken.** For an unchecked checkbox, only Views says “not checked. Email updates. Check box”. Compose, Flutter and React Native all say “Email updates. Check box”. For an unselected radio button, Views and Compose say it; Flutter and React Native say only “Small. Radio button”.
-- **Why:** in the saved properties, the Views widgets carry a state description ("not checked"). The other toolkits set only the checked flag to false, and TalkBack 17.0 did not speak that on arrival for a checkbox or a radio button. Flutter tracks it as a regression: [flutter/flutter#191818](https://github.com/flutter/flutter/issues/191818).
+- **On 17.0, the "off" state is exposed but not always spoken.** For an unchecked checkbox, only Views says “not checked. Email updates. Check box”. Compose, Flutter and React Native all say “Email updates. Check box”. For an unselected radio button, Views and Compose say it; Flutter and React Native say only “Small. Radio button”. On 17.2 all four say “not checked. Email updates. Check box”, and Flutter and React Native say “not checked. Small. Radio button”.
+- **Why:** in the saved properties, the Views widgets carry a state description ("not checked"). The other toolkits set only the checked flag to false, and TalkBack 17.0 did not speak that on arrival for a checkbox or a radio button. TalkBack 17.2 does, with the same apps on the same emulator. Flutter tracks it as a regression: [flutter/flutter#191818](https://github.com/flutter/flutter/issues/191818).
 - **A link on its own has no common form.** Android has no link role for a whole control; links are marked inside text. Flutter's `Semantics(link: true)` is read as “Terms of use. Button”, and with a `linkUrl` as “Terms of use”. Compose's link is read as “Terms of use”, with a usage hint that says it opens a link.
-- **Toggle buttons:** a Views `ToggleButton` says “OFF. Bold. Switch”. Compose's `toggleable` with the Button role says “Bold. Button”. Flutter's `ToggleButtons` says “Bold. Check box”. React Native says “off. Bold. Switch”.
+- **Toggle buttons:** a Views `ToggleButton` says “OFF. Bold. Switch”. Compose's `toggleable` with the Button role says “Bold. Button”. Flutter's `ToggleButtons` says “Bold. Check box”. React Native says “off. Bold. Switch”. On 17.2 Compose and Flutter add the state: “not checked. Bold. Button” and “not checked. Bold. Check box”.
 - **Sliders:** Compose reads the value as “0.6. Slider. Out of list” and the name as a second stop. React Native reads “60. Brightness. Slider”, where the others say 60%.
 
 **On iOS (VoiceOver, iOS 27.2)**
@@ -67,7 +67,7 @@ The apps were run on 2026-12-18 and again on 2026-12-26. Five controls were rebu
 ## Limits
 
 - One emulator, one Simulator, two walks per app eight days apart, default screen-reader settings.
-- Everything under "On Android" is TalkBack 17.0. In the [cases check](../cases/README.md#limits), TalkBack 17.2 on a real Pixel said "not checked" for a Views checkbox that sets only the checked flag. These six apps weren't walked on 17.2.
-- Versions: TalkBack 17.0, Android 17, iOS 27.2, Xcode 27.3, Compose BOM 2026.09.00, Flutter 3.50.3, React Native 0.89.1. Each result file records its own. Compose BOM 2026.12.00 needs a newer compile SDK than this app uses, so it wasn't tried.
+- React Native's custom radio button exposes `selected`, not `checked`. When it isn't selected, both TalkBack versions say only “Pickup. Radio button”.
+- Versions: TalkBack 17.0 and 17.2, Android 17, iOS 27.2, Xcode 27.3, Compose BOM 2026.09.00, Flutter 3.50.3, React Native 0.89.1. Each result file records its own. Compose BOM 2026.12.00 needs a newer compile SDK than this app uses, so it wasn't tried.
 - Builds: Flutter and Compose debug, React Native release, SwiftUI `swiftc -O`.
 - An earlier run (2026-12-17) used a first version of these apps and is kept in [`results/roles/2026-12-17/`](../../results/roles/2026-12-17/).
