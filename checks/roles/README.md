@@ -62,6 +62,16 @@ Each run builds the app, installs it, walks it, saves `<app>-talkback.json` or `
 ```
 
 **Android needs** a Google Play emulator image, Node 22+, and [mweb-talkover](https://github.com/msr2604/mweb-talkover) 0.3.0 or newer cloned next to this repo. Each result file records the version used. Do that repo's short [emulator setup](https://github.com/msr2604/mweb-talkover/blob/main/docs/setup.md) once (it sets TalkBack's log level to Verbose).
+**To repeat the 17.2 runs**, update only TalkBack on the emulator. These runs used TalkBack 17.2.0.1032531236 on an arm64 Android 17 emulator (build CE2A.260420.051.A2). Play offered that emulator no update, so the app was copied from a phone that had it:
+
+1. Start the emulator with `-read-only -no-snapshot-load -no-snapshot-save`, so everything below is gone when it closes.
+2. On your own arm64 phone with 17.2: `adb -s <phone> shell pm path com.google.android.marvin.talkback` lists the app's files.
+3. `adb -s <phone> pull <path>` for `base.apk` and for the `arm64_v8a` split.
+4. `adb -s <emulator> install-multiple -r base.apk split_config.arm64_v8a.apk`
+5. `adb -s <emulator> shell dumpsys package com.google.android.marvin.talkback | grep versionName` shows what will be tested.
+
+The app is Google's, so it is not included here.
+
 **iOS needs** Xcode 27 or newer; the walk uses Apple's VoiceOver automation inside a UI test.
 The Flutter and React Native apps also need those toolkits installed. See [what you need](../../README.md#what-you-need).
 

@@ -2,6 +2,11 @@
 
 Each release is archived on Zenodo under the DOI in the README.
 
+## Unreleased
+
+- **Docs:** how TalkBack was updated to 17.2 on the emulator, so the comparison with 17.0 can be repeated ([roles](checks/roles/README.md#run-it)).
+- **Docs:** two promises now say what the scripts do. Display settings go back to defaults, not to your own values. A run folder with no device file is a failed run.
+
 ## 0.7.0 (2026-12-28)
 
 - **TalkBack 17.2 on the emulator:** the cases and the four Android roles apps run again with only TalkBack updated. An unchecked checkbox is now read as "not checked" in Compose, Flutter and React Native too, so the difference between toolkits seen on 17.0 is gone for checkboxes. This also settles what 0.6.0 left open: the TalkBack version is the cause. A React Native checkbox is still silent when ticked.

@@ -1,6 +1,6 @@
 # How the checks work
 
-Every check has one script per platform. It installs a small test page or app, changes a setting or walks the screen with the screen reader, saves what was reported, and puts the device back. The diagram shows a check that changes settings.
+Every check has one script per platform. It installs a small test page or app, changes a setting or walks the screen with the screen reader, saves what was reported, and puts display settings back to defaults. The diagram shows a check that changes settings.
 
 ```mermaid
 sequenceDiagram
@@ -18,7 +18,7 @@ sequenceDiagram
         P-->>R: report what it measured
         S->>R: screenshot + what the OS says
     end
-    S->>D: put settings back, remove the test app
+    S->>D: reset settings to defaults, remove the test app
 ```
 
 ## One way to run every check
@@ -41,8 +41,8 @@ python3 checks/<check>/summarize.py <run-folder>   # make the summary table from
 | Promise | How |
 |---|---|
 | **Checks the setting took** | After changing a setting, the script reads it back. If it didn't stick, it stops. |
-| **Leaves the device as it found it** | An `EXIT` trap resets settings and removes the test app, even when the run fails. |
-| **Keeps saved results safe** | Results are written to a temporary place and moved into the run folder only when the whole run worked. |
+| **Cleans up the device** | An `EXIT` trap puts display settings back to **defaults** and removes the test app, even when the run fails. It does not remember your own settings: if you use large text or dark mode, set them again. |
+| **Shows which runs worked** | The device file (next row) is written last, so a folder with no device file is a failed run: delete it and run again. Some scripts save files along the way, so always use a new folder. The roles check puts several apps in one folder: if one app fails, run that app again. |
 | **Says what it ran on** | Device, OS, and browser or screen-reader version are saved next to the results, in `android-device.json`, `ios-device.json` or `iphone-device.json`, once the run has worked. |
 | **Fails instead of guessing** | A screen-reader walk that stops before the last control is an error, not a shorter result. |
 
