@@ -42,14 +42,14 @@ With an Android emulator running, the quickest real check takes about a minute:
 checks/fontscale/android.sh results/fontscale/$(date -u +%F)
 ```
 
-Every check runs the same way: `checks/<check>/<platform>.sh <new-results-folder>`. The roles check takes an app name too, and the boxes check needs a real phone. A script checks that each setting took, saves the results and what it ran on, then puts the device back and removes its test app.
+Every check runs the same way: `checks/<check>/<platform>.sh <new-results-folder>`. The roles check takes an app name too, and the boxes check needs a real phone. A script checks that each setting took, saves the results and what it ran on, then puts display settings back to defaults and removes its test app.
 
 ## What you can reuse
 
 - Six like-for-like sample apps: one screen of common controls in Android Views, Jetpack Compose, UIKit, SwiftUI, Flutter and React Native ([checks/roles](checks/roles/)).
 - 15 sample controls for Android and iOS: 10 with one planted fault, 4 correct and 1 open case, with the properties each should expose listed in [`cases.json`](checks/cases/cases.json) ([checks/cases](checks/cases/)).
 - [`Nodes.java`](lib/android-nodes/Nodes.java), which prints what every control on an Android screen exposes, for any app, without its source code.
-- Shell helpers for driving an emulator or Simulator and putting it back as it was ([lib](lib/)).
+- Shell helpers for driving an emulator or Simulator and resetting it afterwards ([lib](lib/)).
 - All raw results, under CC BY 4.0 ([results](results/)).
 
 ## What you need
@@ -65,7 +65,7 @@ Every check runs the same way: `checks/<check>/<platform>.sh <new-results-folder
 
 ## How it works
 
-Each check has one script per platform. It installs a small test page or app, changes a setting or walks the screen with the screen reader, saves what was reported, and puts the device back. Tables and charts are made from the saved files.
+Each check has one script per platform. It installs a small test page or app, changes a setting or walks the screen with the screen reader, saves what was reported, and resets display settings. Tables and charts are made from the saved files.
 
 [docs/how-it-works.md](docs/how-it-works.md) has the rules every script follows, where things are, and how to add a check. [Where name, role, state and value live on Android and iOS](docs/name-role-state-map.md) maps the web terms to each platform's properties.
 

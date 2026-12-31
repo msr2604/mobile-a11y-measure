@@ -77,7 +77,7 @@ python3 checks/cases/summarize.py results/cases/$(date -u +%F)   # makes cases.m
 
 On real phones: `IOS_DEVICE=<name or UDID> TEAM=<Apple team ID> checks/cases/ios.sh <run-folder>` and `ANDROID_SERIAL=<serial> checks/cases/android.sh <run-folder>`. The top of each script lists what a phone needs. The gesture driver works through the emulator's console, and a swipe sent to a phone with `adb shell input` is taken by TalkBack as a finger exploring the screen. So on a phone the script moves TalkBack's focus and activates each control through the accessibility API. `WALK=focus` does the same walk on an emulator.
 
-You need the same tools as for the [roles check](../roles/README.md#run-it).
+You need the same tools as for the [roles check](../roles/README.md#run-it), which also says how TalkBack was updated to 17.2 on the emulator.
 
 ## Good to know
 
